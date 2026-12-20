@@ -282,8 +282,8 @@ def decode_apk_name(name: str) -> str:
 
 def check_apks() -> None:
     expected_maps = sorted(p.name for p in (ASSETS / "map").glob("*.json"))
-    if len(expected_maps) != 12:
-        raise AssertionError(f"assets 地图数量应为 12，实际 {len(expected_maps)}")
+    if len(expected_maps) != 16:
+        raise AssertionError(f"assets 地图数量应为 16，实际 {len(expected_maps)}")
     expected = {f"assets/map/{name}" for name in expected_maps}
 
     for rel in (

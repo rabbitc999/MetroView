@@ -13,8 +13,8 @@ android {
         applicationId = "com.rabbitc.subway"
         minSdk = 31
         targetSdk = 35
-        versionCode = 261
-        versionName = "1.3.5"
+        versionCode = 262
+        versionName = "1.3.6"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

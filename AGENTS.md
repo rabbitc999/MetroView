@@ -13,7 +13,7 @@ adb shell am start -n com.rabbitc.subway/.activity.MainActivity
 ```
 
 - 只发一个 `full` 包；APK 路径保留 `-full` 后缀。
-- 当前版本 1.3.5 / versionCode 261；下一版 1.3.6 / 262。
+- 当前版本 1.3.6；下一版 1.3.7。
 - 改完跑 `python tools/regression_check.py`，当前基线 10/10、203 项单测 0 失败 / 2 跳过。
 - 看界面用真机/模拟器截图，不要靠代码猜。
 
@@ -21,7 +21,7 @@ adb shell am start -n com.rabbitc.subway/.activity.MainActivity
 
 - 包名 `com.rabbitc.subway`，Android 地铁浏览 + 路径规划 + 求职助手。
 - 地铁是 Metro Editor 的纯消费端：只读地图 JSON，不编辑。
-- 内置 12 城：北京、上海、广州、深圳、合肥、南京、徐州、成都、重庆、郑州、天津、苏州。
+- 内置 16 城：北京、上海、广州、深圳、合肥、南京、徐州、成都、重庆、郑州、天津、苏州、西安、哈尔滨、杭州、武汉。
 - 一个 JSON 可能装多个城市：`key_city` + `other_cities`，站点/线路各自带 `city`。
 - 求职助手在 `jd/`，Kotlin，独立数据目录 `filesDir/jd/`。
 
@@ -78,6 +78,7 @@ adb shell am start -n com.rabbitc.subway/.activity.MainActivity
 - 虚拟换乘：`virtual_transfers[]` 建站外步行边。
 - 内置地图只从 assets 直读，不再落 `files/maps/` 副本；`files/maps/` 里只有用户导入/实测文件。
 - 地图 JSON 由外部生成，改前确认不会被下一次导出覆盖。
+- `background` 底图由工具生成：`gpkg_background.py` 出水/绿地/建筑，`gpkg_roads.py` 出 `road` 普通公路与 `highway` 高速（OSM 分省 GPKG 在 `D:/Desktop/Workspace/OSM/`）。道路压在水/绿地之上、线网之下；新增底图要素要同步 `map.js` 的 `backgroundInit()`。
 
 ## 5. 求职助手
 
@@ -142,7 +143,7 @@ python tools/regression_check.py
 
 - 单测基线 203 项，0 失败 / 2 跳过（需真实 API Key）。
 - 具名回归 `JD-CHAT-001…007`。
-- APK 必须 12 城齐全、0 瓦片 / 0 ML Kit。
+- APK 必须 16 城齐全、0 瓦片 / 0 ML Kit。
 - 警告 `MultiStopPlanActivity 未经检查`、`已过时 API` 可忽略。
 
 ## 7. 已知坑
