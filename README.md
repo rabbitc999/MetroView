@@ -27,16 +27,6 @@
 - 和 AI 对话：文字、图片、SVG/HTML 卡片，可全屏预览
 - 全屏微调招呼语/简历，导出 A4 PDF；支持证件照与正文插图
 
-## 截图
-
-<table>
-<tr>
-<td align="center"><img src="image/query.png" width="230"><br><sub>路线查询</sub></td>
-<td align="center"><img src="image/route_detail.png" width="230"><br><sub>路线详情</sub></td>
-<td align="center"><img src="image/map.png" width="230"><br><sub>线路地图</sub></td>
-</tr>
-</table>
-
 ## 安装
 
 - Android 12（API 31）及以上
