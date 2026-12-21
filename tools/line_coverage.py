@@ -6,7 +6,7 @@ span 会建不出来，地图上就会「断线」——这种情况要么是 OS
 的），要么是站坐标本身偏了。
 
 用法：
-    python tools/line_coverage.py 苏州 tools/suzhou_gaode_stations.json "G:/苏州地铁_geom_full.json" 1,2,3,4,5,6,7,8,11
+    python tools/line_coverage.py <城市> <高德站序.json> <轨道几何.json> <线号,线号,...>
 """
 
 from __future__ import annotations

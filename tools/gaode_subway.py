@@ -2,8 +2,7 @@
 """抓高德地铁线网站序（站名 + 站序，权威来源）。
 
 用法：
-    python tools/gaode_subway.py tianjin-1200 tools/tianjin_gaode_stations.json
-    python tools/gaode_subway.py suzhou-3205  tools/suzhou_gaode_stations.json
+    python tools/gaode_subway.py <城市拼音-区号> <输出.json>
 
 输出：`{线路名: [站名, ...]}` 的 JSON。
 
