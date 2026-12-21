@@ -60,6 +60,7 @@ public class StationUtils {
         if (status == null || status.equals("operating") || status.equals("out_station")) {
             return false;
         }
+        // 双时间轴：未来模式打开时 pending 站可参与规划
         if (FutureMode.isEnabled() && "pending".equals(status)) {
             return false;
         }
@@ -102,6 +103,7 @@ public class StationUtils {
         String line1 = GraphKeyUtils.getLineIdFromDirKey(dirKey1);
         String line2 = GraphKeyUtils.getLineIdFromDirKey(dirKey2);
         if (line1 == null || line2 == null) return "operating";
+        // 换乘键按线路 ID 字典序拼接，保证正反方向查到同一条记录
         String key = line1.compareTo(line2) < 0 ? line1 + "|" + line2 : line2 + "|" + line1;
         return transferMap.getOrDefault(key, "operating");
     }
@@ -163,6 +165,7 @@ public class StationUtils {
             boolean matched = (vt.stationA.equals(stationA) && vt.stationB.equals(stationB))
                     || (vt.stationA.equals(stationB) && vt.stationB.equals(stationA));
             if (matched) {
+                // 分钟转秒；负数按 0 处理，避免异常数据把虚拟换乘时间算成负值
                 return Math.max(0, vt.timeMinutes) * 60;
             }
         }

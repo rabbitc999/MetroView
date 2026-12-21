@@ -84,10 +84,24 @@ public class CommuteDistanceActivity extends AppCompatActivity {
 
     // ==================== 住处配置（设置页写入，这里只读） ====================
 
+    /**
+     * 返回住处配置的 SharedPreferences。
+     *
+     * @return SharedPreferences 实例
+     */
     private SharedPreferences homePrefs() {
+        /**
+         * 获取sharedpreferences。
+         *
+         * @param MODE_PRIVATE mode_private 参数
+         * @return 处理结果
+         */
         return getSharedPreferences("commute_settings", MODE_PRIVATE);
     }
 
+    /**
+     * 从偏好设置加载住处。
+     */
     private void loadHomeFromPrefs() {
         SharedPreferences p = homePrefs();
         homeStation = p.getString("home_station", "").trim();
@@ -104,6 +118,9 @@ public class CommuteDistanceActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * 保存companyaddress。
+     */
     private void saveCompanyAddress() {
         homePrefs().edit()
                 .putString("company_address", companyAddressInput.getText().toString().trim())
@@ -197,6 +214,12 @@ public class CommuteDistanceActivity extends AppCompatActivity {
                 sameStation.pathNodes = new ArrayList<>();
                 sameStation.segments = new ArrayList<>();
                 runOnUiThread(() -> commuteRouteList.setAdapter(null));
+                /**
+                 * 行程历史manager。
+                 *
+                 * @param this this 参数
+                 * @return 处理结果
+                 */
                 new TripHistoryManager(this).addRecord(sameStation);
             } else {
                 DataCache cache = DataCache.getInstance();
@@ -243,6 +266,12 @@ public class CommuteDistanceActivity extends AppCompatActivity {
                     }
                     record.pathNodes = new ArrayList<>(path.path);
                     record.segments = new ArrayList<>(segments);
+                    /**
+                     * 行程历史manager。
+                     *
+                     * @param this this 参数
+                     * @return 处理结果
+                     */
                     new TripHistoryManager(this).addRecord(record);
                 }
             }

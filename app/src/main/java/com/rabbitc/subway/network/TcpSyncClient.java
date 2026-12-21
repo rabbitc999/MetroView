@@ -515,18 +515,40 @@ public class TcpSyncClient {
 
     // ======================== 主线程回调 ========================
 
+    /**
+     * 通知已连接。
+     *
+     * @param name 名称
+     */
     private void notifyConnected(String name) {
         mainHandler.post(() -> callback.onConnected(name));
     }
 
+    /**
+     * 通知已断开。
+     *
+     * @param reason 原因
+     */
     private void notifyDisconnected(String reason) {
         mainHandler.post(() -> callback.onDisconnected(reason));
     }
 
+    /**
+     * 通知数据synced。
+     *
+     * @param fileName 文件名称 参数
+     * @param success success 参数
+     * @param message 消息
+     */
     private void notifyDataSynced(String fileName, boolean success, String message) {
         mainHandler.post(() -> callback.onDataSynced(fileName, success, message));
     }
 
+    /**
+     * 追加运行日志（切主线程回调 UI）。
+     *
+     * @param message 消息
+     */
     private void notifyLog(String message) {
         Log.d(TAG, message);
         mainHandler.post(() -> callback.onLog(message));

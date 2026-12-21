@@ -199,6 +199,9 @@ public class MapViewActivity extends BaseActivity implements OnStationLongClickL
     }
 
     // ---------- 初始化 ----------
+    /**
+     * 按 XML 布局 ID 查找并缓存视图引用。
+     */
     private void initViews() {
         mapView = findViewById(R.id.subwayMapView);
         mapView.setOnStationLongClickListener(this);
@@ -242,6 +245,9 @@ public class MapViewActivity extends BaseActivity implements OnStationLongClickL
         startActivity(intent);
     }
 
+    /**
+     * 为视图绑定点击、长按、选择等事件监听。
+     */
     private void setupListeners() {
         // 地图信息卡右上角的原生「全屏」按钮
         findViewById(R.id.btnFullScreen).setOnClickListener(v -> openFullscreenMap());
@@ -308,6 +314,9 @@ public class MapViewActivity extends BaseActivity implements OnStationLongClickL
     }
 
     // ---------- 数据加载 ----------
+    /**
+     * 加载地图数据并重建线路图。
+     */
     private void loadDataAndBuildGraph() {
         DataCache cache = DataCache.getInstance();
         // 坐标、图例和路径图都从同一份 DataCache 构建，避免页面之间出现名称不一致。
@@ -344,12 +353,18 @@ public class MapViewActivity extends BaseActivity implements OnStationLongClickL
         mapView.setMetroGraph(metroGraph);
     }
 
+    /**
+     * 构建图例展示数据。
+     */
     private void buildLegendData() {
         legendItems.clear();
         legendItems.addAll(LegendBuilder.buildLegendItems(DataCache.getInstance(), false));
     }
 
     // ---------- 恢复 Intent 状态 ----------
+    /**
+     * 恢复状态从intent。
+     */
     @SuppressLint("SetTextI18n")
     private void restoreStateFromIntent() {
         Intent intent = getIntent();
@@ -397,6 +412,11 @@ public class MapViewActivity extends BaseActivity implements OnStationLongClickL
         }
     }
 
+    /**
+     * 绘制external路径。
+     *
+     * @param pathStations 路径站点 参数
+     */
     private void drawExternalPath(List<String> pathStations) {
         // 外部传入的是站点名称而非图节点，交给 WebView 统一完成坐标映射和绘制。
         if (mapView != null) {
@@ -408,12 +428,21 @@ public class MapViewActivity extends BaseActivity implements OnStationLongClickL
     }
 
     // ---------- 图例辅助 ----------
+    /**
+     * 获取线路idsby名称。
+     *
+     * @param name 名称
+     * @return 结果集合
+     */
     private Set<String> getLineIdsByName(String name) {
         Set<String> ids = nameToLineIds.get(name);
         return ids != null ? ids : Collections.emptySet();
     }
 
     // ---------- 路径绘制 ----------
+    /**
+     * highlight路径。
+     */
     private void highlightPath() {
         // 只有起终点齐全时才规划路径；否则清除旧路线避免残留视觉状态。
         if (startStation == null || endStation == null) {
@@ -435,6 +464,11 @@ public class MapViewActivity extends BaseActivity implements OnStationLongClickL
     }
 
     // ---------- 线路详情跳转 ----------
+    /**
+     * 打开线路详情页。
+     *
+     * @param lineId 线路id 参数
+     */
     private void openLineDetail(String lineId) {
         Intent detailIntent = new Intent(MapViewActivity.this, DirectionInfoActivity.class);
         detailIntent.putExtra(DirectionInfoActivity.EXTRA_LINE_ID, lineId);
@@ -443,6 +477,12 @@ public class MapViewActivity extends BaseActivity implements OnStationLongClickL
         startActivityForResult(detailIntent, REQUEST_LINE_DETAIL);
     }
 
+    /**
+     * 处理线路详情结果。
+     *
+     * @param resultCode 结果码
+     * @param data 数据
+     */
     @SuppressLint("SetTextI18n")
     private void handleLineDetailResult(int resultCode, Intent data) {
         // 清除线路高亮（解除长按图例的高亮态）
@@ -554,6 +594,11 @@ public class MapViewActivity extends BaseActivity implements OnStationLongClickL
                 .show();
     }
 
+    /**
+     * 显示设置站点对话框。
+     *
+     * @param stationName 站点名
+     */
     @SuppressLint("SetTextI18n")
     private void showSetStationDialog(String stationName) {
         new AlertDialog.Builder(this)

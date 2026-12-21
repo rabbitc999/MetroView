@@ -72,6 +72,12 @@ public class JsonFileUtils {
      */
     public static String readStringFromFile(File file) throws IOException {
         try (FileInputStream fis = new FileInputStream(file)) {
+            /**
+             * 读取string从输入流。
+             *
+             * @param fis fis 参数
+             * @return 处理结果
+             */
             return readStringFromInputStream(fis);
         }
     }

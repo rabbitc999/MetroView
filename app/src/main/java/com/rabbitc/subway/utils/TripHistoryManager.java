@@ -32,10 +32,20 @@ public class TripHistoryManager {
 
     private final SharedPreferences prefs;
 
+    /**
+     * 创建 TripHistoryManager 实例，初始化内部状态。
+     *
+     * @param context 上下文
+     */
     public TripHistoryManager(Context context) {
         prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
     }
 
+    /**
+     * 加载记录。
+     *
+     * @return 结果列表
+     */
     public List<TripHistory> loadRecords() {
         String json = prefs.getString(KEY_RECORDS, "");
         // 历史记录是可选数据；首次使用或清空后返回空列表。
@@ -72,6 +82,11 @@ public class TripHistoryManager {
         }
     }
 
+    /**
+     * 添加记录。
+     *
+     * @param record 记录 参数
+     */
     public void addRecord(TripHistory record) {
         List<TripHistory> records = loadRecords();
         // 新路线置顶，超出容量时丢弃最旧的尾部记录。
@@ -82,6 +97,11 @@ public class TripHistoryManager {
         saveRecords(records);
     }
 
+    /**
+     * 删除记录。
+     *
+     * @param index 索引
+     */
     public void removeRecord(int index) {
         List<TripHistory> records = loadRecords();
         if (index >= 0 && index < records.size()) {
@@ -111,6 +131,12 @@ public class TripHistoryManager {
         }
     }
 
+    /**
+     * 构建路线键。
+     *
+     * @param record 记录 参数
+     * @return 结果字符串
+     */
     private static String buildRouteKey(TripHistory record) {
         StringBuilder sb = new StringBuilder();
         sb.append(record.startStation).append('|').append(record.endStation);
@@ -125,14 +151,32 @@ public class TripHistoryManager {
         return sb.toString();
     }
 
+    /**
+     * 清空all。
+     */
     public void clearAll() {
         prefs.edit().remove(KEY_RECORDS).apply();
     }
 
+    /**
+     * 返回列表项总数。
+     *
+     * @return 计算得到的整数值
+     */
     public int getCount() {
+        /**
+         * 加载记录。
+         *
+         * @return 处理结果
+         */
         return loadRecords().size();
     }
 
+    /**
+     * 导出作为JSON。
+     *
+     * @return 结果字符串
+     */
     public String exportAsJson() {
         List<TripHistory> records = loadRecords();
         JSONObject root = new JSONObject();
@@ -149,6 +193,12 @@ public class TripHistoryManager {
         return root.toString();
     }
 
+    /**
+     * 合并从JSON。
+     *
+     * @param json  JSON 文本
+     * @return 计算得到的整数值
+     */
     public int mergeFromJson(String json) {
         if (TextUtils.isEmpty(json)) return 0;
         try {
@@ -204,6 +254,12 @@ public class TripHistoryManager {
         }
     }
 
+    /**
+     * 记录转为JSON。
+     *
+     * @param r r 参数
+     * @return JSONObject 实例
+     */
     private static JSONObject recordToJson(TripHistory r) {
         JSONObject obj = new JSONObject();
         try {
@@ -227,6 +283,11 @@ public class TripHistoryManager {
         return obj;
     }
 
+    /**
+     * 保存记录。
+     *
+     * @param records 记录 参数
+     */
     private void saveRecords(List<TripHistory> records) {
         JSONArray array = new JSONArray();
         for (TripHistory r : records) {
@@ -235,6 +296,13 @@ public class TripHistoryManager {
         prefs.edit().putString(KEY_RECORDS, array.toString()).apply();
     }
 
+    /**
+     * 把分隔符文本解析为字符串列表。
+     *
+     * @param obj obj 参数
+     * @param key 键
+     * @return 结果列表
+     */
     private static List<String> parseStringList(JSONObject obj, String key) {
         List<String> result = new ArrayList<>();
         JSONArray array = obj.optJSONArray(key);
@@ -246,6 +314,12 @@ public class TripHistoryManager {
         return result;
     }
 
+    /**
+     * string列表转为JSON。
+     *
+     * @param list 列表
+     * @return JSONArray 实例
+     */
     private static JSONArray stringListToJson(List<String> list) {
         JSONArray array = new JSONArray();
         if (list != null) {
@@ -256,6 +330,12 @@ public class TripHistoryManager {
         return array;
     }
 
+    /**
+     * 解析segments。
+     *
+     * @param array 数组 参数
+     * @return 结果列表
+     */
     private static List<RouteSegment> parseSegments(JSONArray array) {
         List<RouteSegment> segments = new ArrayList<>();
         if (array == null) return segments;
@@ -276,6 +356,12 @@ public class TripHistoryManager {
         return segments;
     }
 
+    /**
+     * segments转为JSON。
+     *
+     * @param segments segments 参数
+     * @return JSONArray 实例
+     */
     private static JSONArray segmentsToJson(List<RouteSegment> segments) {
         JSONArray array = new JSONArray();
         if (segments == null) return array;

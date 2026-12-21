@@ -51,7 +51,9 @@ REFRESH = False
 
 # ------------------------------------------------------------------ 网络
 
+# 所有官网数据先落缓存，避免调试时反复请求触发风控。
 def fetch(url, cache_key, binary=False):
+    """从远端数据源抓取数据并写入本地缓存文件。"""
     os.makedirs(CACHE, exist_ok=True)
     path = os.path.join(CACHE, cache_key)
     if os.path.exists(path) and not REFRESH:
@@ -166,6 +168,7 @@ def split_by_line(text):
 
 
 def dedupe(items, keys):
+    """删除过近的重复点，保留端点。"""
     seen, out = set(), []
     for it in items:
         k = tuple(it.get(x) for x in keys)
@@ -179,6 +182,7 @@ def dedupe(items, keys):
 # ------------------------------------------------------------------ 北京
 
 def fetch_beijing():
+    """抓取北京地铁官网的无障碍设施数据。"""
     listing = json.loads(fetch("https://bjsubway.com/api/guanwang/v2/lineStations",
                                "bj_lines.json"))
     rows = listing["data"]
@@ -208,6 +212,7 @@ def fetch_beijing():
 
 
 def parse_beijing(data):
+    """解析北京官网返回的站点设施记录。"""
     station = data.get("station") or {}
     facilities = station.get("facilitys") or []
     toilets, nursing, elevators, ramps, help, extras = [], [], [], [], [], []
@@ -286,6 +291,7 @@ SH_ICON_AREA = {
 
 
 def fetch_shanghai():
+    """抓取上海地铁官网的站点设施数据。"""
     raw = fetch("https://m.shmetro.com/core/shmetro/mdstationinfoback_new.ashx?act=getAllStations",
                 "sh_stations.json")
     stations = json.loads(raw)
@@ -311,6 +317,7 @@ def fetch_shanghai():
 
 
 def _loads(maybe_str):
+    """把可能是 JSON 字符串或已解析对象的值统一转成字典。"""
     if not maybe_str:
         return {}
     if isinstance(maybe_str, (dict, list)):
@@ -322,6 +329,7 @@ def _loads(maybe_str):
 
 
 def parse_shanghai(rec):
+    """解析上海官网返回的站点设施记录。"""
     toilets, nursing, elevators = [], [], []
 
     toilet_json = _loads(rec.get("toilet_position"))
@@ -392,6 +400,7 @@ SZ_BASE = "https://www.szmc.net/shentieyunying/yunyingzixun/wuzhangaichengchezhi
 
 
 def sz_slugs():
+    """抓取深圳地铁官网线路页的车站标识。"""
     text = fetch(SZ_BASE % "line1", "sz_line1.html")
     slugs = re.findall(r"wuzhangaichengchezhinan/([A-Za-z0-9]+)/\"[^>]*>([^<]{0,24})", text)
     out, seen = [], set()
@@ -404,6 +413,7 @@ def sz_slugs():
 
 
 def fetch_shenzhen():
+    """抓取深圳地铁官网的无障碍设施数据。"""
     by_name = {}
     for slug, label in sz_slugs():
         try:
@@ -432,6 +442,7 @@ def merge_sz(dst, src):
 
 
 def parse_shenzhen_table(text):
+    """解析深圳官网表格中的无障碍设施记录。"""
     out = {}
     for row in re.findall(r"<tr[^>]*>(.*?)</tr>", text, re.S | re.I):
         cells = re.findall(r"<td[^>]*>(.*?)</td>", row, re.S | re.I)
@@ -485,6 +496,7 @@ CITIES = [
 
 
 def write_city(fname, by_name, dry):
+    """把无障碍设施信息写回城市地图 JSON。"""
     path = os.path.join(MAP_DIR, fname)
     raw = open(path, encoding="utf-8").read()
     data = json.loads(raw)
@@ -522,6 +534,7 @@ TODAY = time.strftime("%Y-%m-%d")
 
 
 def main():
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     global REFRESH
     ap = argparse.ArgumentParser()
     ap.add_argument("--refresh", action="store_true")

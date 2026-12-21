@@ -39,6 +39,13 @@ public class LegendBuilder {
      * @return 图例项列表
      */
     public static List<LineLegendItem> buildLegendItems(DataCache cache, boolean exisitFutureOnly) {
+        /**
+         * 构建图例items。
+         *
+         * @param cache 缓存 参数
+         * @param exisitFutureOnly exisit未来only 参数
+         * @return 处理结果
+         */
         return buildLegendItems(cache, exisitFutureOnly, FutureMode.isEnabled());
     }
 
@@ -168,6 +175,13 @@ public class LegendBuilder {
         return null;
     }
 
+    /**
+     * 线路length。
+     *
+     * @param lengths lengths 参数
+     * @param lineId 线路id 参数
+     * @return 计算得到的浮点数值
+     */
     private static double lineLength(Map<String, Double> lengths, String lineId) {
         if (lengths == null || lineId == null) return 0.0;
         Double value = lengths.get(lineId);

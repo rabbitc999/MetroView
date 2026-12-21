@@ -20,21 +20,38 @@ import java.util.LinkedHashMap
  */
 object JdCityMetro {
 
+    /**
+     * bundle。
+     */
     data class Bundle(
         val mapCity: String,
         val engine: CommuteEngine,
         val stations: Map<String, DoubleArray>,
     )
 
+    /**
+     * 元信息。
+     */
     data class Meta(val file: String, val keyCity: String, val otherCities: List<String>)
 
     private val gson = Gson()
     private val metaCache = mutableListOf<Meta>()
     private val bundles = object : LinkedHashMap<String, Bundle>(2, 0.75f, true) {
+        /**
+         * 删除eldestentry。
+         *
+         * @param eldest eldest 参数
+         */
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Bundle>?): Boolean =
             size > 3
     }
 
+    /**
+     * candidates。
+     *
+     * @param context 上下文
+     * @param rawCity raw城市 参数
+     */
     @Synchronized
     fun candidates(context: Context, rawCity: String?): List<Meta> {
         val city = JdCommuteResolver.normalizeCity(rawCity)
@@ -44,6 +61,12 @@ object JdCityMetro {
             metas.filter { it.keyCity != city && it.otherCities.contains(city) }
     }
 
+    /**
+     * bundle。
+     *
+     * @param context 上下文
+     * @param meta 元信息 参数
+     */
     @Synchronized
     fun bundle(context: Context, meta: Meta): Bundle? {
         bundles[meta.file]?.let { return it }
@@ -93,6 +116,11 @@ object JdCityMetro {
         return best?.let { it to bestMeters }
     }
 
+    /**
+     * metas。
+     *
+     * @param context 上下文
+     */
     @Synchronized
     private fun metas(context: Context): List<Meta> {
         if (metaCache.isNotEmpty()) return metaCache

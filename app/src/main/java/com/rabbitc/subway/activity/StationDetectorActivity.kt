@@ -32,6 +32,11 @@ class StationDetectorActivity : AppCompatActivity() {
     private lateinit var listContainer: LinearLayout
     private var stations: List<LocationHelper.NearbyStation> = emptyList()
 
+    /**
+     * Activity/组件生命周期回调：创建时初始化视图、数据绑定与监听器。
+     *
+     * @param savedInstanceState 保存的实例状态
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         title = "站点探测器"
@@ -49,6 +54,9 @@ class StationDetectorActivity : AppCompatActivity() {
         handleErrors { MetroTools.loadActiveMap(this, model) }
     }
 
+    /**
+     * 检测目标条件是否成立。
+     */
     private fun detect() {
         val radius = radiusInput.text.toString().toDoubleOrNull()
         if (radius == null || radius !in 1.0..50000.0) {
@@ -64,6 +72,12 @@ class StationDetectorActivity : AppCompatActivity() {
         status.text = "正在获取当前位置…"
         LocationHelper.getCurrentLocation(this, LocationHelper.LOCATION_TIMEOUT_MS,
             object : LocationHelper.OnLocationResult {
+                /**
+                 * 定位成功回调：经纬度为 WGS-84 坐标。
+                 *
+                 * @param longitude 经度（WGS-84）
+                 * @param latitude 纬度（WGS-84）
+                 */
                 override fun onLocation(longitude: Double, latitude: Double) {
                     runOnUiThread {
                         if (isFinishing || isDestroyed) return@runOnUiThread
@@ -76,6 +90,11 @@ class StationDetectorActivity : AppCompatActivity() {
                     }
                 }
 
+                /**
+                 * 错误回调：记录原因并向用户提示。
+                 *
+                 * @param reason 原因
+                 */
                 override fun onError(reason: String) {
                     runOnUiThread {
                         if (!isFinishing && !isDestroyed) {
@@ -87,6 +106,9 @@ class StationDetectorActivity : AppCompatActivity() {
             })
     }
 
+    /**
+     * 刷新页面展示。
+     */
     private fun render() {
         listContainer.removeAllViews()
         if (stations.isEmpty()) {
@@ -111,8 +133,18 @@ class StationDetectorActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 显示轻量提示。
+     *
+     * @param message 消息
+     */
     private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
 
+    /**
+     * 汇总并提示错误。
+     *
+     * @param action action 参数
+     */
     private fun handleErrors(action: () -> Unit) {
         try {
             action()

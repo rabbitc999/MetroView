@@ -18,6 +18,12 @@ public class PrefixFilter {
         private final List<String> filteredList;
         private final int removedCount;
 
+        /**
+         * 创建 FilterResult 实例，初始化内部状态。
+         *
+         * @param filteredList filtered列表 参数
+         * @param removedCount removed统计 参数
+         */
         public FilterResult(List<String> filteredList, int removedCount) {
             this.filteredList = filteredList;
             this.removedCount = removedCount;

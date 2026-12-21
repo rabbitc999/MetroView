@@ -7,6 +7,7 @@ export interface OpenResult {
   baseUrl: string;
 }
 
+/** 打开本地地图 JSON，返回文件内容、会话路径与静态资源基址。 */
 export async function openFile(): Promise<OpenResult> {
   return await post("/api/file/open", {});
 }
@@ -16,14 +17,17 @@ export async function openFilePath(path: string): Promise<OpenResult> {
   return await post("/api/file/open", { path });
 }
 
+/** 把当前内容写回已打开的地图文件。 */
 export async function saveFile(path: string, content: string): Promise<void> {
   await post("/api/file/save", { path, content });
 }
 
+/** 另存为：弹出对话框选择路径并写入内容，返回新的会话信息。 */
 export async function saveFileAs(suggestedName: string, content: string): Promise<OpenResult> {
   return await post("/api/file/save-as", { suggested_name: suggestedName, content });
 }
 
+/** 向本地后端 POST JSON 请求，非 2xx 时抛出带响应正文的错误。 */
 async function post(url: string, body: any): Promise<any> {
   const resp = await fetch(url, {
     method: "POST",
@@ -34,6 +38,7 @@ async function post(url: string, body: any): Promise<any> {
   return resp.json();
 }
 
+/** 高德 POI 精简结构，location 为 "lon,lat" 形式的 GCJ-02 坐标。 */
 export interface AmapPoi {
   name: string;
   address?: string;
@@ -42,6 +47,13 @@ export interface AmapPoi {
   cityname?: string;
 }
 
+/**
+ * 按关键字与城市查询高德 POI，返回可用于站点定位的候选。
+ *
+ * @param keyword - 检索关键字。
+ * @param city - 限定城市。
+ * @param page - 页码。
+ */
 export async function searchAmap(keyword: string, city: string, page = 1): Promise<AmapPoi[]> {
   const j = await post("/api/amap", { keyword, city, page });
   return j.pois || [];
@@ -49,6 +61,7 @@ export async function searchAmap(keyword: string, city: string, page = 1): Promi
 
 // ---------------------------------------------------------------- 底图瓦片下载
 
+/** 瓦片下载请求：范围、缩放级别、图片格式与底图样式。 */
 export interface TilesRequest {
   name: string;
   bbox: [number, number, number, number]; // [lonMin, latMin, lonMax, latMax]
@@ -58,6 +71,7 @@ export interface TilesRequest {
   style: "vector" | "satellite";
 }
 
+/** 瓦片下载结果：输出路径、成功/失败数量与失败项。 */
 export interface TilesResult {
   zipPath: string;
   total: number;
@@ -66,6 +80,11 @@ export interface TilesResult {
   failures: string[];
 }
 
+/**
+ * 请求后端下载指定 bbox 与缩放级别的底图瓦片。
+ *
+ * @param req - 瓦片下载请求。
+ */
 export async function downloadTiles(req: TilesRequest): Promise<TilesResult> {
   return await post("/api/tiles/download", req);
 }

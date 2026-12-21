@@ -12,6 +12,12 @@ public class StationInfo {
     /** 车站所属线路类型集合 */
     public Set<String> types;
 
+    /**
+     * 创建 StationInfo 实例，初始化内部状态。
+     *
+     * @param name 名称
+     * @param types types 参数
+     */
     public StationInfo(String name, Set<String> types) {
         this.name = name;
         this.types = types;

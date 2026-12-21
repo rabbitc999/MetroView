@@ -42,6 +42,7 @@ ROUTES = {
 
 
 def hav(a, b):
+    """两点球面大圆距离，单位 km。"""
     return math.hypot((b[0] - a[0]) * 111.0,
                       (b[1] - a[1]) * 111.0 * math.cos(math.radians((a[0] + b[0]) / 2)))
 
@@ -102,6 +103,7 @@ def fetch_polyline(rel_id):
 
 
 def cumdist(pts):
+    """计算折线各顶点的累计里程（km）。"""
     out = [0.0]
     for i in range(1, len(pts)):
         out.append(out[-1] + hav(pts[i - 1], pts[i]))
@@ -118,6 +120,7 @@ def rdp(pts, eps):
     xy = [((p[1]) * 111.0 * k, p[0] * 111.0) for p in pts]
 
     def rec(i, j, keep):
+        """递归处理区间或积分切分，累积中间结果。"""
         if j <= i + 1:
             return
         ax, ay = xy[i]
@@ -154,6 +157,7 @@ def project(pts, cd, target):
 
 
 def build(city, lid, rel_id, dry=False, eps_km=0.25, max_pts=12):
+    """读取站点清单与 OSM 数据，构建并写出城市地图 JSON。"""
     path = os.path.join(MAP_DIR, "%s地铁.json" % city)
     data = json.load(open(path, encoding="utf-8"))
     stations = {s["name"]: s for s in data["stations"]}

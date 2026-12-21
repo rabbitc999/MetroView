@@ -27,6 +27,9 @@ public class StationLine {
     @com.google.gson.annotations.SerializedName("platform_coord")
     public PlatformCoord platformCoord;
 
+    /**
+     * platformcoord。
+     */
     public static class PlatformCoord {
         public double lon;
         public double lat;

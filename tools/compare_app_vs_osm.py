@@ -44,6 +44,7 @@ URBAN = ("subway", "light_rail", "tram", "monorail", "metro")
 
 
 def hav(lon1, lat1, lon2, lat2):
+    """两点球面大圆距离，单位 km。"""
     R = 6371.0088
     p1, p2 = math.radians(lat1), math.radians(lat2)
     dp, dl = p2 - p1, math.radians(lon2 - lon1)
@@ -52,6 +53,7 @@ def hav(lon1, lat1, lon2, lat2):
 
 
 def load_osm(path):
+    """读取 OSM 数据并建立站点与关系索引。"""
     d = json.load(open(path, encoding="utf-8"))
     stations = defaultdict(list)          # name -> [(lon,lat)]
     routes = []                            # route relation
@@ -118,6 +120,7 @@ def norm_line_name(s):
 
 
 def compare(city, app_file, osm_file, net_prefix):
+    """比较 App 地图与 OSM 数据的站序、坐标与几何偏差。"""
     app = None
     if app_file:
         app = json.load(open(os.path.join(APP_DIR, app_file), encoding="utf-8"))
@@ -128,6 +131,7 @@ def compare(city, app_file, osm_file, net_prefix):
     # ---------- OSM 侧：该 network 的线路 ----------
     # network 标签缺失的路线（哈尔滨/郑州不少）用线路名里的城市名兜底
     def _mine(t):
+        """从标签中识别属于目标线网的 OSM 要素类型。"""
         net = t.get("network") or ""
         if net.startswith(net_prefix):
             return True
@@ -291,6 +295,7 @@ def compare(city, app_file, osm_file, net_prefix):
 
 
 def main():
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     out_path = None
     if "--out" in sys.argv:
         out_path = sys.argv[sys.argv.index("--out") + 1]

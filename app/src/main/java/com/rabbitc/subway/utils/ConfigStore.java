@@ -23,13 +23,28 @@ public final class ConfigStore {
 
     private static JSONObject cache;
 
+    /**
+     * 创建 ConfigStore 实例，初始化内部状态。
+     */
     private ConfigStore() {
     }
 
+    /**
+     * 文件。
+     *
+     * @param context 上下文
+     * @return File 实例
+     */
     public static File file(Context context) {
         return new File(context.getApplicationContext().getFilesDir(), FILE_NAME);
     }
 
+    /**
+     * 从本地存储读取数据。
+     *
+     * @param context 上下文
+     * @return JSONObject 实例
+     */
     private static synchronized JSONObject load(Context context) {
         if (cache != null) return cache;
         JSONObject obj = new JSONObject();
@@ -87,6 +102,12 @@ public final class ConfigStore {
         }
     }
 
+    /**
+     * 把数据持久化到本地存储。
+     *
+     * @param context 上下文
+     * @param obj obj 参数
+     */
     private static void save(Context context, JSONObject obj) throws Exception {
         File f = file(context);
         File parent = f.getParentFile();

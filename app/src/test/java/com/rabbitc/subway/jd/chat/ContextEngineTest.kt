@@ -10,13 +10,28 @@ import java.io.File
 /** 上下文引擎的离线单测：不调模型，只验证日志、投影、计量与压缩的确定性。 */
 class ContextEngineTest {
 
+    /**
+     * 日志。
+     */
     private fun log(): EventLog = EventLog(File.createTempFile("jdchat", ".jsonl").also { it.delete() })
 
+    /**
+     * fake客户端。
+     */
     private fun fakeClient(): AiClient = object : AiClient() {
+        /**
+         * 标记任务完成并收尾。
+         *
+         * @param endpoint endpoint 参数
+         * @param messages messages 参数
+         */
         override fun complete(endpoint: com.rabbitc.subway.jd.parse.AiConfig, messages: List<Message>): String =
             "摘要：保留了关键事实与待办。"
     }
 
+    /**
+     * 追加。
+     */
     @Test
     fun `append events project to surface in order`() {
         val l = log()
@@ -29,6 +44,9 @@ class ContextEngineTest {
         assertEquals(listOf("系统指令", "问题一", "回答一"), surface.modelMessages().map { it.text })
     }
 
+    /**
+     * replacement。
+     */
     @Test
     fun `replacement shadows range but raw log keeps originals`() {
         val l = log()
@@ -44,6 +62,9 @@ class ContextEngineTest {
         assertEquals(listOf("系统", "一", "二"), appendOnlyMessages(l.events).map { it.text })
     }
 
+    /**
+     * injected。
+     */
     @Test
     fun `injected source is distinguishable from direct user message`() {
         val l = log()
@@ -54,6 +75,9 @@ class ContextEngineTest {
         assertEquals(MsgSource.USER, msgs[1].source)
     }
 
+    /**
+     * token。
+     */
     @Test
     fun `token meter uses fixed four-char heuristic`() {
         val msg = ChatMsg("user", "一二三四五六七八") // 8 chars => 2 tokens + overhead
@@ -61,6 +85,9 @@ class ContextEngineTest {
         assertEquals(expected, TokenMeter.message(msg))
     }
 
+    /**
+     * compact。
+     */
     @Test
     fun `compact policy default threshold and retain`() {
         val p = CompactPolicy(windowTokens = 1000, outputReserve = 100, headroomTokens = 100)
@@ -68,6 +95,9 @@ class ContextEngineTest {
         assertEquals(144, p.retainTokens)
     }
 
+    /**
+     * compaction。
+     */
     @Test
     fun `compaction writes start summary replace end and keeps raw log`() {
         val l = log()
@@ -92,6 +122,9 @@ class ContextEngineTest {
         assertEquals(null, l.activeLock())
     }
 
+    /**
+     * tool。
+     */
     @Test
     fun `tool pairing boundary rejects split tool call`() {
         val l = log()

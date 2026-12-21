@@ -20,25 +20,40 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * 单元测试：MetroV2RoutingTest。
+ */
 public class MetroV2RoutingTest {
     private final DataCache cache = DataCache.getInstance();
 
+    /**
+     * 清空内存与磁盘缓存。
+     */
     @After
     public void clearCache() {
         cache.clear();
     }
 
+    /**
+     * v1地图是否rejected。
+     */
     @Test(expected = com.google.gson.JsonParseException.class)
     public void v1MapIsRejected() {
         MetroV2.INSTANCE.parse("{\"stations\":{\"A\":{}},\"lines\":{}}");
     }
 
+    /**
+     * 为空documentcannot替换激活地图。
+     */
     @Test(expected = IllegalArgumentException.class)
     public void emptyDocumentCannotReplaceActiveMap() throws Exception {
         cache.setJsonData("{\"stations\":[],\"lines\":{}}");
         DataParser.parse();
     }
 
+    /**
+     * measuredrundwell与换乘reach路线calculations。
+     */
     @Test
     public void measuredRunDwellAndTransferReachRouteCalculations() throws Exception {
         cache.setJsonData("{"
@@ -72,6 +87,9 @@ public class MetroV2RoutingTest {
         assertEquals(83.5 + 19 + wait, total, 0.001);
     }
 
+    /**
+     * same线路branch换乘是否passable与notcounted。
+     */
     @Test
     public void sameLineBranchTransferIsPassableAndNotCounted() throws Exception {
         cache.setJsonData("{"
@@ -95,6 +113,9 @@ public class MetroV2RoutingTest {
         assertEquals(0, result.transfers);
     }
 
+    /**
+     * 站点link数组是否parsednatively。
+     */
     @Test
     public void stationLinkArrayIsParsedNatively() throws Exception {
         cache.setJsonData("{"
@@ -110,6 +131,9 @@ public class MetroV2RoutingTest {
         assertEquals("https://baike.baidu.com/item/A%E7%AB%99", station.link.get(0));
     }
 
+    /**
+     * missingterminal距离falls返回转为reverse方向。
+     */
     @Test
     public void missingTerminalDistanceFallsBackToReverseDirection() throws Exception {
         // 正向 B→D 漏写 next，反向 D→B 有距离；两个方向都必须可达，否则正反查询不对称。
@@ -138,6 +162,9 @@ public class MetroV2RoutingTest {
         assertEquals(0, reverse.transfers);
     }
 
+    /**
+     * 环线方向类型ignorecaseshowsinnerouter。
+     */
     @Test
     public void loopDirectionTypeIgnoreCaseShowsInnerOuter() throws Exception {
         cache.setJsonData("{"

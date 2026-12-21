@@ -20,6 +20,9 @@ class ExperienceRulesTest {
 
     // ==================== 要求年限取法 ====================
 
+    /**
+     * range。
+     */
     @Test
     fun `range label takes midpoint`() {
         assertEquals(4.0, ExperienceRules.requiredYears("3-5年")!!, 1e-9)
@@ -27,6 +30,9 @@ class ExperienceRulesTest {
         assertEquals(4.0, ExperienceRules.requiredYears("3至5年")!!, 1e-9)
     }
 
+    /**
+     * bound。
+     */
     @Test
     fun `bound labels take edge value`() {
         assertEquals(1.0, ExperienceRules.requiredYears("1年以下")!!, 1e-9)
@@ -35,6 +41,9 @@ class ExperienceRulesTest {
         assertEquals(5.0, ExperienceRules.requiredYears("5年以上")!!, 1e-9)
     }
 
+    /**
+     * unlimited。
+     */
     @Test
     fun `unlimited and fresh grad`() {
         assertNull(ExperienceRules.requiredYears("经验不限"))
@@ -45,6 +54,9 @@ class ExperienceRulesTest {
         assertEquals(0.0, ExperienceRules.requiredYears("在校/应届")!!, 1e-9)
     }
 
+    /**
+     * my。
+     */
     @Test
     fun `my years parsing`() {
         assertEquals(0.0, ExperienceRules.currentYears("应届")!!, 1e-9)
@@ -57,6 +69,9 @@ class ExperienceRulesTest {
 
     // ==================== 折损曲线 ====================
 
+    /**
+     * no。
+     */
     @Test
     fun `no gap means no penalty`() {
         // 我 4 年 / 要求 4 年
@@ -65,6 +80,9 @@ class ExperienceRulesTest {
         assertEquals(1.0, ExperienceRules.factor(4.0, 6.0, cfg), 1e-9)
     }
 
+    /**
+     * penalty。
+     */
     @Test
     fun `penalty grows with gap and caps at max`() {
         // 同一份配置下差值越大系数越低
@@ -82,6 +100,9 @@ class ExperienceRulesTest {
         assertTrue(f9 >= 1.0 - cfg.expPenaltyMax - 1e-9)
     }
 
+    /**
+     * curve。
+     */
     @Test
     fun `curve params are tunable`() {
         // 不允许折损
@@ -98,6 +119,9 @@ class ExperienceRulesTest {
         )
     }
 
+    /**
+     * unknown。
+     */
     @Test
     fun `unknown requirement falls back to configured factor`() {
         assertEquals(cfg.expUnknownFactor, ExperienceRules.factor(null, 3.0, cfg), 1e-9)
@@ -106,6 +130,9 @@ class ExperienceRulesTest {
         assertEquals(1.0, ExperienceRules.factor(null, 3.0, keep), 1e-9)
     }
 
+    /**
+     * note。
+     */
     @Test
     fun `note reads like a sentence`() {
         val note = ExperienceRules.note("3-5年", 4.0, 0.0, 0.6)

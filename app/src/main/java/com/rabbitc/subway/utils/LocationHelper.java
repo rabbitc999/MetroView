@@ -43,6 +43,9 @@ public final class LocationHelper {
     /** 默认搜索半径（米） */
     public static final double DEFAULT_RADIUS_METERS = 3000;
 
+    /**
+     * 创建 LocationHelper 实例，初始化内部状态。
+     */
     private LocationHelper() {}
 
     // ======================== 数据结构 ========================
@@ -155,6 +158,9 @@ public final class LocationHelper {
         final boolean[] finished = {false};
 
         LocationListener listener = new LocationListener() {
+            /**
+             * 响应定位变更。
+             */
             @Override
             public void onLocationChanged(@NonNull Location location) {
                 if (finished[0]) return;
@@ -167,14 +173,27 @@ public final class LocationHelper {
                         callback.onLocation(location.getLongitude(), location.getLatitude()));
             }
 
+            /**
+             * 响应状态变更。
+             *
+             * @param provider provider 参数
+             * @param status 状态 参数
+             * @param extras extras 参数
+             */
             @Override
             public void onStatusChanged(String provider, int status, Bundle extras) {
             }
 
+            /**
+             * 响应provider启用。
+             */
             @Override
             public void onProviderEnabled(@NonNull String provider) {
             }
 
+            /**
+             * 响应providerdisabled。
+             */
             @Override
             public void onProviderDisabled(@NonNull String provider) {
             }

@@ -117,6 +117,9 @@ public class StationInfoActivity extends BaseActivity {
         emptyHint.setVisibility(View.VISIBLE);
     }
 
+    /**
+     * 按 XML 布局 ID 查找并缓存视图引用。
+     */
     private void initViews() {
         stationInput = findViewById(R.id.stationInput);
         queryBtn = findViewById(R.id.queryBtn);
@@ -138,17 +141,26 @@ public class StationInfoActivity extends BaseActivity {
         stationLinkContainer = findViewById(R.id.stationLinkContainer);
     }
 
+    /**
+     * 为视图绑定点击、长按、选择等事件监听。
+     */
     private void setupListeners() {
         backBtn.setOnClickListener(v -> finish());
         queryBtn.setOnClickListener(v -> performQuery());
     }
 
+    /**
+     * 配置站点名自动补全。
+     */
     private void setupAutoComplete() {
         FuzzyStationAdapter adapter = new FuzzyStationAdapter(this, allStations);
         stationInput.setAdapter(adapter);
         stationInput.setThreshold(1);
     }
 
+    /**
+     * 执行查询。
+     */
     @SuppressLint("SetTextI18n")
     private void performQuery() {
         String input = stationInput.getText().toString().trim();
@@ -176,6 +188,11 @@ public class StationInfoActivity extends BaseActivity {
         displayStationInfo(matched);
     }
 
+    /**
+     * 展示站点信息。
+     *
+     * @param station 站点名
+     */
     @SuppressLint("SetTextI18n")
     private void displayStationInfo(String station) {
         DataCache cache = DataCache.getInstance();
@@ -524,6 +541,14 @@ public class StationInfoActivity extends BaseActivity {
 
     // ---------- 辅助方法 ----------
     // ========== 参数类型修改为 Map<String, Line> ==========
+    /**
+     * 获取线路显示名（跨城带城市前缀）。
+     *
+     * @param lineId 线路id 参数
+     * @param linesObj 线路obj 参数
+     * @param keyCity 键城市 参数
+     * @return 结果字符串
+     */
     private String getLineDisplayName(String lineId, Map<String, Line> linesObj, String keyCity) {
         if (linesObj == null) return lineId;
         Line line = linesObj.get(lineId);
@@ -535,6 +560,13 @@ public class StationInfoActivity extends BaseActivity {
     }
 
     // ========== 参数类型修改为 Map<String, Line> ==========
+    /**
+     * 获取线路颜色（引用 QQ 色板资源）。
+     *
+     * @param lineId 线路id 参数
+     * @param linesObj 线路obj 参数
+     * @return 计算得到的整数值
+     */
     private int getLineColor(String lineId, Map<String, Line> linesObj) {
         if (linesObj == null) return getResources().getColor(R.color.qq_muted);
         Line line = linesObj.get(lineId);
@@ -544,10 +576,21 @@ public class StationInfoActivity extends BaseActivity {
         try {
             return Color.parseColor(colorStr);
         } catch (Exception e) {
+            /**
+             * 获取resources。
+             *
+             * @return 处理结果
+             */
             return getResources().getColor(R.color.qq_muted);
         }
     }
 
+    /**
+     * 翻译状态。
+     *
+     * @param status 状态 参数
+     * @return 结果字符串
+     */
     private String translateStatus(String status) {
         if (status == null) return "未知";
         switch (status) {
@@ -558,6 +601,13 @@ public class StationInfoActivity extends BaseActivity {
         }
     }
 
+    /**
+     * 创建线路标签。
+     *
+     * @param color 颜色
+     * @param text 文本
+     * @return TextView 实例
+     */
     private TextView createLineTag(int color, String text) {
         TextView tag = new TextView(this);
         tag.setText(text);
@@ -572,6 +622,12 @@ public class StationInfoActivity extends BaseActivity {
         return tag;
     }
 
+    /**
+     * 创建roundedbackground。
+     *
+     * @param color 颜色
+     * @return GradientDrawable 实例
+     */
     private GradientDrawable createRoundedBackground(int color) {
         GradientDrawable drawable = new GradientDrawable();
         drawable.setShape(GradientDrawable.RECTANGLE);
@@ -580,6 +636,12 @@ public class StationInfoActivity extends BaseActivity {
         return drawable;
     }
 
+    /**
+     * 判断颜色bright是否成立。
+     *
+     * @param color 颜色
+     * @return 是否满足条件
+     */
     private boolean isColorBright(int color) {
         double brightness = (0.299 * Color.red(color) + 0.587 * Color.green(color) + 0.114 * Color.blue(color)) / 255;
         return brightness > 0.5;
@@ -631,6 +693,12 @@ public class StationInfoActivity extends BaseActivity {
         stationLinkCard.setVisibility(View.VISIBLE);
     }
 
+    /**
+     * 添加站点link。
+     *
+     * @param label 标签 参数
+     * @param uri 地址
+     */
     private void addStationLink(String label, Uri uri) {
         View link = getLayoutInflater()
                 .inflate(R.layout.item_direction_resource_link, stationLinkContainer, false);
@@ -649,6 +717,9 @@ public class StationInfoActivity extends BaseActivity {
         stationLinkContainer.addView(link);
     }
 
+    /**
+     * 显示为空提示。
+     */
     private void showEmptyHint() {
         stationName.setText("站点名称");
         stationCoord.setText("经度：无  纬度：无");
@@ -737,6 +808,12 @@ public class StationInfoActivity extends BaseActivity {
         return sb.toString().trim();
     }
 
+    /**
+     * area标签。
+     *
+     * @param area area 参数
+     * @return 结果字符串
+     */
     private String areaLabel(String area) {
         if (area == null) {
             return null;
@@ -755,6 +832,12 @@ public class StationInfoActivity extends BaseActivity {
         }
     }
 
+    /**
+     * scope标签。
+     *
+     * @param scope scope 参数
+     * @return 结果字符串
+     */
     private String scopeLabel(String scope) {
         if (scope == null) {
             return null;
@@ -773,6 +856,12 @@ public class StationInfoActivity extends BaseActivity {
         }
     }
 
+    /**
+     * scope标签的。
+     *
+     * @param scope scope 参数
+     * @return 结果字符串
+     */
     private String scopeLabelOf(String scope) {
         String label = scopeLabel(scope);
         return label != null ? label : scope;

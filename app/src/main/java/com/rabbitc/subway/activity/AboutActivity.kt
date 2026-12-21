@@ -17,6 +17,11 @@ import com.rabbitc.subway.update.UpdateChecker
  */
 class AboutActivity : AppCompatActivity() {
 
+    /**
+     * Activity/组件生命周期回调：创建时初始化视图、数据绑定与监听器。
+     *
+     * @param savedInstanceState 保存的实例状态
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         title = "关于"
@@ -53,8 +58,14 @@ class AboutActivity : AppCompatActivity() {
 
     private var pending: UpdateChecker.Result.Newer? = null
 
+    /**
+     * 更新当前显示数值。
+     */
     private fun updateValue(): TextView = findViewById(R.id.aboutUpdateValue)
 
+    /**
+     * 执行新版本检查。
+     */
     private fun runUpdateCheck() {
         pending = null
         updateValue().text = "检查中…"
@@ -103,6 +114,9 @@ class AboutActivity : AppCompatActivity() {
         findViewById<View>(R.id.aboutStoryLead).setOnClickListener { openStory() }
     }
 
+    /**
+     * 打开故事详情页。
+     */
     private fun openStory() {
         startActivity(Intent(this, AboutStoryActivity::class.java))
     }
@@ -115,6 +129,11 @@ class AboutActivity : AppCompatActivity() {
         "1.0"
     }
 
+    /**
+     * 用浏览器打开链接。
+     *
+     * @param url 链接 参数
+     */
     private fun openUrl(url: String) {
         try {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))

@@ -17,6 +17,9 @@ import java.io.File
  */
 class ScenarioReplayTest {
 
+    /**
+     * expected。
+     */
     @Serializable
     private data class Expected(
         val surface: List<String>,
@@ -33,13 +36,22 @@ class ScenarioReplayTest {
         File(javaClass.getResource("/jdchat/scenarios")!!.toURI())
     }
 
+    /**
+     * fixtures。
+     */
     private fun fixtures(): List<File> =
         scenarioDir.listFiles { f -> f.isFile && f.extension == "jsonl" }!!
             .sortedBy { it.name }
 
+    /**
+     * expected。
+     */
     private fun expected(): Map<String, Expected> =
         json.decodeFromString(scenarioDir.resolve("expected.json").readText(Charsets.UTF_8))
 
+    /**
+     * every。
+     */
     @Test
     fun `every recorded scenario replays to its golden surface`() {
         val expected = expected()
@@ -71,6 +83,9 @@ class ScenarioReplayTest {
         }
     }
 
+    /**
+     * corpus。
+     */
     @Test
     fun `corpus has no orphan fixture or expectation`() {
         val names = fixtures().map { it.nameWithoutExtension }.toSet()
@@ -79,6 +94,9 @@ class ScenarioReplayTest {
         assertTrue("场景语料不能为空", names.isNotEmpty())
     }
 
+    /**
+     * live。
+     */
     @Test
     fun `live append after replay never rewrites recorded bytes`() {
         for (fixture in fixtures()) {

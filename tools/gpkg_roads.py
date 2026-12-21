@@ -154,12 +154,15 @@ def resolve_gpkg(path):
     return path, lambda: None
 
 
+# 只取城市 bbox 内的道路，且按等级筛选，防止背景图层过大。
 def collect_gpkg(con, bbox, args):
+    """从 GPKG 数据库中抽取城市范围内的道路几何。"""
     x0, x1, y0, y1 = bbox
     out = {"road": [], "highway": []}
     cnt = {}
 
     def in_bbox(pts):
+        """判断几何是否有任一点落在指定范围内。"""
         return any(x0 <= p[0] <= x1 and y0 <= p[1] <= y1 for p in pts)
 
     sql = "SELECT fclass, geom FROM %s WHERE fclass IN (%s)" % (
@@ -186,6 +189,7 @@ def collect_gpkg(con, bbox, args):
 
 
 def process_gpkg(city, gpkg, args):
+    """处理单个城市的 GPKG 数据并写回地图文件。"""
     bbox, data, jp = city_bbox(city, args.pad)
     print("城市 %s，范围 %.4f–%.4f / %.4f–%.4f" % (city, bbox[0], bbox[1], bbox[2], bbox[3]))
 
@@ -228,6 +232,7 @@ def collect_pbf(pbf, cities, args):
 
     class RoadHandler(osmium.SimpleHandler):
         def way(self, w):
+            """处理一条道路要素，按等级筛选并简化几何。"""
             h = w.tags.get("highway")
             if h not in FCLASS_SET:
                 return
@@ -262,6 +267,7 @@ def collect_pbf(pbf, cities, args):
 
 
 def process_pbf(pbf, cities, args):
+    """处理 PBF 数据并写回所有目标城市的地图文件。"""
     info, out, cnt = collect_pbf(pbf, cities, args)
     tag = "OSM PBF %s (ODbL)" % os.path.basename(pbf)
     for city in cities:
@@ -272,6 +278,7 @@ def process_pbf(pbf, cities, args):
 
 # ---------------------------------------------------------------- 主流程
 def main():
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     ap = argparse.ArgumentParser()
     ap.add_argument("city", nargs="?", help="城市名，如 郑州；--all 时省略")
     ap.add_argument("gpkg", nargs="?", help=".gpkg 或 .gpkg.zip 路径；--all / --pbf 时省略")

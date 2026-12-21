@@ -8,7 +8,13 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 
+/**
+ * 单元测试：NetworkMileageTest。
+ */
 public class NetworkMileageTest {
+    /**
+     * onlydeclaredsharedtrackcountsonce。
+     */
     @Test
     public void onlyDeclaredSharedTrackCountsOnce() {
         String json = "{\"stations\":[],\"lines\":{"

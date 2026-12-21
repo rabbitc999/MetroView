@@ -59,10 +59,12 @@ SPEC = [
 
 
 def clean(s):
+    """规范化站名：去掉括号补充说明与首尾空白。"""
     return re.sub(r"[（(].*?[）)]", "", s or "").strip()
 
 
 def hav(a, b):
+    """两点球面大圆距离，单位 km。"""
     lon1, lat1, lon2, lat2 = map(math.radians, [a[0], a[1], b[0], b[1]])
     h = math.sin((lat2 - lat1) / 2) ** 2 + \
         math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2
@@ -92,6 +94,7 @@ def rel_polyline(rel):
 
 
 def cum(path):
+    """计算折线上各顶点的累计里程。"""
     cd = [0.0]
     for i in range(1, len(path)):
         cd.append(cd[-1] + hav(path[i - 1], path[i]))
@@ -127,6 +130,7 @@ def slice_path(path, cd, k1, k2):
         if a <= k <= b:
             out.append(path[i])
     def at(k):
+        """在线上按里程定位并返回插值后的坐标。"""
         for i in range(len(cd) - 1):
             if cd[i] <= k <= cd[i + 1]:
                 seg = cd[i + 1] - cd[i]
@@ -162,6 +166,7 @@ def point_at(path, cd, km):
 
 
 def main():
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     d = json.load(open(OSM, encoding="utf-8"))
     rels = {e["id"]: e for e in d["elements"] if e.get("type") == "relation"}
     coord = {}

@@ -8,13 +8,24 @@ package com.rabbitc.subway.jd.chat
  */
 object RichContent {
 
+    /**
+     * block。
+     */
     data class Block(val lang: String, val code: String)
 
+    /**
+     * parsed。
+     */
     data class Parsed(val text: String, val blocks: List<Block>)
 
     /** 能渲染成图的语言标记；`xml` 也算（很多模型写 SVG 时标 xml）。 */
     private val RENDERABLE = setOf("svg", "html", "htm", "xml")
 
+    /**
+     * 把原始数据解析为内部模型。
+     *
+     * @param raw raw 参数
+     */
     fun parse(raw: String): Parsed {
         val blocks = mutableListOf<Block>()
         val text = StringBuilder()
@@ -54,6 +65,11 @@ object RichContent {
         return Parsed(text.toString().trim(), blocks)
     }
 
+    /**
+     * 判断blocks是否成立。
+     *
+     * @param raw raw 参数
+     */
     fun hasBlocks(raw: String): Boolean = parse(raw).blocks.isNotEmpty()
 
     private const val FENCE = "```"

@@ -24,11 +24,19 @@ class AiWireFaultTest {
 
     private var wire: Wire? = null
 
+    /**
+     * teardown。
+     */
     @After
     fun tearDown() {
         wire?.close()
     }
 
+    /**
+     * 返回当前接口配置。
+     *
+     * @param w w 参数
+     */
     private fun endpoint(w: Wire) = AiConfig(
         baseUrl = "http://127.0.0.1:${w.port}/v1",
         model = "wire-model",
@@ -37,6 +45,9 @@ class AiWireFaultTest {
         apiKey = "test-key",
     )
 
+    /**
+     * completion。
+     */
     @Test
     fun `completion reads assistant text and sends non streaming body`() {
         val w = Wire(
@@ -51,6 +62,9 @@ class AiWireFaultTest {
         assertTrue(w.requests[0].contains("问题"))
     }
 
+    /**
+     * 流。
+     */
     @Test
     fun `stream concatenates deltas and skips broken chunks until done`() {
         val w = Wire(
@@ -75,6 +89,9 @@ class AiWireFaultTest {
         assertTrue(w.requests[0].contains("\"stream\":true"))
     }
 
+    /**
+     * 流。
+     */
     @Test
     fun `stream stops at first rejected delta and keeps partial text`() {
         val w = Wire(
@@ -95,6 +112,9 @@ class AiWireFaultTest {
         assertEquals(listOf("第一段"), deltas)
     }
 
+    /**
+     * http。
+     */
     @Test
     fun `http overflow body maps to context window code`() {
         val w = Wire(
@@ -110,6 +130,9 @@ class AiWireFaultTest {
         assertEquals(AiClient.AiException.CODE_OVERFLOW, (error as AiClient.AiException).code)
     }
 
+    /**
+     * http。
+     */
     @Test
     fun `http rate limit maps to rate limit code`() {
         val w = Wire(status = 429, body = "too many requests").also { wire = it }
@@ -122,6 +145,9 @@ class AiWireFaultTest {
         assertEquals(AiClient.AiException.CODE_RATE_LIMIT, (error as AiClient.AiException).code)
     }
 
+    /**
+     * truncated。
+     */
     @Test
     fun `truncated stream keeps the deltas received before eof`() {
         val w = Wire(
@@ -152,6 +178,9 @@ class AiWireFaultTest {
             start()
         }
 
+        /**
+         * accept环线。
+         */
         private fun acceptLoop() {
             while (!server.isClosed) {
                 val socket = try {
@@ -167,6 +196,11 @@ class AiWireFaultTest {
             }
         }
 
+        /**
+         * 处理。
+         *
+         * @param socket socket 参数
+         */
         private fun handle(socket: Socket) {
             val input = socket.getInputStream()
             val header = readHeader(input)
@@ -194,6 +228,11 @@ class AiWireFaultTest {
             out.flush()
         }
 
+        /**
+         * 读取头部。
+         *
+         * @param input 输入 参数
+         */
         private fun readHeader(input: InputStream): String {
             val buffer = ByteArrayOutputStream()
             var matched = 0
@@ -214,6 +253,9 @@ class AiWireFaultTest {
 
         val port: Int get() = server.localPort
 
+        /**
+         * 关闭并释放资源。
+         */
         fun close() {
             runCatching { server.close() }
             worker.interrupt()

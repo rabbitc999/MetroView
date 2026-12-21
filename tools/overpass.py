@@ -82,6 +82,7 @@ def norm(el):
 
 
 def cmd_stations(args):
+    """按 bbox 分块抓取车站要素。"""
     bbox = tuple(float(x) for x in args.bbox.split(","))
     step = args.step
     seen, rows = set(), []
@@ -114,6 +115,7 @@ def cmd_stations(args):
 
 
 def cmd_roads(args):
+    """按 bbox 与名称抓取道路要素。"""
     bbox = tuple(float(x) for x in args.bbox.split(","))
     want = set(args.names or [])
     seen, rows = set(), []
@@ -144,6 +146,7 @@ def cmd_roads(args):
 
 
 def cmd_raw(args):
+    """执行原始 Overpass 查询子命令。"""
     els = query(args.query)
     rows = [norm(el) for el in els]
     for r in rows:
@@ -153,6 +156,7 @@ def cmd_raw(args):
 
 
 def save(tag, rows):
+    """把调试产物保存到带时间戳的目录。"""
     if not tag:
         return
     os.makedirs(OUT_DIR, exist_ok=True)
@@ -163,6 +167,7 @@ def save(tag, rows):
 
 
 def main():
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
 

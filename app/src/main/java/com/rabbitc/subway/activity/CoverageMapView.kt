@@ -33,6 +33,11 @@ class CoverageMapView(
     private var lastX = 0f
     private var lastY = 0f
     private val scaleDetector = ScaleGestureDetector(context, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+        /**
+         * 手势缩放回调。
+         *
+         * @param detector detector 参数
+         */
         override fun onScale(detector: ScaleGestureDetector): Boolean {
             val updated = (zoom * detector.scaleFactor).coerceIn(1f, 12f)
             val factor = updated / zoom
@@ -45,6 +50,11 @@ class CoverageMapView(
         }
     })
 
+    /**
+     * 触摸事件回调：处理拖拽与点击。
+     *
+     * @param event event 参数
+     */
     override fun onTouchEvent(event: MotionEvent): Boolean {
         scaleDetector.onTouchEvent(event)
         if (event.actionMasked == MotionEvent.ACTION_MOVE && event.pointerCount == 1
@@ -59,6 +69,9 @@ class CoverageMapView(
         return true
     }
 
+    /**
+     * 执行点击行为。
+     */
     override fun performClick(): Boolean {
         super.performClick()
         return true
@@ -68,6 +81,11 @@ class CoverageMapView(
         contentDescription = "实测区间与打卡站点示意图"
     }
 
+    /**
+     * 自定义绘制回调。
+     *
+     * @param canvas 是否canvas
+     */
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         canvas.drawColor(surface)

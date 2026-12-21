@@ -18,8 +18,18 @@ object DirectionDetector {
 
     val DIRECTIONS = listOf("embedded", "compiler", "ai", "backend", "general")
 
+    /**
+     * 检测目标条件是否成立。
+     *
+     * @param corpus corpus 参数
+     */
     fun detect(corpus: String): String {
         val low = corpus.lowercase()
+        /**
+         * 计算岗位匹配评分。
+         *
+         * @param hints hints 参数
+         */
         fun score(hints: List<String>) = hints.count { it.lowercase() in low }
         val scores = mapOf(
             "embedded" to score(EMBEDDED_HINTS),

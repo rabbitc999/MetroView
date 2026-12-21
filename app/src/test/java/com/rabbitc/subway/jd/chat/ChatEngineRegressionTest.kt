@@ -16,24 +16,44 @@ import java.io.File
  */
 class ChatEngineRegressionTest {
 
+    /**
+     * 返回解析后的根数据节点。
+     */
     private fun root(): File = File.createTempFile("jdengine", "").also {
         it.delete()
         it.mkdirs()
     }
 
+    /**
+     * 日志at。
+     *
+     * @param root root 参数
+     */
     private fun logAt(root: File) = EventLog(File(root, "jd1.jsonl"))
 
     private val defaultPolicy = CompactPolicy(
         windowTokens = 100_000, outputReserve = 100, headroomTokens = 0,
     )
 
+    /**
+     * 返回解析后的根数据节点。
+     */
     @Test
     fun `send claims injected context appends assistant and keeps images spilled`() = runBlocking {
         val root = root()
         val log = logAt(root)
         val calls = mutableListOf<List<AiClient.Message>>()
         val client = object : AiClient() {
+            /**
+             * 标记任务完成并收尾。
+             *
+             * @param endpoint endpoint 参数
+             * @param messages messages 参数
+             */
             override fun complete(endpoint: AiConfig, messages: List<Message>): String = "摘要"
+            /**
+             * 流式调用聊天接口并回调增量文本。
+             */
             override fun streamChat(
                 endpoint: AiConfig,
                 messages: List<Message>,
@@ -73,6 +93,9 @@ class ChatEngineRegressionTest {
         assertEquals(listOf("帮我写招呼语", "你好"), engine.visibleTranscript().map { it.text })
     }
 
+    /**
+     * 返回解析后的根数据节点。
+     */
     @Test
     fun `overflow compacts once and retries with summary`() = runBlocking {
         val root = root()
@@ -85,7 +108,16 @@ class ChatEngineRegressionTest {
         var callCount = 0
         val calls = mutableListOf<List<AiClient.Message>>()
         val client = object : AiClient() {
+            /**
+             * 标记任务完成并收尾。
+             *
+             * @param endpoint endpoint 参数
+             * @param messages messages 参数
+             */
             override fun complete(endpoint: AiConfig, messages: List<Message>): String = "浓缩摘要"
+            /**
+             * 流式调用聊天接口并回调增量文本。
+             */
             override fun streamChat(
                 endpoint: AiConfig,
                 messages: List<Message>,
@@ -122,13 +154,25 @@ class ChatEngineRegressionTest {
         assertTrue(engine.transcript().any { it.text == "个人画像" })
     }
 
+    /**
+     * 返回解析后的根数据节点。
+     */
     @Test
     fun `image message is persisted once and send can skip duplicate user event`() = runBlocking {
         val root = root()
         val file = File(root, "jd1.jsonl")
         val log = EventLog(file)
         val client = object : AiClient() {
+            /**
+             * 标记任务完成并收尾。
+             *
+             * @param endpoint endpoint 参数
+             * @param messages messages 参数
+             */
             override fun complete(endpoint: AiConfig, messages: List<Message>): String = "摘要"
+            /**
+             * 流式调用聊天接口并回调增量文本。
+             */
             override fun streamChat(
                 endpoint: AiConfig,
                 messages: List<Message>,
@@ -148,13 +192,25 @@ class ChatEngineRegressionTest {
         assertEquals(1, log.events.count { it.type == SessionEvent.ASSISTANT })
     }
 
+    /**
+     * 返回解析后的根数据节点。
+     */
     @Test
     fun `non overflow errors propagate without retry`() = runBlocking {
         val root = root()
         val log = logAt(root)
         var callCount = 0
         val client = object : AiClient() {
+            /**
+             * 标记任务完成并收尾。
+             *
+             * @param endpoint endpoint 参数
+             * @param messages messages 参数
+             */
             override fun complete(endpoint: AiConfig, messages: List<Message>): String = "摘要"
+            /**
+             * 流式调用聊天接口并回调增量文本。
+             */
             override fun streamChat(
                 endpoint: AiConfig,
                 messages: List<Message>,
@@ -174,6 +230,9 @@ class ChatEngineRegressionTest {
         assertFalse(log.events.any { it.type == SessionEvent.COMPACT_START })
     }
 
+    /**
+     * 返回解析后的根数据节点。
+     */
     @Test
     fun `pressure above threshold compacts before first request`() = runBlocking {
         val root = root()
@@ -184,7 +243,16 @@ class ChatEngineRegressionTest {
         )
         val calls = mutableListOf<List<AiClient.Message>>()
         val client = object : AiClient() {
+            /**
+             * 标记任务完成并收尾。
+             *
+             * @param endpoint endpoint 参数
+             * @param messages messages 参数
+             */
             override fun complete(endpoint: AiConfig, messages: List<Message>): String = "短摘要"
+            /**
+             * 流式调用聊天接口并回调增量文本。
+             */
             override fun streamChat(
                 endpoint: AiConfig,
                 messages: List<Message>,

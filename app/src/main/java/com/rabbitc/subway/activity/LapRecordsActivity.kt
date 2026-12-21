@@ -39,6 +39,11 @@ class LapRecordsActivity : AppCompatActivity() {
     /** 已勾选的分段下标（LapRow.index 是稳定标识，不受过滤/分页影响）。 */
     private val selectedIndices = mutableSetOf<Int>()
 
+    /**
+     * Activity/组件生命周期回调：创建时初始化视图、数据绑定与监听器。
+     *
+     * @param savedInstanceState 保存的实例状态
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         title = "分段记录"
@@ -54,8 +59,29 @@ class LapRecordsActivity : AppCompatActivity() {
         searchInput = findViewById(R.id.lapSearchInput)
         listContainer = findViewById(R.id.lapListContainer)
         searchInput.addTextChangedListener(object : TextWatcher {
+            /**
+             * TextWatcher 回调：文本变化前触发。
+             *
+             * @param s s 参数
+             * @param start 起点站
+             * @param count 统计 参数
+             * @param after 之后 参数
+             */
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            /**
+             * TextWatcher 回调：文本正在变化时触发。
+             *
+             * @param s s 参数
+             * @param start 起点站
+             * @param before 之前 参数
+             * @param count 统计 参数
+             */
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            /**
+             * TextWatcher 回调：文本变化完成后触发。
+             *
+             * @param s s 参数
+             */
             override fun afterTextChanged(s: Editable?) = render()
         })
         findViewById<View>(R.id.lapSaveBtn).setOnClickListener { save() }
@@ -84,6 +110,9 @@ class LapRecordsActivity : AppCompatActivity() {
         render()
     }
 
+    /**
+     * 弹出批量删除二次确认。
+     */
     private fun confirmBatchDelete() {
         if (selectedIndices.isEmpty()) {
             Toast.makeText(this, "先点要删除的分段", Toast.LENGTH_SHORT).show()
@@ -105,6 +134,9 @@ class LapRecordsActivity : AppCompatActivity() {
             .show()
     }
 
+    /**
+     * 刷新页面展示。
+     */
     private fun render() {
         collectVisible()
         inputs.clear()
@@ -202,6 +234,9 @@ class LapRecordsActivity : AppCompatActivity() {
         listContainer.addView(bar)
     }
 
+    /**
+     * 收集当前可见条目。
+     */
     private fun collectVisible() {
         for ((index, input) in inputs) {
             val seconds = input.text.toString().toDoubleOrNull() ?: continue
@@ -209,6 +244,9 @@ class LapRecordsActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 把数据持久化到本地存储。
+     */
     private fun save() {
         collectVisible()
         val invalid = rows.firstOrNull { !it.seconds.isFinite() || it.seconds <= 0 }

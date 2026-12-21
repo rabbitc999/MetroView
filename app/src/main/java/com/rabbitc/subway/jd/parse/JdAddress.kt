@@ -25,6 +25,11 @@ object JdAddress {
         "发布时间", "截止", "招聘", "人数", "双休", "五险",
     )
 
+    /**
+     * extract。
+     *
+     * @param text 文本
+     */
     fun extract(text: String): String? {
         val lines = text.split('\n').map { it.trim() }.filter { it.isNotEmpty() }
         return labeled(lines) ?: scoredLine(lines)
@@ -69,6 +74,11 @@ object JdAddress {
     private val CITY = Regex("(?:北京|上海|广州|深圳|天津|重庆|成都|南京|苏州|杭州|武汉|西安|郑州|合肥|徐州|东莞|佛山|长沙|宁波|青岛|厦门|福州|昆明|南昌|无锡|常州|温州|珠海|中山|惠州)")
     private val DISTRICT = Regex("(?:区|县|镇|街道)")
 
+    /**
+     * 清洗。
+     *
+     * @param raw raw 参数
+     */
     private fun clean(raw: String): String? {
         val v = raw.trim()
             .trim('：', ':', ' ', '，', ',', '。')

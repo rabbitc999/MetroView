@@ -56,6 +56,11 @@ data class JdTemplates(
             encodeDefaults = true
         }
 
+        /**
+         * 从 JSON 字符串反序列化。
+         *
+         * @param text 文本
+         */
         fun fromJson(text: String?): JdTemplates {
             if (text.isNullOrBlank()) return DEFAULT
             return runCatching { json.decodeFromString(serializer(), text) }
@@ -63,6 +68,11 @@ data class JdTemplates(
                 .getOrDefault(DEFAULT)
         }
 
+        /**
+         * 序列化为 JSON 字符串。
+         *
+         * @param t t 参数
+         */
         fun toJson(t: JdTemplates): String = json.encodeToString(serializer(), t)
     }
 

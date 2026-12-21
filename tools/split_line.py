@@ -19,6 +19,7 @@ MAP_DIR = os.path.join(ROOT, "app", "src", "main", "assets", "map")
 
 
 def split_direction(dir_obj, at):
+    """在指定站点处把一个方向拆成两个方向。"""
     sts = dir_obj.get("station") or []
     names = [s["name"] for s in sts]
     if at not in names:
@@ -40,6 +41,7 @@ def split_direction(dir_obj, at):
 
 
 def main():
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     ap = argparse.ArgumentParser()
     ap.add_argument("city")
     ap.add_argument("line")

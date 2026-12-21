@@ -7,6 +7,9 @@ import org.junit.Test
 /** OCR 标签行清洗：分隔符拆分、空标签与占位词过滤。 */
 class JdTagsTest {
 
+    /**
+     * splits。
+     */
     @Test
     fun `splits pipe and comma stm32 row`() {
         assertEquals(
@@ -15,6 +18,9 @@ class JdTagsTest {
         )
     }
 
+    /**
+     * dedupes。
+     */
     @Test
     fun `dedupes and drops empty or placeholder tags`() {
         assertEquals(
@@ -23,6 +29,9 @@ class JdTagsTest {
         )
     }
 
+    /**
+     * keeps。
+     */
     @Test
     fun `keeps requirement sentences intact`() {
         assertEquals(
@@ -31,6 +40,9 @@ class JdTagsTest {
         )
     }
 
+    /**
+     * skill。
+     */
     @Test
     fun `skill row in jd parser handles ocr separators`() {
         val text = """

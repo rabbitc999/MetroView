@@ -11,6 +11,9 @@ import org.junit.Test
  */
 class JdParserTest {
 
+    /**
+     * 线路。
+     */
     private fun lines(vararg t: String): List<JdLine> =
         t.mapIndexed { i, s -> JdLine(s.trim(), top = i * 0.03f, bottom = i * 0.03f + 0.02f) }
 
@@ -41,6 +44,9 @@ class JdParserTest {
         "立即沟通",
     )
 
+    /**
+     * 把原始数据解析为内部模型。
+     */
     @Test
     fun `shot1 fields`() {
         val f = JdParser.parse(shot1)
@@ -98,6 +104,9 @@ class JdParserTest {
         "立即沟通",
     )
 
+    /**
+     * 把原始数据解析为内部模型。
+     */
     @Test
     fun `shot4 fields`() {
         val f = JdParser.parse(shot4)
@@ -152,6 +161,9 @@ class JdParserTest {
         "立即沟通",
     )
 
+    /**
+     * 把原始数据解析为内部模型。
+     */
     @Test
     fun `shot3 fields`() {
         val f = JdParser.parse(shot3)
@@ -184,6 +196,9 @@ class JdParserTest {
     }
 
     // ============ 评分：口径对齐 match_score.py ============
+    /**
+     * 把原始数据解析为内部模型。
+     */
     @Test
     fun `score matches match_score py`() {
         val f = JdParser.parse(shot1)
@@ -205,6 +220,9 @@ class JdParserTest {
     }
 
     // ============ 噪声过滤 ============
+    /**
+     * noise。
+     */
     @Test
     fun `noise filtering`() {
         assertTrue(JdParser.isNoise(JdLine("立即沟通")))
@@ -216,6 +234,9 @@ class JdParserTest {
     }
 
     // ============ 边角 ============
+    /**
+     * 从文本中提取薪资与职位。
+     */
     @Test
     fun `salary parsing edge cases`() {
         // 「20-40K」无薪月数

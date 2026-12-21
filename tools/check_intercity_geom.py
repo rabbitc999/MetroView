@@ -58,7 +58,10 @@ ALIASES = {
 
 
 def hav(a, b):
-    """km"""
+    """两点大圆距离，单位 km。
+
+    城际线跨度大，不能用本地平面近似；经纬度按弧度参与球面公式。
+    """
     lat1, lon1, lat2, lon2 = a[0], a[1], b[0], b[1]
     dlat = (lat2 - lat1) * 111.0
     dlon = (lon2 - lon1) * 111.0 * math.cos(math.radians((lat1 + lat2) / 2))
@@ -66,6 +69,7 @@ def hav(a, b):
 
 
 def load_osm(region):
+    """读取 OSM 数据并建立站点与关系索引。"""
     p = os.path.join(OSM_DIR, "rail_st_%s.json" % region)
     with open(p, encoding="utf-8") as f:
         recs = json.load(f)
@@ -101,6 +105,7 @@ def best_match(idx, name, near, used, max_km=8.0):
 
 
 def analyze(city, fix=False, verbose=True):
+    """分析 OSM 原始数据质量，输出乱码、站点与关系统计。"""
     region = REGION_OF_CITY[city]
     osm, idx = load_osm(region)
     path = os.path.join(MAP_DIR, "%s地铁.json" % city)

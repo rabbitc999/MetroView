@@ -37,6 +37,11 @@ class JdResumeEditActivity : AppCompatActivity() {
     private lateinit var eduList: LinearLayout
     private lateinit var projList: LinearLayout
 
+    /**
+     * Activity/组件生命周期回调：创建时初始化视图、数据绑定与监听器。
+     *
+     * @param savedInstanceState 保存的实例状态
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_jd_resume_edit)
@@ -56,6 +61,9 @@ class JdResumeEditActivity : AppCompatActivity() {
         load()
     }
 
+    /**
+     * 从本地存储读取数据。
+     */
     private fun load() {
         JdUi.bg {
             val p = store.loadProfile()
@@ -71,12 +79,18 @@ class JdResumeEditActivity : AppCompatActivity() {
 
     // ==================== 列表渲染 ====================
 
+    /**
+     * 渲染all。
+     */
     private fun renderAll() {
         renderWork()
         renderEdu()
         renderProjects()
     }
 
+    /**
+     * 渲染work。
+     */
     private fun renderWork() {
         workList.removeAllViews()
         work.forEachIndexed { i, w ->
@@ -86,6 +100,9 @@ class JdResumeEditActivity : AppCompatActivity() {
         if (work.isEmpty()) addEmpty(workList, "还没有工作经历")
     }
 
+    /**
+     * 渲染edu。
+     */
     private fun renderEdu() {
         eduList.removeAllViews()
         edu.forEachIndexed { i, e ->
@@ -95,6 +112,9 @@ class JdResumeEditActivity : AppCompatActivity() {
         if (edu.isEmpty()) addEmpty(eduList, "还没有教育经历")
     }
 
+    /**
+     * 渲染projects。
+     */
     private fun renderProjects() {
         projList.removeAllViews()
         projects.forEachIndexed { i, p ->
@@ -104,6 +124,12 @@ class JdResumeEditActivity : AppCompatActivity() {
         if (projects.isEmpty()) addEmpty(projList, "还没有项目")
     }
 
+    /**
+     * 添加为空。
+     *
+     * @param parent 父容器
+     * @param text 文本
+     */
     private fun addEmpty(parent: LinearLayout, text: String) {
         parent.addView(TextView(this).apply {
             this.text = text
@@ -194,6 +220,11 @@ class JdResumeEditActivity : AppCompatActivity() {
             .show()
     }
 
+    /**
+     * 编辑work。
+     *
+     * @param index 索引
+     */
     private fun editWork(index: Int) {
         val cur = work.getOrNull(index)
         multiInput(
@@ -211,6 +242,11 @@ class JdResumeEditActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 编辑edu。
+     *
+     * @param index 索引
+     */
     private fun editEdu(index: Int) {
         val cur = edu.getOrNull(index)
         multiInput(
@@ -228,6 +264,11 @@ class JdResumeEditActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 编辑project。
+     *
+     * @param index 索引
+     */
     private fun editProject(index: Int) {
         val cur = projects.getOrNull(index)
         multiInput(
@@ -254,6 +295,9 @@ class JdResumeEditActivity : AppCompatActivity() {
 
     // ==================== 保存 / 生成主稿 ====================
 
+    /**
+     * 把数据持久化到本地存储。
+     */
     private fun save() {
         JdUi.bg {
             val updated = profile.copy(
@@ -267,6 +311,9 @@ class JdResumeEditActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * generatemain。
+     */
     private fun generateMain() {
         JdUi.bg {
             val updated = profile.copy(
@@ -324,5 +371,10 @@ class JdResumeEditActivity : AppCompatActivity() {
             .show()
     }
 
+    /**
+     * 把 dp 密度无关尺寸换算为屏幕像素。
+     *
+     * @param v v 参数
+     */
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 }

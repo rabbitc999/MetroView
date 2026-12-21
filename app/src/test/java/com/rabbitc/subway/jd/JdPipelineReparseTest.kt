@@ -26,6 +26,9 @@ class JdPipelineReparseTest {
         2. 熟悉 C/C++ 与多线程编程
     """.trimIndent()
 
+    /**
+     * 记录。
+     */
     private fun record(): JdRecord {
         val fields = JdParser.parseText(original, JdRules.DEFAULT)
         return JdRecord(
@@ -45,6 +48,9 @@ class JdPipelineReparseTest {
         )
     }
 
+    /**
+     * reparse。
+     */
     @Test
     fun `reparse replaces fields and raw text`() {
         val r = record()
@@ -65,6 +71,9 @@ class JdPipelineReparseTest {
         assertTrue(out.fields.jdText.orEmpty().contains("嵌入式 Linux 应用开发"))
     }
 
+    /**
+     * reparse。
+     */
     @Test
     fun `reparse keeps user decisions`() {
         val r = record()
@@ -82,6 +91,9 @@ class JdPipelineReparseTest {
         assertTrue(out.updatedAt >= r.updatedAt)
     }
 
+    /**
+     * reparse。
+     */
     @Test
     fun `reparse with fewer lines clears what is gone`() {
         // 把薪资行删掉：salary 必须变成空，不能留着上一次的 13-16K

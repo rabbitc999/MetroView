@@ -182,6 +182,11 @@ public class CheckInManager {
      * 获取打卡记录数量。
      */
     public int getCount() {
+        /**
+         * 加载记录。
+         *
+         * @return 处理结果
+         */
         return loadRecords().size();
     }
 
@@ -306,6 +311,13 @@ public class CheckInManager {
         return obj;
     }
 
+    /**
+     * 把分隔符文本解析为字符串列表。
+     *
+     * @param obj obj 参数
+     * @param key 键
+     * @return 结果列表
+     */
     private static List<String> parseStringList(JSONObject obj, String key) {
         List<String> result = new ArrayList<>();
         JSONArray array = obj.optJSONArray(key);

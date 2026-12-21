@@ -49,15 +49,24 @@ object UpdateChecker {
             .build()
     }
 
+    /**
+     * 结果。
+     */
     sealed class Result {
         /** 有更新：[apkUrl] 为空表示发行版只挂了页面，没有直链安装包。 */
         data class Newer(val version: String, val pageUrl: String, val apkUrl: String?) : Result()
 
+        /**
+         * latest。
+         */
         data class Latest(val version: String) : Result()
 
         /** 仓库还没有发布过 release。 */
         object NoRelease : Result()
 
+        /**
+         * failed。
+         */
         data class Failed(val reason: String) : Result()
     }
 
@@ -82,6 +91,11 @@ object UpdateChecker {
         return false
     }
 
+    /**
+     * local版本。
+     *
+     * @param context 上下文
+     */
     fun localVersion(context: Context): String = try {
         context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.0"
     } catch (error: Exception) {
@@ -128,6 +142,12 @@ object UpdateChecker {
         }
     }
 
+    /**
+     * 把原始数据解析为内部模型。
+     *
+     * @param body body 参数
+     * @param context 上下文
+     */
     private fun parse(body: String, context: Context): Result {
         val root = runCatching { JsonParser.parseString(body).asJsonObject }.getOrNull()
             ?: return Result.Failed("返回不是 JSON")
@@ -159,33 +179,76 @@ object UpdateChecker {
         return (apks.firstOrNull { it.first.contains(flavor) } ?: apks.first()).second
     }
 
+    /**
+     * string。
+     *
+     * @param key 键
+     */
     private fun JsonObject.string(key: String): String? =
         runCatching { get(key)?.takeIf { it.isJsonPrimitive }?.asString }.getOrNull()
 
     // ==================== 开关与限频 ====================
 
+    /**
+     * prefs。
+     *
+     * @param context 上下文
+     */
     private fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
+    /**
+     * 判断启用是否成立。
+     *
+     * @param context 上下文
+     */
     fun isEnabled(context: Context): Boolean = prefs(context).getBoolean(KEY_ENABLED, true)
 
+    /**
+     * 设置开关状态并即时生效。
+     *
+     * @param context 上下文
+     * @param enabled 是否启用
+     */
     fun setEnabled(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(KEY_ENABLED, enabled).apply()
     }
 
+    /**
+     * 判断检查响应launch是否成立。
+     *
+     * @param context 上下文
+     */
     private fun shouldCheckOnLaunch(context: Context): Boolean {
         if (!isEnabled(context)) return false
         val last = prefs(context).getLong(KEY_LAST_AT, 0L)
         return System.currentTimeMillis() - last >= LAUNCH_INTERVAL_MS
     }
 
+    /**
+     * markchecked。
+     *
+     * @param context 上下文
+     */
     fun markChecked(context: Context) {
         prefs(context).edit().putLong(KEY_LAST_AT, System.currentTimeMillis()).apply()
     }
 
+    /**
+     * alreadyprompted。
+     *
+     * @param context 上下文
+     * @param version 版本 参数
+     */
     private fun alreadyPrompted(context: Context, version: String): Boolean =
         prefs(context).getString(KEY_PROMPTED, null) == version
 
+    /**
+     * markprompted。
+     *
+     * @param context 上下文
+     * @param version 版本 参数
+     */
     private fun markPrompted(context: Context, version: String) {
         prefs(context).edit().putString(KEY_PROMPTED, version).apply()
     }
@@ -212,6 +275,12 @@ object UpdateChecker {
 
     // ==================== 提示 ====================
 
+    /**
+     * 显示对话框。
+     *
+     * @param context 上下文
+     * @param info 信息 参数
+     */
     fun showDialog(context: Context, info: Result.Newer) {
         if (context is Activity && context.isFinishing) return
         runCatching {
@@ -227,6 +296,12 @@ object UpdateChecker {
         }
     }
 
+    /**
+     * 打开并载入指定数据。
+     *
+     * @param context 上下文
+     * @param url 链接 参数
+     */
     fun open(context: Context, url: String) {
         try {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))

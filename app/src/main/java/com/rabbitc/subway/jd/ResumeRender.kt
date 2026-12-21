@@ -84,8 +84,18 @@ object ResumeRender {
     /** `2026年08月 - 2026年11月` / `2022年09月-至今` → 起止两段。 */
     fun start(period: String): String = split(period).first
 
+    /**
+     * end。
+     *
+     * @param period period 参数
+     */
     fun end(period: String): String = split(period).second
 
+    /**
+     * 拆分。
+     *
+     * @param period period 参数
+     */
     private fun split(period: String): Pair<String, String> {
         val parts = period.split('-', '–', '~', '—').map { it.trim() }.filter { it.isNotEmpty() }
         return when {

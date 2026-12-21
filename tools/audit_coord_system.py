@@ -32,20 +32,25 @@ TOL = 30.0        # 米，判「吻合」的容差
 
 
 def clean(s):
+    """规范化站名：去掉括号补充说明与首尾空白。"""
     return INVIS.sub("", unicodedata.normalize("NFKC", s or "")).strip()
 
 
 def key_of(s):
+    """生成站名匹配键：去括号补充与尾部「站」。"""
     s = re.sub(r"[（(].*?[)）]", "", clean(s))
     return re.sub(r"站$", "", s).strip()
 
 
 def hav(lon1, lat1, lon2, lat2):
+    """两点球面大圆距离，单位 km。"""
     return math.hypot((lon2 - lon1) * 111.0 * math.cos(math.radians((lat1 + lat2) / 2)),
                       (lat2 - lat1) * 111.0) * 1000
 
 
+# OSM 站名常带括号说明，先建规范化索引再做坐标比对，避免误报偏移。
 def load_osm(path):
+    """读取 OSM 数据并建立站点与关系索引。"""
     d = json.load(open(path, encoding="utf-8"))
     out = defaultdict(list)
     for e in d.get("elements", []):
@@ -62,7 +67,11 @@ def load_osm(path):
 
 
 def classify(app_lon, app_lat, cands):
-    """返回 (类别, 偏差m, OSM原名, 备注)"""
+    """对单个 App 站点做坐标审计，返回（类别, 偏差米, OSM原名, 备注）。
+
+    先按规范化站名找候选，再按球面距离判断是"吻合"还是"偏移"，
+    类别用于区分坐标错误、站名别名与 OSM 缺失等不同问题。
+    """
     if not cands:
         return ("无对照", None, None, "OSM 无同名站")
     scored = []
@@ -84,6 +93,7 @@ def classify(app_lon, app_lat, cands):
 
 
 def main():
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     city_lines = []
     city_tot = defaultdict(lambda: defaultdict(int))
     for city, osm_file in OSM_FILE.items():

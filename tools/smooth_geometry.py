@@ -15,6 +15,7 @@ ROOT = r"D:\Desktop\Workspace\MetroAndroid\app\src\main\assets\map"
 
 
 def turn_deg(a, b, c):
+    """计算三点形成的转折角（度）。"""
     ax, ay = b[0] - a[0], b[1] - a[1]
     bx, by = c[0] - b[0], c[1] - b[1]
     na, nb = math.hypot(ax, ay), math.hypot(bx, by)
@@ -25,11 +26,13 @@ def turn_deg(a, b, c):
 
 
 def max_turn(pts):
+    """计算折线中的最大转折角，用于识别尖刺。"""
     return max((turn_deg(pts[i - 1], pts[i], pts[i + 1]) for i in range(1, len(pts) - 1)),
                default=0.0)
 
 
 def dedupe(pts, eps=2e-7):
+    """删除过近的重复点，保留端点。"""
     out = [pts[0]]
     for p in pts[1:]:
         if math.hypot(p[0] - out[-1][0], p[1] - out[-1][1]) > eps:
@@ -56,6 +59,7 @@ def despike(pts, limit=120.0, rounds=6):
 
 
 def chaikin(pts, iters=2):
+    """用 Chaikin 切角算法平滑折线，保持端点不变。"""
     for _ in range(iters):
         if len(pts) < 3:
             return pts

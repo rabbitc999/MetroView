@@ -41,11 +41,13 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
 
 def _require_requests() -> None:
+    """检查 requests 依赖是否可用，缺失时给出安装提示。"""
     if requests is None:
         raise RuntimeError("缺少 requests 库，请先执行：python -m pip install requests")
 
 
 def _geocode_nominatim(address: str, city: Optional[str], timeout: float) -> dict[str, Any]:
+    """通过 Nominatim 按地址查询经纬度，失败时返回空结果。"""
     _require_requests()
     query = address.strip()
     if city and city not in query:
@@ -194,6 +196,7 @@ def _looks_like_station_mention(address: str, name: str) -> bool:
 
 
 def _station_lines(router: MetroRouter, station: str) -> list[str]:
+    """列出某站所属线路的可读名称。"""
     return sorted({
         router.lines.get(router.line_id(dir_key), {}).get("name", router.line_id(dir_key))
         for dir_key in router.station_lines.get(station, set())

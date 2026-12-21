@@ -64,6 +64,11 @@ public class MapManageActivity extends AppCompatActivity {
     private UdpDiscoveryResponder udpDiscoveryResponder;
 
     // ---------- 生命周期 ----------
+    /**
+     * Activity/组件生命周期回调：创建时初始化视图、数据绑定与监听器。
+     *
+     * @param savedInstanceState 保存的实例状态
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -74,6 +79,13 @@ public class MapManageActivity extends AppCompatActivity {
         refreshList();
     }
 
+    /**
+     * 处理子页面或系统选择器返回的结果。
+     *
+     * @param requestCode 请求码
+     * @param resultCode 结果码
+     * @param data 数据
+     */
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
@@ -88,6 +100,9 @@ public class MapManageActivity extends AppCompatActivity {
     }
 
     // ---------- 初始化 ----------
+    /**
+     * 按 XML 布局 ID 查找并缓存视图引用。
+     */
     private void initViews() {
         listView = findViewById(R.id.listView);
         findViewById(R.id.backMainBtn).setOnClickListener(v -> finish());
@@ -96,6 +111,9 @@ public class MapManageActivity extends AppCompatActivity {
         findViewById(R.id.btn_refresh).setOnClickListener(v -> refreshList());
     }
 
+    /**
+     * 为视图绑定点击、长按、选择等事件监听。
+     */
     private void setupListeners() {
         // 单击：直接切换地图并返回主界面
         listView.setOnItemClickListener((parent, view, position, id) -> {
@@ -159,6 +177,11 @@ public class MapManageActivity extends AppCompatActivity {
     }
 
     // ---------- 操作对话框：重命名 / 删除 ----------
+    /**
+     * 显示operation对话框。
+     *
+     * @param info 信息 参数
+     */
     private void showOperationDialog(MapFileInfo info) {
         String[] options = {"重命名", "删除"};
         new AlertDialog.Builder(this)
@@ -175,6 +198,11 @@ public class MapManageActivity extends AppCompatActivity {
     }
 
     // ---------- 重命名对话框 ----------
+    /**
+     * 显示rename对话框。
+     *
+     * @param info 信息 参数
+     */
     private void showRenameDialog(MapFileInfo info) {
         File oldFile = new File(DataLoader.getMapsDir(this), info.fileName);
         if (!oldFile.exists()) {
@@ -232,6 +260,9 @@ public class MapManageActivity extends AppCompatActivity {
     }
 
     // ---------- 列表刷新 ----------
+    /**
+     * 刷新列表数据。
+     */
     private void refreshList() {
         mapList = DataLoader.getAvailableMaps(this);
         if (adapter == null) {
@@ -254,6 +285,9 @@ public class MapManageActivity extends AppCompatActivity {
     }
 
     // ---------- 导入导出 ----------
+    /**
+     * 导入地图。
+     */
     private void importMap() {
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
@@ -264,6 +298,9 @@ public class MapManageActivity extends AppCompatActivity {
         startActivityForResult(intent, REQUEST_IMPORT);
     }
 
+    /**
+     * 导出选中。
+     */
     private void exportSelected() {
         if (selectedPosition == -1 || selectedPosition >= mapList.size()) {
             Toast.makeText(this, "请先长按选中一个内部地图文件", Toast.LENGTH_SHORT).show();
@@ -366,6 +403,11 @@ public class MapManageActivity extends AppCompatActivity {
     }
 
     // ---------- 删除确认对话框 ----------
+    /**
+     * 显示删除确认对话框。
+     *
+     * @param info 信息 参数
+     */
     private void showDeleteConfirmDialog(MapFileInfo info) {
         new AlertDialog.Builder(this)
                 .setTitle("删除地图")
@@ -428,23 +470,47 @@ public class MapManageActivity extends AppCompatActivity {
     }
 
     // ---------- 内部适配器 ----------
+    /**
+     * 列表适配器：MapAdapter。
+     */
     private class MapAdapter extends ArrayAdapter<MapFileInfo> {
         private int selectedPos = -1;
 
+        /**
+         * 创建 MapAdapter 实例，初始化内部状态。
+         *
+         * @param data 数据
+         */
         public MapAdapter(List<MapFileInfo> data) {
             super(MapManageActivity.this, R.layout.item_map_file, R.id.tvMapFileName, data);
         }
 
+        /**
+         * 设置选中位置。
+         *
+         * @param pos pos 参数
+         */
         public void setSelectedPosition(int pos) {
             selectedPos = pos;
         }
 
+        /**
+         * 更新数据。
+         *
+         * @param newData new数据 参数
+         */
         public void updateData(List<MapFileInfo> newData) {
             clear();
             addAll(newData);
             notifyDataSetChanged();
         }
 
+        /**
+         * Adapter 回调：按位置复用/创建列表项视图。
+         *
+         * @param position 列表位置
+         * @return 视图对象
+         */
         @SuppressLint("SetTextI18n")
         @NonNull
         @Override
@@ -581,17 +647,34 @@ public class MapManageActivity extends AppCompatActivity {
         }
 
         tcpSyncClient = new TcpSyncClient(this, new SyncCallback() {
+            /**
+             * 网络连接建立回调。
+             *
+             * @param serverName 服务端名称 参数
+             */
             @Override
             public void onConnected(String serverName) {
                 Toast.makeText(MapManageActivity.this,
                         "已连接到电脑端: " + serverName, Toast.LENGTH_LONG).show();
             }
 
+            /**
+             * 网络连接断开回调。
+             *
+             * @param reason 原因
+             */
             @Override
             public void onDisconnected(String reason) {
                 Toast.makeText(MapManageActivity.this, "与电脑端断开连接: " + reason, Toast.LENGTH_SHORT).show();
             }
 
+            /**
+             * 同步完成回调。
+             *
+             * @param fileName 文件名称 参数
+             * @param success success 参数
+             * @param message 消息
+             */
             @Override
             public void onDataSynced(String fileName, boolean success, String message) {
                 if (success) {
@@ -604,6 +687,11 @@ public class MapManageActivity extends AppCompatActivity {
                 }
             }
 
+            /**
+             * 日志回调：追加一条运行日志。
+             *
+             * @param message 消息
+             */
             @Override
             public void onLog(String message) {
                 // 可选：记录日志，此处不显示
@@ -676,6 +764,12 @@ public class MapManageActivity extends AppCompatActivity {
         return row;
     }
 
+    /**
+     * 把 dp 密度无关尺寸换算为屏幕像素。
+     *
+     * @param dp dp 值
+     * @return 计算得到的整数值
+     */
     private int dpToPx(int dp) {
         return (int) (dp * getResources().getDisplayMetrics().density + 0.5f);
     }

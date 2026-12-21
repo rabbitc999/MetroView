@@ -33,6 +33,7 @@ REGIONS = {
 
 
 def fetch(region):
+    """从远端数据源抓取数据并写入本地缓存文件。"""
     bbox, step = REGIONS[region]
     tiles = ov.tiles(bbox, step)
     print("[%s] %d 块 bbox=%s step=%.2f" % (region, len(tiles), bbox, step))

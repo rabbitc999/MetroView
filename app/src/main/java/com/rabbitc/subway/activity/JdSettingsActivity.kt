@@ -27,6 +27,11 @@ class JdSettingsActivity : AppCompatActivity() {
 
     private lateinit var store: ProfileStore
 
+    /**
+     * Activity/组件生命周期回调：创建时初始化视图、数据绑定与监听器。
+     *
+     * @param savedInstanceState 保存的实例状态
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_jd_settings)
@@ -65,12 +70,22 @@ class JdSettingsActivity : AppCompatActivity() {
 
     // ==================== 回填 ====================
 
+    /**
+     * 补全ai。
+     *
+     * @param c c 参数
+     */
     private fun fillAi(c: AiConfig) {
         ed(R.id.edKey, c.apiKey)
         ed(R.id.edBaseUrl, c.baseUrl)
         ed(R.id.edModel, c.model)
     }
 
+    /**
+     * 补全scoring。
+     *
+     * @param c c 参数
+     */
     private fun fillScoring(c: ScoringConfig) {
         ed(R.id.edCommuteFull, num(c.commuteFull))
         ed(R.id.edBenefitFull, num(c.benefitFull()))
@@ -96,8 +111,29 @@ class JdSettingsActivity : AppCompatActivity() {
     /** 轻量 TextWatcher：只关心「改完刷新一下」这种场景。 */
     private fun watch(id: Int, onChange: () -> Unit) {
         findViewById<EditText>(id).addTextChangedListener(object : TextWatcher {
+            /**
+             * TextWatcher 回调：文本变化前触发。
+             *
+             * @param s s 参数
+             * @param start 起点站
+             * @param count 统计 参数
+             * @param after 之后 参数
+             */
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            /**
+             * TextWatcher 回调：文本正在变化时触发。
+             *
+             * @param s s 参数
+             * @param start 起点站
+             * @param before 之前 参数
+             * @param count 统计 参数
+             */
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            /**
+             * TextWatcher 回调：文本变化完成后触发。
+             *
+             * @param s s 参数
+             */
             override fun afterTextChanged(s: Editable?) = onChange()
         })
     }
@@ -130,6 +166,11 @@ class JdSettingsActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 补全个人资料。
+     *
+     * @param p p 参数
+     */
     private fun fillProfile(p: UserProfile) {
         ed(R.id.edName, p.name)
         ed(R.id.edDegree, p.degree)
@@ -149,6 +190,9 @@ class JdSettingsActivity : AppCompatActivity() {
 
     // ==================== 保存 ====================
 
+    /**
+     * 把数据持久化到本地存储。
+     */
     private fun save() {
         JdUi.bg {
             val oldProfile = store.loadProfile()
@@ -210,17 +254,39 @@ class JdSettingsActivity : AppCompatActivity() {
 
     // ==================== 小工具 ====================
 
+    /**
+     * ed。
+     *
+     * @param id 标识符
+     * @param value 值
+     */
     private fun ed(id: Int, value: String?) {
         findViewById<EditText>(id).setText(value.orEmpty())
     }
 
+    /**
+     * txt。
+     *
+     * @param id 标识符
+     */
     private fun txt(id: Int): String = findViewById<EditText>(id).text.toString().trim()
 
+    /**
+     * num或。
+     *
+     * @param id 标识符
+     * @param fallback fallback 参数
+     */
     private fun numOr(id: Int, fallback: Double): Double {
         val v = txt(id).toDoubleOrNull()
         return if (v == null || v < 0) fallback else v
     }
 
+    /**
+     * 拆分CSV。
+     *
+     * @param raw raw 参数
+     */
     private fun splitCsv(raw: String): List<String> =
         raw.split(',', '，', '、', ' ')
             .map { it.trim() }

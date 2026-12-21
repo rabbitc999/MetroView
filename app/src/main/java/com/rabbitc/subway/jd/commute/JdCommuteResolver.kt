@@ -54,6 +54,9 @@ class JdCommuteResolver(private val context: Context) {
         val lat: Double,
     )
 
+    /**
+     * 住处。
+     */
     private data class Home(
         val station: String,
         val walkingMeters: Double,
@@ -125,6 +128,14 @@ class JdCommuteResolver(private val context: Context) {
 
     // ==================== 内部实现 ====================
 
+    /**
+     * combine。
+     *
+     * @param home 住处 参数
+     * @param place place 参数
+     * @param bundle bundle 参数
+     * @param targetCity 目标城市 参数
+     */
     private fun combine(home: Home, place: Place, bundle: JdCityMetro.Bundle, targetCity: String): JdCommute {
         val prefs = context.getSharedPreferences(PREFS_COMMUTE, Context.MODE_PRIVATE)
         val walkSpeed = AmapGeo.walkSpeed(prefs).toDouble()
@@ -251,6 +262,9 @@ class JdCommuteResolver(private val context: Context) {
         return Place(hit.first, 0.0, c.getOrNull(0) ?: Double.NaN, c.getOrNull(1) ?: Double.NaN)
     }
 
+    /**
+     * 加载住处。
+     */
     private fun loadHome(): Home? {
         val p = context.getSharedPreferences(PREFS_COMMUTE, Context.MODE_PRIVATE)
         val station = p.getString("home_station", "").orEmpty().trim()
@@ -261,6 +275,9 @@ class JdCommuteResolver(private val context: Context) {
         return Home(station, meters, lon, lat)
     }
 
+    /**
+     * api键。
+     */
     private fun apiKey(): String =
         context.getSharedPreferences("amap_settings", Context.MODE_PRIVATE)
             .getString("amap_api_key", "").orEmpty().trim()

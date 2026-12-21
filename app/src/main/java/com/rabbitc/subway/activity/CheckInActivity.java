@@ -62,8 +62,16 @@ public class CheckInActivity extends AppCompatActivity {
     private com.google.android.material.button.MaterialButton btnBatchCancel;
 
     private static final SimpleDateFormat DATE_FORMAT =
+            /**
+             * simpledate格式化。
+             *
+             * @return 处理结果
+             */
             new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
 
+    /**
+     * Activity/组件生命周期回调：创建时初始化视图、数据绑定与监听器。
+     */
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         // 列表页每次创建和恢复时都会重新读取记录，保证从编辑页返回后内容即时更新。
@@ -75,6 +83,9 @@ public class CheckInActivity extends AppCompatActivity {
         refreshRecordList();
     }
 
+    /**
+     * 生命周期回调：界面回到前台时恢复状态或刷新数据。
+     */
     @Override
     protected void onResume() {
         // 其他页面可能新增、编辑或删除记录，因此恢复时不依赖旧的内存列表。
@@ -82,6 +93,9 @@ public class CheckInActivity extends AppCompatActivity {
         refreshRecordList();
     }
 
+    /**
+     * 按 XML 布局 ID 查找并缓存视图引用。
+     */
     private void initViews() {
         // 绑定操作按钮和筛选框；筛选文本变化时只重建当前城市的可见列表。
         Button btnBack = findViewById(R.id.btnBack);
@@ -130,21 +144,45 @@ public class CheckInActivity extends AppCompatActivity {
         if (last != null) tvLastExport.setText(last);
 
         searchInput.addTextChangedListener(new TextWatcher() {
+            /**
+             * TextWatcher 回调：文本变化前触发。
+             *
+             * @param s s 参数
+             * @param start 起点站
+             * @param count 统计 参数
+             * @param after 之后 参数
+             */
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
             }
 
+            /**
+             * TextWatcher 回调：文本正在变化时触发。
+             *
+             * @param s s 参数
+             * @param start 起点站
+             * @param before 之前 参数
+             * @param count 统计 参数
+             */
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 refreshRecordList();
             }
 
+            /**
+             * TextWatcher 回调：文本变化完成后触发。
+             *
+             * @param s s 参数
+             */
             @Override
             public void afterTextChanged(Editable s) {
             }
         });
     }
 
+    /**
+     * 刷新打卡记录列表。
+     */
     private void refreshRecordList() {
         // 先按城市隔离数据，再按站点关键词过滤，避免切换城市后误显示其他城市记录。
         String currentCity = DataCache.getInstance().getKeyCity();
@@ -342,6 +380,12 @@ public class CheckInActivity extends AppCompatActivity {
 
     // ==================== 批量删除 ====================
 
+    /**
+     * 判断是否处于选中态。
+     *
+     * @param record 记录 参数
+     * @return 是否满足条件
+     */
     private boolean isSelected(CheckInRecord record) {
         for (CheckInRecord r : selectedRecords) {
             if (r.sameAs(record)) return true;
@@ -349,6 +393,11 @@ public class CheckInActivity extends AppCompatActivity {
         return false;
     }
 
+    /**
+     * 移除选中项。
+     *
+     * @param record 记录 参数
+     */
     private void removeSelected(CheckInRecord record) {
         for (int i = selectedRecords.size() - 1; i >= 0; i--) {
             if (selectedRecords.get(i).sameAs(record)) selectedRecords.remove(i);
@@ -364,6 +413,9 @@ public class CheckInActivity extends AppCompatActivity {
         refreshRecordList();
     }
 
+    /**
+     * 弹出批量删除二次确认。
+     */
     private void confirmBatchDelete() {
         if (selectedRecords.isEmpty()) {
             Toast.makeText(this, "先点要删除的记录", Toast.LENGTH_SHORT).show();

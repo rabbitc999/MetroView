@@ -31,6 +31,7 @@ FLAVORS = ["full"]
 
 
 def git(*args):
+    """在项目根目录执行 git 命令并返回标准输出。"""
     return subprocess.run(["git", "-C", ROOT] + list(args),
                           capture_output=True, text=True, check=True).stdout.strip()
 
@@ -49,6 +50,7 @@ def token():
 
 
 def repo_slug():
+    """从 git remote 地址解析 GitHub 仓库标识。"""
     url = git("remote", "get-url", "origin")
     m = re.search(r"github\.com[:/]([^/]+)/([^/.]+)", url)
     if not m:
@@ -57,6 +59,7 @@ def repo_slug():
 
 
 def apk_paths():
+    """收集各构建变体的 APK 输出路径。"""
     out = {}
     for f in FLAVORS:
         p = os.path.join(ROOT, "app", "build", "outputs", "apk", f,
@@ -67,6 +70,7 @@ def apk_paths():
 
 
 def build_meta(flavor):
+    """读取 APK 构建元数据，提取文件名与版本信息。"""
     p = os.path.join(ROOT, "app", "build", "outputs", "apk", flavor,
                      "release", "output-metadata.json")
     with open(p, encoding="utf-8") as fp:
@@ -75,6 +79,7 @@ def build_meta(flavor):
 
 
 def call(url, tok, method="GET", body=None, ctype="application/json", raw=None):
+    """调用 GitHub API 并处理鉴权、重试与错误响应。"""
     headers = {"Authorization": "Bearer " + tok,
                "Accept": "application/vnd.github+json",
                "User-Agent": UA}
@@ -96,6 +101,7 @@ def call(url, tok, method="GET", body=None, ctype="application/json", raw=None):
 
 
 def main():
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag", required=True, help="如 v1.0.7（带 v）")
     ap.add_argument("--name", help="发行版标题，默认同 tag")

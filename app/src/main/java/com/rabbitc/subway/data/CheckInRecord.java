@@ -92,6 +92,11 @@ public class CheckInRecord implements Serializable {
                 && station != null && station.equals(other.station);
     }
 
+    /**
+     * 返回可读的字符串表示。
+     *
+     * @return 结果字符串
+     */
     @Override
     public String toString() {
         return "CheckInRecord{" +

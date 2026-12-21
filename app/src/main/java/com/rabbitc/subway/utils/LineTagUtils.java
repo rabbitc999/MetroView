@@ -32,6 +32,9 @@ import java.util.Stack;
  */
 public final class LineTagUtils {
 
+    /**
+     * 创建 LineTagUtils 实例，初始化内部状态。
+     */
     private LineTagUtils() {
     }
 
@@ -45,6 +48,12 @@ public final class LineTagUtils {
      * @return 可见方向列表（不含快车方向、不含空站序方向）；无可见方向时返回空列表
      */
     public static List<Direction> visibleDirections(Line line) {
+        /**
+         * 可见directions。
+         *
+         * @param line 线路
+         * @return 处理结果
+         */
         return visibleDirections(line, FutureMode.isEnabled());
     }
 

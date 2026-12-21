@@ -29,6 +29,9 @@ class ResumeLayoutTest {
         - **项目内容** 独立负责测试工具链与回归脚本两条线。
     """.trimIndent()
 
+    /**
+     * 把原始数据解析为内部模型。
+     */
     @Test
     fun `parse blocks`() {
         val blocks = ResumeLayout.parse(md)
@@ -49,6 +52,9 @@ class ResumeLayoutTest {
         assertTrue(bullets.any { it.bold == "高速串行通信" })
     }
 
+    /**
+     * 把原始数据解析为内部模型。
+     */
     @Test
     fun `theme not rendered as meta`() {
         val blocks = ResumeLayout.parse(md)
@@ -58,6 +64,9 @@ class ResumeLayoutTest {
 
     // ==================== 头部一行多字段 ====================
 
+    /**
+     * 把原始数据解析为内部模型。
+     */
     @Test
     fun `head row packs 2 to 3 fields in one line`() {
         val line = "phone: 123-4567-8900 | email: test@outlook.com | major: 计算机"
@@ -71,6 +80,9 @@ class ResumeLayoutTest {
         assertTrue(blocks[2] is Block.SectionTitle)
     }
 
+    /**
+     * 把原始数据解析为内部模型。
+     */
     @Test
     fun `head row supports fullwidth bar and drops internal keys`() {
         // 全角竖线 + theme 混在同一行：theme 不应出现在结果里
@@ -79,12 +91,18 @@ class ResumeLayoutTest {
         assertEquals(listOf("city", "workyears"), row.fields.map { it.key })
     }
 
+    /**
+     * 把原始数据解析为内部模型。
+     */
     @Test
     fun `single field head row stays Meta`() {
         val blocks = ResumeLayout.parse("phone: 123-4567-8900")
         assertEquals(Block.Meta("phone", "123-4567-8900"), blocks.single())
     }
 
+    /**
+     * 把原始数据解析为内部模型。
+     */
     @Test
     fun `prose with colon is not a head row`() {
         val blocks = ResumeLayout.parse("负责主控：FreeRTOS 任务划分")
@@ -93,6 +111,9 @@ class ResumeLayoutTest {
 
     // ==================== 空值字段 ====================
 
+    /**
+     * 把原始数据解析为内部模型。
+     */
     @Test
     fun `empty meta value is skipped`() {
         // 没填的项（电话/版本）不该在简历上留一个空的「版本：」
@@ -108,6 +129,9 @@ class ResumeLayoutTest {
         )
     }
 
+    /**
+     * 把原始数据解析为内部模型。
+     */
     @Test
     fun `head row with only empty values produces nothing`() {
         val blocks = ResumeLayout.parse("# 名字\nphone:  | version: ")
@@ -116,18 +140,27 @@ class ResumeLayoutTest {
 
     // ==================== 图片 ====================
 
+    /**
+     * 把原始数据解析为内部模型。
+     */
     @Test
     fun `image block defaults to full width`() {
         val blocks = ResumeLayout.parse("![证件照](avatar.jpg)")
         assertEquals(Block.Image("avatar.jpg", "证件照", 100), blocks.single())
     }
 
+    /**
+     * 把原始数据解析为内部模型。
+     */
     @Test
     fun `image block parses width percent`() {
         val blocks = ResumeLayout.parse("![作品截图](shot.png:40%)")
         assertEquals(Block.Image("shot.png", "作品截图", 40), blocks.single())
     }
 
+    /**
+     * 把原始数据解析为内部模型。
+     */
     @Test
     fun `image without alt keeps null`() {
         val blocks = ResumeLayout.parse("![](D:/tmp/a.png)")
@@ -135,6 +168,9 @@ class ResumeLayoutTest {
         assertEquals(null, (blocks.single() as Block.Image).alt)
     }
 
+    /**
+     * 为空。
+     */
     @Test
     fun `empty md safe`() {
         assertTrue(ResumeLayout.parse("").isEmpty())

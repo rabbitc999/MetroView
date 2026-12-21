@@ -116,6 +116,7 @@ DROP_SPECIAL_LINES = {
 
 
 def apply(fname, check):
+    """对单份城市地图应用票价系统规则，并可选只做检查。"""
     path = os.path.join(MAP_DIR, fname)
     raw = open(path, encoding="utf-8").read()
     data = json.loads(raw)
@@ -128,6 +129,7 @@ def apply(fname, check):
     ids = {s["id"] for s in systems}
     assert "metro" in ids, f"{fname}: 必须要有一个 metro 系统"
 
+    # 系统表决定分段结算：线路靠 fare_system 引用，未配置的留在 metro 系统。
     price["systems"] = systems
     price["mergeAcrossSystems"] = False   # 跨系统一律分开结算
 
@@ -166,6 +168,7 @@ def apply(fname, check):
 
 
 def main():
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     check = "--check" in sys.argv
     for fname in CITY_SYSTEMS:
         apply(fname, check)

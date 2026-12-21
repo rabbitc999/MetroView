@@ -20,10 +20,12 @@ const filtered = computed(() => {
   return lines.value.filter((l) => l.name.toLowerCase().includes(kw) || l.id.toLowerCase().includes(kw));
 });
 
+/** 选中一条线路并更新面板。 */
 function select(id: string) {
   store.sel = { kind: "line", lineId: id };
 }
 
+/** 新增线路。 */
 function onAdd() {
   const name = prompt("线路名（如 12 号线）：");
   if (!name) return;

@@ -67,6 +67,9 @@ public class CommuteActivity extends BaseActivity {
                 }
             });
 
+    /**
+     * 展示缓存中的分析结果。
+     */
     private void showCachedData() {
         StationListAdapter adapter = new StationListAdapter(lastBatchData);
         listView.setAdapter(adapter);
@@ -126,6 +129,9 @@ public class CommuteActivity extends BaseActivity {
         isItemReturn = false;
     }
 
+    /**
+     * 按 XML 布局 ID 查找并缓存视图引用。
+     */
     private void initViews() {
         startInput = findViewById(R.id.commuteStartInput);
         batchBtn = findViewById(R.id.commuteBatchBtn);
@@ -136,6 +142,9 @@ public class CommuteActivity extends BaseActivity {
         backBtn = findViewById(R.id.backToMainBtn);
     }
 
+    /**
+     * 为视图绑定点击、长按、选择等事件监听。
+     */
     private void setupListeners() {
         backBtn.setOnClickListener(v -> finish());
 
@@ -157,6 +166,9 @@ public class CommuteActivity extends BaseActivity {
         });
     }
 
+    /**
+     * 配置站点名自动补全。
+     */
     private void setupAutoComplete() {
         FuzzyStationAdapter adapter = new FuzzyStationAdapter(this, allStations);
         startInput.setAdapter(adapter);
@@ -261,6 +273,11 @@ public class CommuteActivity extends BaseActivity {
         });
     }
 
+    /**
+     * 构建CSVcontent。
+     *
+     * @return 结果字符串
+     */
     @SuppressLint("DefaultLocale")
     private String buildCsvContent() {
         if (lastBatchData.isEmpty()) {
@@ -288,6 +305,11 @@ public class CommuteActivity extends BaseActivity {
         return content.toString();
     }
 
+    /**
+     * 将 CSV 写入目标地址。
+     *
+     * @param uri 地址
+     */
     private void writeCsvToUri(Uri uri) {
         try (OutputStream os = getContentResolver().openOutputStream(uri)) {
             if (os != null) {
@@ -301,6 +323,9 @@ public class CommuteActivity extends BaseActivity {
         }
     }
 
+    /**
+     * 导出 CSV 文件。
+     */
     public void exportCsv() {
         if (lastBatchData.isEmpty()) {
             Toast.makeText(this, "没有数据可导出", Toast.LENGTH_SHORT).show();
@@ -319,11 +344,19 @@ public class CommuteActivity extends BaseActivity {
         createDocumentLauncher.launch(intent);
     }
 
+    /**
+     * 统一启用或禁用交互控件，避免数据未就绪时误操作。
+     */
     private void enableUI() {
         startInput.setEnabled(true);
         batchBtn.setEnabled(true);
     }
 
+    /**
+     * 权限申请结果回调：授权后继续对应操作，拒绝时给出提示。
+     *
+     * @param requestCode 请求码
+     */
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
@@ -336,6 +369,9 @@ public class CommuteActivity extends BaseActivity {
         }
     }
 
+    /**
+     * 结束当前页面。
+     */
     @Override
     public void finish() {
         if (!isItemReturn) {
@@ -347,6 +383,9 @@ public class CommuteActivity extends BaseActivity {
         super.finish();
     }
 
+    /**
+     * 生命周期回调：销毁时释放资源、注销监听与回调。
+     */
     @Override
     public void onDestroy() {
         super.onDestroy();

@@ -26,6 +26,9 @@ public final class DataCache {
 
     // ========================= 单例实现 =========================
 
+    /**
+     * holder。
+     */
     private static final class Holder {
         private static final DataCache INSTANCE = new DataCache();
     }
@@ -35,6 +38,9 @@ public final class DataCache {
         return Holder.INSTANCE;
     }
 
+    /**
+     * 创建 DataCache 实例，初始化内部状态。
+     */
     private DataCache() {
         // 私有构造，防止外部实例化
     }
@@ -59,6 +65,7 @@ public final class DataCache {
     private Map<String, Map<String, String>> stationLineStatusMap;
     private Map<String, Map<String, String>> transferStatusMap;
     private Map<String, Double> specialTransferTimeMap;  // 站点特殊换乘时间
+    // 双时间轴口径：is_future 与 is_future_removed 互斥；建图、里程、线路标签、地图渲染必须同口径
     private Map<String, Boolean> dirFutureMap;  // 方向键 -> is_future
     private Map<String, Boolean> dirLoopMap;  // 方向键 -> is_loop
     private Map<String, Boolean> hasFutureMap;  // 线路ID -> 是否有未来线路
@@ -67,6 +74,7 @@ public final class DataCache {
     private Map<String, Double> stationStopTimeMap;  // 键: "站点名|方向键"，值: 停站时间（秒）
 
     private Map<String, Double> lineTotalLengthMapWithoutFuture;  // 不包含未来站点的距离信息
+    // 这些是「列车运行之外」的附加耗时默认值，UI 读数与算法共用，改前先确认回归基线
     private double avgTransferTime = 120.0;        // 平均换乘时间（秒）
     private double avgStopTime = 45.0;             // 平均停站时间（秒）
     private double outStationTransferTime = 300.0; // 出站换乘平均时间（秒）
@@ -104,6 +112,7 @@ public final class DataCache {
 
     /** 清空原始数据、解析结果和计算缓存，并恢复默认参数。 */
     public synchronized void clear() {
+        // 清空时同步复位全部派生映射，避免切城市后残留旧图数据
         jsonData = null;
         stationCoords = null;
         dirStations = null;
@@ -155,6 +164,7 @@ public final class DataCache {
 
     /** 判断缓存是否具备可供页面和算法使用的完整原始数据。 */
     public boolean isCacheValid() {
+        // 双条件：解析结果就绪且原始 JSON 仍在，纯算法环境不能误判为可用
         return cacheValid && jsonData != null;
     }
 

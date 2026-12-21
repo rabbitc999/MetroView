@@ -13,6 +13,9 @@ class JobScorerTest {
 
     private val scorer = JobScorer()
 
+    /**
+     * 输入。
+     */
     private fun input(
         metroMinutes: Double = 0.0, stationKm: Double = 0.0, distanceKm: Double = 0.0,
         mode: JobScorer.CommuteMode = JobScorer.CommuteMode.METRO,
@@ -26,6 +29,9 @@ class JobScorerTest {
     )
 
     // ---------------- 通勤 ----------------
+    /**
+     * 通勤。
+     */
     @Test
     fun `commute anchors match score py`() {
         // 20 分钟（0 地铁 + 0km，只有 20 分钟接驳基准）→ 满分 20
@@ -43,6 +49,9 @@ class JobScorerTest {
         assertEquals(58.0, d.second, 0.1)
     }
 
+    /**
+     * 步行。
+     */
     @Test
     fun `walk mode second scheme`() {
         // 纯步行模式：2km → 2*12 + 10 = 34 分钟单程
@@ -60,6 +69,9 @@ class JobScorerTest {
     }
 
     // ---------------- 薪资 ----------------
+    /**
+     * 薪资。
+     */
     @Test
     fun `salary anchors`() {
         // 8k = 15 分（校准点）
@@ -75,6 +87,9 @@ class JobScorerTest {
     }
 
     // ---------------- 待遇 / 附加 ----------------
+    /**
+     * benefit。
+     */
     @Test
     fun `benefit and extra`() {
         val b = scorer.benefitScore(JobScorer.BenefitInput(insurance = 5.0, leave = 15.0, overtime = 15.0, allowance = 5.0))
@@ -91,6 +106,9 @@ class JobScorerTest {
     }
 
     // ---------------- 经验缩水 + 档位 ----------------
+    /**
+     * experience。
+     */
     @Test
     fun `experience factor and tier`() {
         assertEquals(0.8 to "3-5年 → ×0.8", scorer.experienceFactor("3-5年"))
@@ -105,6 +123,9 @@ class JobScorerTest {
     }
 
     // ---------------- 经验差值曲线（新口径） ----------------
+    /**
+     * experience。
+     */
     @Test
     fun `experience uses gap curve when my years known`() {
         // 我 0 年（应届）：要求越多年限折得越狠，3-5 年取中位 4
@@ -130,6 +151,9 @@ class JobScorerTest {
         assertTrue(scorer.experienceFactor("3-5年", 1.0).second.contains("差 3 年"))
     }
 
+    /**
+     * tier。
+     */
     @Test
     fun `tier no longer shrinks when i already meet the requirement`() {
         val base = JobScorer.Input(
@@ -151,6 +175,9 @@ class JobScorerTest {
     }
 
     // ---------------- 端到端 ----------------
+    /**
+     * 计算岗位匹配评分。
+     */
     @Test
     fun `end to end score`() {
         // Anker 岗：15-30K、1-3年、地铁 18.5 分钟+0.8km 站距、待遇好、20-99 人
@@ -172,6 +199,9 @@ class JobScorerTest {
     }
 
     // ---------------- 口径动态配置 ----------------
+    /**
+     * scoring。
+     */
     @Test
     fun `scoring config overrides apply`() {
         // 自定义口径：生存线 8k、薪资满分 30k、步行 15 分钟/km、经验不打折
@@ -202,6 +232,9 @@ class JobScorerTest {
     }
 
     // ---------------- 方向检测 ----------------
+    /**
+     * 方向。
+     */
     @Test
     fun `direction detect matches boss-agent-cli`() {
         val embedded = "负责 MCU 平台应用程序开发，FreeRTOS 任务调度，UART/SPI/I2C 外设驱动"

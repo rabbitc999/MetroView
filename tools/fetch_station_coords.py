@@ -22,6 +22,7 @@ ENDPOINTS = [
 
 def query(names, bbox):
     # 站点/在建/规划都收；名字用正则一次查完，省得打一串请求
+    """向 Overpass 或本地接口发起查询并返回结果。"""
     pattern = "|".join(names)
     ql = """
 [out:json][timeout:40];
@@ -46,6 +47,7 @@ out center tags;
 
 
 def main():
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     ap = argparse.ArgumentParser()
     ap.add_argument("names", nargs="+")
     ap.add_argument("--bbox", default="22.40,113.60,22.95,114.45",

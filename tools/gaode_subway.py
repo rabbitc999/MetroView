@@ -34,6 +34,7 @@ UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
 
 
 def get(url: str) -> str:
+    """带重试地下载网页内容并解码。"""
     req = urllib.request.Request(url, headers=UA)
     return urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
 
@@ -44,6 +45,7 @@ def clean(s: str) -> str:
 
 
 def parse_cards(page: str):
+    """解析线路卡片，提取线路名与详情页链接。"""
     cards = {}
     for part in page.split('<article class="subway_line-card__Wg56Q">')[1:]:
         m = re.search(r'<h3 class="subway_line-name__d_dOQ">(.*?)</h3>', part)
@@ -80,12 +82,14 @@ def parse_official(page: str):
 
 
 def parse_busline(page: str):
+    """从线路页面提取站点名称列表。"""
     names = re.findall(r'class="[^"]*(?:station|stop)[^"]*"[^>]*>([^<]{1,20})<', page)
     names = [clean(x) for x in names]
     return [x for x in names if x]
 
 
 def main():
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     if len(sys.argv) < 3:
         raise SystemExit(__doc__)
     code, dest = sys.argv[1], sys.argv[2]

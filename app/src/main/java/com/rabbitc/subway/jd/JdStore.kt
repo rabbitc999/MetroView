@@ -92,6 +92,9 @@ class JdRecordStore(private val dir: File) {
     private val file = File(dir.apply { mkdirs() }, "records.jsonl")
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
+    /**
+     * all。
+     */
     @Synchronized
     fun all(): List<JdRecord> {
         if (!file.exists()) return emptyList()
@@ -105,9 +108,19 @@ class JdRecordStore(private val dir: File) {
             .toList()
     }
 
+    /**
+     * 获取数据。
+     *
+     * @param id 标识符
+     */
     @Synchronized
     fun get(id: String): JdRecord? = all().firstOrNull { it.id == id }
 
+    /**
+     * upsert。
+     *
+     * @param record 记录 参数
+     */
     @Synchronized
     fun upsert(record: JdRecord): JdRecord {
         val stamped = record.copy(updatedAt = System.currentTimeMillis())
@@ -118,11 +131,19 @@ class JdRecordStore(private val dir: File) {
         return stamped
     }
 
+    /**
+     * 删除指定记录。
+     *
+     * @param id 标识符
+     */
     @Synchronized
     fun delete(id: String) {
         write(all().filterNot { it.id == id })
     }
 
+    /**
+     * 清空数据。
+     */
     @Synchronized
     fun clear() {
         write(emptyList())
@@ -162,6 +183,11 @@ class JdRecordStore(private val dir: File) {
         write(list)
     }
 
+    /**
+     * 写入数据。
+     *
+     * @param list 列表
+     */
     private fun write(list: List<JdRecord>) {
         val text = list.joinToString("\n") { json.encodeToString(JdRecord.serializer(), it) }
         file.writeText(text)
@@ -182,8 +208,18 @@ object JdStores {
     @Volatile
     private var recordStore: JdRecordStore? = null
 
+    /**
+     * 返回方向标识。
+     *
+     * @param context 上下文
+     */
     fun dir(context: Context): File = File(context.filesDir, "jd")
 
+    /**
+     * 个人资料。
+     *
+     * @param context 上下文
+     */
     fun profile(context: Context): ProfileStore {
         profileStore?.let { return it }
         return synchronized(this) {
@@ -192,6 +228,11 @@ object JdStores {
         }
     }
 
+    /**
+     * 记录。
+     *
+     * @param context 上下文
+     */
     fun records(context: Context): JdRecordStore {
         recordStore?.let { return it }
         return synchronized(this) {

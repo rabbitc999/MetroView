@@ -17,6 +17,11 @@ object JdTags {
             .distinct()
     }
 
+    /**
+     * 清洗tags。
+     *
+     * @param items items 参数
+     */
     fun cleanTags(items: List<String>): List<String> =
         items.flatMap { split(it) }
             .map { it.trim { c -> c in EDGE } }
@@ -29,6 +34,11 @@ object JdTags {
             .filter { it.isNotBlank() && it.length >= 2 }
             .distinct()
 
+    /**
+     * useful。
+     *
+     * @param s s 参数
+     */
     private fun useful(s: String): Boolean =
         s.isNotBlank() &&
             s.length <= 40 &&

@@ -30,6 +30,9 @@ public class LineGeometry {
     /** 轨道 ↔ 站对的映射，fromKm / toKm 是沿轨道的里程（按行进顺序，可能递减）。 */
     public Span[] spans;
 
+    /**
+     * track。
+     */
     public static class Track {
         public String id;
         /** [[lon, lat], ...]，WGS-84。 */
@@ -38,6 +41,9 @@ public class LineGeometry {
         public double lengthKm;
     }
 
+    /**
+     * span。
+     */
     public static class Span {
         public String track;
         public String from;

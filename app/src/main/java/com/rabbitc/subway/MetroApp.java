@@ -13,6 +13,9 @@ import com.rabbitc.subway.utils.StatusBarBackdrop;
  * 同时挂上状态栏底色回调，让状态栏与浅蓝标题栏连成一片（Android 15 强制 edge-to-edge 后的解法）。
  */
 public class MetroApp extends Application {
+    /**
+     * Activity/组件生命周期回调：创建时初始化视图、数据绑定与监听器。
+     */
     @Override
     public void onCreate() {
         super.onCreate();

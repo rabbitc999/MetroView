@@ -127,6 +127,9 @@ public class MultiStopPlanActivity extends AppCompatActivity {
                 .show();
     }
 
+    /**
+     * 列表适配器：StationMultiChoiceAdapter。
+     */
     private class StationMultiChoiceAdapter extends ArrayAdapter<String> {
         private final List<String> stationPool;
 
@@ -135,9 +138,20 @@ public class MultiStopPlanActivity extends AppCompatActivity {
             this.stationPool = new ArrayList<>(stations);
         }
 
+        /**
+         * 获取过滤。
+         *
+         * @return Filter 实例
+         */
         @Override
         public Filter getFilter() {
             return new Filter() {
+                /**
+                 * 执行filtering。
+                 *
+                 * @param constraint constraint 参数
+                 * @return FilterResults 实例
+                 */
                 @Override
                 protected FilterResults performFiltering(CharSequence constraint) {
                     FilterResults results = new FilterResults();
@@ -153,6 +167,12 @@ public class MultiStopPlanActivity extends AppCompatActivity {
                     return results;
                 }
 
+                /**
+                 * 发布过滤后的结果。
+                 *
+                 * @param constraint constraint 参数
+                 * @param results results 参数
+                 */
                 @Override
                 protected void publishResults(CharSequence constraint, FilterResults results) {
                     clear();
@@ -165,6 +185,9 @@ public class MultiStopPlanActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * 更新选中站点坐标文本。
+     */
     private void updateSelectedPointsText() {
         if (selectedPoints.isEmpty()) {
             tvSelectedPoints.setText("选择中间待打卡站点");
@@ -194,6 +217,14 @@ public class MultiStopPlanActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * 添加taskstep。
+     *
+     * @param step step 参数
+     * @param from 从 参数
+     * @param to 转为 参数
+     * @param graph 地铁图
+     */
     private void addTaskStep(int step, String from, String to, MetroGraph graph) {
         View item = LayoutInflater.from(this).inflate(R.layout.item_task_chain_group, resultContainer, false);
         TextView tvTitle = item.findViewById(R.id.tvStepTitle);
@@ -255,6 +286,12 @@ public class MultiStopPlanActivity extends AppCompatActivity {
         resultContainer.addView(item);
     }
 
+    /**
+     * 获取线路颜色（引用 QQ 色板资源）。
+     *
+     * @param lineId 线路id 参数
+     * @return 计算得到的整数值
+     */
     private int getLineColor(String lineId) {
         DataCache cache = DataCache.getInstance();
         MetroData metroData = cache.getMetroData();
@@ -266,6 +303,11 @@ public class MultiStopPlanActivity extends AppCompatActivity {
                 } catch (IllegalArgumentException ignored) {}
             }
         }
+        /**
+         * 获取resources。
+         *
+         * @return 处理结果
+         */
         return getResources().getColor(R.color.qq_muted);
     }
 }

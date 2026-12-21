@@ -173,14 +173,33 @@ public class FareCalculator {
     }
 
     // ---------- 辅助方法（原已存在，此处仅示意） ----------
+    /**
+     * 判断完成票价配置是否成立。
+     *
+     * @param rule rule 参数
+     * @return 是否满足条件
+     */
     private static boolean hasCompleteFareConfig(SpecialLineRule rule) {
         return rule.defaultFare != null
                 || (rule.segments != null && !rule.segments.isEmpty())
                 || rule.all != null;
     }
 
+    /**
+     * 获取特殊票价。
+     *
+     * @param seg seg 参数
+     * @param rule rule 参数
+     * @return 计算得到的浮点数值
+     */
     private static double getSpecialFare(FareSegmentInfo seg, SpecialLineRule rule) {
         if (rule.defaultFare != null || (rule.segments != null && !rule.segments.isEmpty())) {
+            /**
+             * calc票价从特殊配置。
+             *
+             * @param rule rule 参数
+             * @return 处理结果
+             */
             return calcFareFromSpecialConfig(seg.distance, rule);
         }
         if (rule.all != null) {
@@ -240,6 +259,9 @@ public class FareCalculator {
             return result;
         }
 
+        /**
+         * 重置状态。
+         */
         private void reset() {
             systemId = null;
             totalDist = 0.0;
@@ -314,6 +336,9 @@ public class FareCalculator {
     }
 
     // ---------- 票价累加器（内部类） ----------
+    /**
+     * 票价accumulator。
+     */
     static class FareAccumulator {
         double totalDistance = 0.0;
         double specialFare = 0.0;
@@ -321,6 +346,12 @@ public class FareCalculator {
     }
 
     // 此方法保留但不直接用于分段明细，原功能由 calculateFareDetails 替代
+    /**
+     * accumulate票价。
+     *
+     * @param segments segments 参数
+     * @return FareAccumulator 实例
+     */
     static FareAccumulator accumulateFare(List<FareSegmentInfo> segments) {
         FareAccumulator acc = new FareAccumulator();
         for (FareSegmentInfo seg : segments) {
@@ -398,6 +429,14 @@ public class FareCalculator {
         return segments;
     }
 
+    /**
+     * 创建区间。
+     *
+     * @param dirKey 方向键 参数
+     * @param stations 站点 参数
+     * @param metroGraph 地铁图 参数
+     * @return FareSegmentInfo 实例
+     */
     private static FareSegmentInfo createSegment(String dirKey, List<String> stations, MetroGraph metroGraph) {
         FareSegmentInfo seg = new FareSegmentInfo();
         seg.dirKey = dirKey;

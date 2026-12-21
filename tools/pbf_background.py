@@ -35,6 +35,7 @@ RIVER_TAGS = {"river", "canal", "stream"}
 
 
 def seg_len_m(pts):
+    """计算折线长度（米）。"""
     total = 0.0
     for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
         total += math.hypot((x2 - x1) * 111320 * math.cos(math.radians(y1)),
@@ -43,6 +44,7 @@ def seg_len_m(pts):
 
 
 def city_bbox(city, pad):
+    """从城市地图的站点坐标计算外包矩形并按 pad 外扩。"""
     jp = os.path.join(MAP_DIR, "%s地铁.json" % city)
     data = json.load(open(jp, encoding="utf-8"))
     xs = [s["lon"] for s in data["stations"]]
@@ -50,7 +52,9 @@ def city_bbox(city, pad):
     return (min(xs) - pad, max(xs) + pad, min(ys) - pad, max(ys) + pad), data, jp
 
 
+# 一次扫描 PBF 同时服务多个城市，避免重复解析几十 MB 文件。
 def collect(pbf, cities, args):
+    """扫描 PBF 并收集目标城市范围内的要素。"""
     import osmium
 
     info = {}
@@ -68,11 +72,13 @@ def collect(pbf, cities, args):
     cnt = {c: {} for c in cities}
 
     def in_bbox(pts, bb):
+        """判断几何是否有任一点落在指定范围内。"""
         x0, x1, y0, y1 = bb
         return any(x0 <= x <= x1 and y0 <= y <= y1 for x, y in pts)
 
     class Handler(osmium.SimpleHandler):
         def way(self, w):
+            """判断 PBF 中的 way 是否是需要采集的背景面要素。"""
             t = w.tags
             is_area = t.get("area") == "yes" or (
                 t.get("natural") == "water" or t.get("landuse") in GREEN_TAGS
@@ -136,6 +142,7 @@ def collect(pbf, cities, args):
 
 
 def main():
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     ap = argparse.ArgumentParser()
     ap.add_argument("pbf")
     ap.add_argument("--cities", required=True)

@@ -18,9 +18,18 @@ import com.rabbitc.subway.activity.MapViewActivity;
 
 /** 查询 / 地图 / 城市详情三个顶层页面的通用底部导航。 */
 public final class BottomNavHelper {
+    /**
+     * 创建 BottomNavHelper 实例，初始化内部状态。
+     */
     private BottomNavHelper() {
     }
 
+    /**
+     * attach。
+     *
+     * @param activity 宿主 Activity
+     * @param selectedItemId 选中条目id 参数
+     */
     public static void attach(AppCompatActivity activity, int selectedItemId) {
         BottomNavigationView nav = activity.findViewById(R.id.bottomNav);
         if (nav == null) {
@@ -55,6 +64,14 @@ public final class BottomNavHelper {
         });
     }
 
+    /**
+     * 列表项选中回调。
+     *
+     * @param activity 宿主 Activity
+     * @param selectedItemId 选中条目id 参数
+     * @param item 列表项
+     * @return 是否满足条件
+     */
     private static boolean onItemSelected(AppCompatActivity activity, int selectedItemId, MenuItem item) {
         int id = item.getItemId();
         if (id == selectedItemId) {

@@ -210,6 +210,7 @@ def parse_metro_m(path: Path) -> tuple[dict, dict]:
 # 距离
 # --------------------------------------------------------------------------- #
 def haversine(coord: dict, a: str, b: str) -> float:
+    """两点球面直线距离，单位 km。"""
     lon1, lat1 = coord[a]
     lon2, lat2 = coord[b]
     p1, p2 = math.radians(lat1), math.radians(lat2)
@@ -221,6 +222,7 @@ def haversine(coord: dict, a: str, b: str) -> float:
 
 
 def pair_key(a: str, b: str) -> tuple[str, str]:
+    """返回无向的站点对键，保证顺序无关。"""
     return (a, b) if a <= b else (b, a)
 
 
@@ -229,6 +231,7 @@ def build_pair_map(parsed_now: dict, coord: dict, conflicts: list) -> dict:
     pairs: dict = {}
 
     def put(a: str, b: str, km: float) -> None:
+        """记录一对站点之间的区间里程。"""
         if a == b or km is None:
             return
         key = pair_key(a, b)
@@ -257,6 +260,7 @@ def build_pair_map(parsed_now: dict, coord: dict, conflicts: list) -> dict:
 
 
 def segment_km(stations: list[str], pairs: dict, coord: dict) -> list[float]:
+    """计算站点序列中每个相邻区间的里程。"""
     out: list[float] = []
     for i in range(len(stations) - 1):
         a, b = stations[i], stations[i + 1]
@@ -273,6 +277,7 @@ def segment_km(stations: list[str], pairs: dict, coord: dict) -> list[float]:
 # JSON 组装
 # --------------------------------------------------------------------------- #
 def make_direction(dir_id: str, stations: list[str], dists: list[float]) -> dict:
+    """根据站序与坐标生成方向对象（含里程与几何）。"""
     node = []
     for i, name in enumerate(stations):
         node.append(
@@ -308,6 +313,7 @@ def with_removed_flag(dr: dict) -> dict:
 
 
 def next_free_id(dirs: list) -> int:
+    """返回当前方向列表中未使用的最小整数 ID。"""
     used = set()
     for d in dirs:
         tail = d["id"].split("_")[-1]
@@ -321,6 +327,7 @@ def next_free_id(dirs: list) -> int:
 
 def ensure_transfer(transfers: list, station: str, frm: str, to: str,
                     ttype: str, seconds: int) -> bool:
+    """确保换乘列表包含指定站点与线路对，避免重复。"""
     for t in transfers:
         if (
             t["station"] == station
@@ -338,6 +345,7 @@ def ensure_transfer(transfers: list, station: str, frm: str, to: str,
 # main
 # --------------------------------------------------------------------------- #
 def main() -> int:
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     ap = argparse.ArgumentParser()
     ap.add_argument("--m", default="D:/Desktop/Workspace/Project/metro-lang/samples/beijing.m")
     ap.add_argument("--json", default="app/src/main/assets/map/北京地铁.json")
@@ -464,6 +472,7 @@ def main() -> int:
     # 4) 里程核对：口径与 App 的 NetworkMileage 一致——同一线路内同一站对只算一次
     #    （同一站对出现在多个方向时取最大值），线网总里程 = 各线路里程之和。
     def mileage(future_timeline: bool) -> tuple[float, dict]:
+        """统计线网里程并按线路汇总。"""
         per_line: dict = {}       # lineId -> {站对: km}
         for lid, line in lines.items():
             seen: dict = {}

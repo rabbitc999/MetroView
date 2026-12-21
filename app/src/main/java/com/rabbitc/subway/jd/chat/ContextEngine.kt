@@ -14,8 +14,15 @@ object TokenMeter {
     const val BLOCK_OVERHEAD = 4
     const val ROLE_OVERHEAD = 4
 
+    /**
+     * 估算单条消息的 token 占用：文本按 4 字符/token，图片按每张 1024 token 粗估。
+     *
+     * @param msg 待估算的聊天消息（含角色头开销与图片占位）
+     * @return 该消息的估算 token 数
+     */
     fun message(msg: ChatMsg): Int {
         val text = ceil(msg.text.length.toDouble() / CHARS_PER_TOKEN).toInt() + ROLE_OVERHEAD
+        // 图片走粗略估值；提供方给出视觉定价时由 estimateImages 覆盖
         val images = msg.images.size * 1024 // 图片按路由视觉 token 粗估；详见 estimateImages
         return text + images + BLOCK_OVERHEAD
     }
@@ -26,8 +33,20 @@ object TokenMeter {
         return visualTokens.sum() + msg.images.size * BLOCK_OVERHEAD
     }
 
+    /**
+     * 估算整个模型可见上下文（surface）的 token 总量。
+     *
+     * @param surface 折叠后的会话视图
+     * @return 所有模型可见消息的 token 数之和
+     */
     fun surface(surface: Surface): Int = surface.modelMessages().sumOf { message(it) }
 
+    /**
+     * 估算工具定义 JSON 的 token 占用；空串直接记为 0。
+     *
+     * @param tools 工具定义的 JSON 文本
+     * @return 工具段的估算 token 数
+     */
     fun toolsJson(tools: String): Int =
         if (tools.isEmpty()) 0 else ceil(tools.length.toDouble() / CHARS_PER_TOKEN).toInt() + BLOCK_OVERHEAD
 }
@@ -37,9 +56,24 @@ object TokenMeter {
  * JD 档案与个人配置为系统段；对话历史为 surface；工具为预留扩展位。
  */
 data class PromptAssembly(val sections: List<String>, val tools: String = "") {
+    /**
+     * 把各段系统提示词拼接为一段文本；空段被跳过，首尾空白被裁掉。
+     *
+     * @return 可直接作为 system 消息发送的文本
+     */
     fun systemText(): String = sections.joinToString("\n\n").trim()
 
     companion object {
+        /**
+         * 组装 JD 聊天的基础系统段：通用聊天提示词 + 当前 JD + 个人档案。
+         *
+         * <p>注入内容来自 [Prompts]，单独作为 user 段进入 transcript，不直接写进聊天流；
+         * 空字段用 [takeIf] 排除，避免给模型喂空段落。</p>
+         *
+         * @param jdContext 当前岗位的注入上下文
+         * @param profileContext 个人档案的注入上下文
+         * @return 装配好的系统段集合
+         */
         fun jdBase(jdContext: String, profileContext: String) = PromptAssembly(
             listOfNotNull(
                 Prompts.chatSystem().takeIf { jdContext.isNotBlank() || profileContext.isNotBlank() },
@@ -86,6 +120,7 @@ class CompactionEngine(
         if (log.activeLock() != null) return null
         val surface = foldSurface(log.events)
         val pressure = TokenMeter.surface(surface)
+        // 压力未越阈值不动上下文；force 仅用于模型确认溢出后的恢复路径
         if (!force && pressure <= policy.threshold) return null
 
         // 保留尾部预算内的消息；前面的作为摘要候选。
@@ -155,6 +190,14 @@ class CompactionEngine(
         }
     }
 
+    /**
+     * 一次压缩的结果，记录事务起点与被覆盖事件的区间。
+     *
+     * @property startSeq COMPACT_START 事件序号，用于回放时定位未闭合事务
+     * @property summary 模型生成的摘要文本
+     * @property shadowedSeqs 被摘要覆盖的原始事件序号
+     * @property shadowedTokens 被覆盖事件原先占用的 token 数
+     */
     data class CompactResult(
         val startSeq: Long,
         val summary: String,

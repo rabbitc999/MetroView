@@ -38,6 +38,11 @@ class SyncActivity : AppCompatActivity() {
     private lateinit var serveBtn: Button
     private lateinit var logView: TextView
 
+    /**
+     * Activity/组件生命周期回调：创建时初始化视图、数据绑定与监听器。
+     *
+     * @param savedInstanceState 保存的实例状态
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         title = "多端同步"
@@ -93,6 +98,9 @@ class SyncActivity : AppCompatActivity() {
 
     // ==================== 本机地址 ====================
 
+    /**
+     * hostaddress。
+     */
     @SuppressLint("SetTextI18n")
     private fun hostAddress(): String {
         val ip = TcpSyncServer.localIpv4()
@@ -105,6 +113,9 @@ class SyncActivity : AppCompatActivity() {
 
     // ==================== 接收端 ====================
 
+    /**
+     * toggle服务端。
+     */
     private fun toggleServer() {
         val running = server?.isRunning() == true
         if (running) {
@@ -117,28 +128,54 @@ class SyncActivity : AppCompatActivity() {
         }
         if (server == null) {
             server = TcpSyncServer(this, object : TcpSyncServer.Callback {
+                /**
+                 * 响应started。
+                 *
+                 * @param port port 参数
+                 */
                 override fun onStarted(port: Int) {
                     localStatus.text = "监听中 · 等待对方连接"
                     appendLog("开始监听 $port")
                 }
 
+                /**
+                 * 错误回调：记录原因并向用户提示。
+                 *
+                 * @param message 消息
+                 */
                 override fun onError(message: String) {
                     localStatus.text = "启动失败"
                     appendLog("启动失败：$message")
                     serveBtn.text = "开始接收"
                 }
 
+                /**
+                 * 对端连接建立回调。
+                 *
+                 * @param peerName 对端名称 参数
+                 * @param peerIp 对端ip 参数
+                 */
                 override fun onPeerConnected(peerName: String, peerIp: String) {
                     localStatus.text = "已连接 · $peerName"
                     appendLog("已连接：$peerName（$peerIp）")
                     Toast.makeText(this@SyncActivity, "已连接：$peerName", Toast.LENGTH_SHORT).show()
                 }
 
+                /**
+                 * 对端连接断开回调。
+                 *
+                 * @param reason 原因
+                 */
                 override fun onPeerDisconnected(reason: String) {
                     localStatus.text = "监听中 · 等待对方连接"
                     appendLog("对方断开：$reason")
                 }
 
+                /**
+                 * 日志回调：追加一条运行日志。
+                 *
+                 * @param message 消息
+                 */
                 override fun onLog(message: String) {
                     appendLog(message)
                 }
@@ -151,6 +188,9 @@ class SyncActivity : AppCompatActivity() {
 
     // ==================== 主动连接 ====================
 
+    /**
+     * 连接转为对端。
+     */
     private fun connectToPeer() {
         val ip = findViewById<EditText>(R.id.syncPeerIp).text.toString().trim()
         val portText = findViewById<EditText>(R.id.syncPeerPort).text.toString().trim()
@@ -166,18 +206,40 @@ class SyncActivity : AppCompatActivity() {
 
         client?.disconnect()
         client = TcpSyncClient(this, object : SyncCallback {
+            /**
+             * 网络连接建立回调。
+             *
+             * @param serverName 服务端名称 参数
+             */
             override fun onConnected(serverName: String) {
                 appendLog("已连上：$serverName")
             }
 
+            /**
+             * 网络连接断开回调。
+             *
+             * @param reason 原因
+             */
             override fun onDisconnected(reason: String) {
                 appendLog("连接断开：$reason")
             }
 
+            /**
+             * 同步完成回调。
+             *
+             * @param fileName 文件名称 参数
+             * @param success success 参数
+             * @param message 消息
+             */
             override fun onDataSynced(fileName: String, success: Boolean, message: String) {
                 appendLog((if (success) "同步成功：" else "同步失败：") + fileName + " " + message)
             }
 
+            /**
+             * 日志回调：追加一条运行日志。
+             *
+             * @param message 消息
+             */
             override fun onLog(message: String) {
                 appendLog(message)
             }
@@ -200,6 +262,9 @@ class SyncActivity : AppCompatActivity() {
         logView.text = merged.joinToString("\n")
     }
 
+    /**
+     * 生命周期回调：销毁时释放资源、注销监听与回调。
+     */
     override fun onDestroy() {
         super.onDestroy()
         server?.stop()

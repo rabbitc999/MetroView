@@ -91,6 +91,7 @@ class SearchWeight:
 
     @classmethod
     def from_name(cls, name: str, overrides: Optional[dict[str, float]] = None) -> "SearchWeight":
+        """按名称或别名构造权重配置，并允许覆盖单项权重。"""
         key = WEIGHT_ALIASES.get(name, name)
         preset = WEIGHT_PRESETS.get(key)
         if preset is None:
@@ -123,25 +124,33 @@ class PathResult:
 
 
 def parse_node(node: str) -> tuple[str, str]:
+    """拆分分层图节点为（方向键, 站名）。"""
     idx = node.rfind("|")
     return node[:idx], node[idx + 1:]
 
 
 def make_node(dir_key: str, station: str) -> str:
+    """由方向键与站名生成分层图节点标识。"""
     return f"{dir_key}|{station}"
 
 
 def is_closed(status: Optional[str]) -> bool:
+    """判断站点或换乘状态是否不可通行。"""
     return status not in (None, "operating", "out_station")
 
 
 def parse_hhmm(value: str) -> int:
+    """把 HH:MM 时间串转换为当天分钟数。"""
     hour, minute = value.split(":")[:2]
     return int(hour) * 60 + int(minute)
 
 
 def prefix_filter(path: list[str]) -> tuple[list[str], int]:
-    """对应 PrefixFilter.filterUniquePrefixBlocksWithCount。"""
+    """对应 Android 端 PrefixFilter.filterUniquePrefixBlocksWithCount。
+
+    路径按线路前缀分块，只保留一个块的孤立体（通常是换乘瞬间）
+    会被删掉，避免展示"换了一条线又立刻换回来"的噪声。
+    """
     if not path:
         return [], 0
     result: list[str] = []
@@ -162,6 +171,7 @@ def prefix_filter(path: list[str]) -> tuple[list[str], int]:
 
 class MetroRouter:
     def __init__(self, map_path: str | Path):
+        """初始化对象：加载输入数据并建立内部索引。"""
         self.map_path = Path(map_path)
         self.doc = load_json(self.map_path)
         self.key_city = self.doc.get("key_city", "")
@@ -191,6 +201,7 @@ class MetroRouter:
 
     # -------------------- 建图 --------------------
     def _build(self) -> None:
+        """从地图文档构建线路、方向、邻接表与换乘关系。"""
         for line_id, line in (self.doc.get("lines") or {}).items():
             formation = line.get("formation") or DEFAULT_FORMATION
             if isinstance(formation, list):
@@ -213,6 +224,7 @@ class MetroRouter:
             if isinstance(speed, (int, float)) and speed > 0:
                 self.speed_limits[key] = float(speed)
 
+        # 分层图：同一方向内按站序连有向边，跨方向仅在同站换乘处连边。
         # 方向与区间边
         for line_id, line in self.lines.items():
             raw_line = (self.doc.get("lines") or {}).get(line_id, {})
@@ -267,6 +279,7 @@ class MetroRouter:
                     self._add_directed_edge(make_node(dir_key, last),
                                             make_node(dir_key, first))
 
+        # 换乘边只连不同线路的方向；站内换乘状态为 closed 时直接跳过。
         # 站点线路状态、换乘状态、换乘边
         stations_doc = self.doc.get("stations") or []
         if isinstance(stations_doc, dict):
@@ -325,22 +338,27 @@ class MetroRouter:
         self.graph[n1].add(n2)
 
     def _add_undirected_edge(self, n1: str, n2: str) -> None:
+        """在分层图中加入无向边，允许两个方向互相通行。"""
         self.graph[n1].add(n2)
         self.graph[n2].add(n1)
 
     # -------------------- 基础查询 --------------------
     @staticmethod
     def line_id(dir_key: str) -> str:
+        """从方向键中提取线路 ID。"""
         return dir_key.split("|", 1)[0]
 
     def is_special_dir(self, dir_key: str) -> bool:
+        """判断方向是否属于特殊线路。"""
         line = self.lines.get(self.line_id(dir_key))
         return bool(line and line["special"])
 
     def station_status(self, station: str, dir_key: str) -> str:
+        """查询站点在指定方向上的运营状态。"""
         return self.station_line_status.get(station, {}).get(self.line_id(dir_key), "operating")
 
     def transfer_status_between(self, station: str, dk1: str, dk2: str) -> str:
+        """查询同一站点两个方向之间的换乘状态。"""
         table = self.transfer_status.get(station)
         if not table:
             return "operating"
@@ -349,6 +367,7 @@ class MetroRouter:
         return table.get(key, "operating")
 
     def transfer_time(self, station: str, dk1: str, dk2: str) -> float:
+        """查询站点内换乘所需时间，优先使用特殊配置。"""
         l1, l2 = self.line_id(dk1), self.line_id(dk2)
         for key in (f"{station}|{l1}|{l2}", f"{station}|{l2}|{l1}"):
             value = self.special_transfer.get(key, 0)
@@ -359,10 +378,12 @@ class MetroRouter:
 
     @staticmethod
     def _day_names(dt: datetime) -> list[str]:
+        """把日期时间转成星期名列表，供时段规则匹配使用。"""
         return [dt.strftime("%A")]
 
     @staticmethod
     def _rule_matches(rule: dict[str, Any], dt: datetime) -> bool:
+        """判断时段规则是否覆盖给定时间，用于发车间隔与拥挤度。"""
         days = rule.get("days")
         if days:
             day = dt.strftime("%A")
@@ -376,12 +397,14 @@ class MetroRouter:
         return parse_hhmm(start) <= minutes < parse_hhmm(end)
 
     def find_headway(self, line_id: str, dt: datetime) -> int:
+        """按线路与日期查询匹配的发车间隔。"""
         for rule in self.headway_rules:
             if rule.get("line_id") == line_id and self._rule_matches(rule, dt):
                 return int(rule.get("interval_seconds", 120))
         return 120
 
     def find_crowd_factor(self, dir_key: str, dt: datetime) -> float:
+        """按方向与日期查询匹配的拥挤度系数。"""
         for rule in self.crowd_rules:
             if rule.get("direction_key") != dir_key:
                 continue
@@ -393,11 +416,13 @@ class MetroRouter:
         return 1.0
 
     def transfer_wait_time(self, dir_key: str, dt: datetime) -> float:
+        """估算换乘后的候车时间，含拥挤度修正。"""
         headway = self.find_headway(self.line_id(dir_key), dt)
         crowd = self.find_crowd_factor(dir_key, dt)
         return headway / 2.0 + self.default_board_time + (crowd - 1.0) * headway
 
     def run_time(self, dir_key: str, from_station: str, to_station: str) -> float:
+        """查询区间运行时间：优先实测值，否则按模型估算。"""
         measured = self.measured.get((dir_key, from_station, to_station))
         if measured is not None:
             return measured
@@ -416,12 +441,14 @@ class MetroRouter:
                                     line.get("brake", DEFAULT_BRAKE_DECEL))
 
     def distance_between(self, dir_key: str, a: str, b: str) -> float:
+        """查询某方向上两站之间的区间距离。"""
         value = self.adj.get(dir_key, {}).get(a, {}).get(b)
         if value is None:
             value = self.adj.get(dir_key, {}).get(b, {}).get(a)
         return value or 0.0
 
     def is_end_equal(self, dk1: str, dk2: str) -> bool:
+        """判断两个方向是否终点相同或互为环线。"""
         if self.line_id(dk1) != self.line_id(dk2):
             return False
         parts1, parts2 = dk1.split("|"), dk2.split("|")
@@ -437,6 +464,7 @@ class MetroRouter:
 
     @staticmethod
     def count_transfers(path: list[str]) -> int:
+        """按线路 ID 变化统计换乘次数。"""
         transfers = 0
         for i in range(len(path) - 1):
             d1 = parse_node(path[i])[0]
@@ -448,6 +476,7 @@ class MetroRouter:
     # -------------------- Dijkstra --------------------
     def _edge_cost(self, from_node: str, to_node: str, weight: SearchWeight,
                    exclude_special: bool, dt: datetime) -> float:
+        """计算分层图中一条边的综合代价；返回负值表示禁行。"""
         from_dir, from_station = parse_node(from_node)
         to_dir, to_station = parse_node(to_node)
 
@@ -482,6 +511,7 @@ class MetroRouter:
 
     def find_path_internal(self, start: str, end: str, weight: SearchWeight,
                            exclude_special: bool, dt: datetime) -> PathResult:
+        """在分层图上执行 Dijkstra，返回路径与换乘数。"""
         if start == end:
             dirs = sorted(self.station_lines.get(start, set()))
             if exclude_special:
@@ -496,6 +526,7 @@ class MetroRouter:
             return PathResult(-1, 0.0, [])
 
         def usable(station: str, dir_key: str) -> bool:
+            """判断站点在指定方向上是否开放且不属于特殊线路。"""
             if is_closed(self.station_status(station, dir_key)):
                 return False
             if exclude_special and self.is_special_dir(dir_key):
@@ -552,6 +583,7 @@ class MetroRouter:
 
     # -------------------- 指标计算 --------------------
     def compute_path_distance(self, path: list[str]) -> float:
+        """累计路径中同方向相邻站的距离（km）。"""
         total = 0.0
         for i in range(len(path) - 1):
             d1, s1 = parse_node(path[i])
@@ -561,6 +593,7 @@ class MetroRouter:
         return total
 
     def compute_train_time(self, path: list[str]) -> float:
+        """累计路径中同方向区间的乘车时间。"""
         total = 0.0
         current_dir: Optional[str] = None
         prev_station = ""
@@ -579,6 +612,7 @@ class MetroRouter:
         return total
 
     def compute_transfer_time(self, path: list[str], dt: datetime) -> float:
+        """累计路径中换乘站的步行与候车时间。"""
         total = 0.0
         prev_dir: Optional[str] = None
         for i, node in enumerate(path):
@@ -594,6 +628,7 @@ class MetroRouter:
         return total
 
     def compute_stop_time(self, path: list[str]) -> float:
+        """累计路径上的停站时间。"""
         if len(path) < 2:
             return 0.0
         total = 0.0
@@ -604,6 +639,7 @@ class MetroRouter:
         return total
 
     def compute_total_time(self, path: list[str], dt: datetime) -> float:
+        """汇总乘车、换乘、停站与进出站时间。"""
         if not path:
             return 0.0
         first_dir = parse_node(path[0])[0]
@@ -614,6 +650,7 @@ class MetroRouter:
                 + self.transfer_wait_time(first_dir, dt))
 
     def estimate_fare(self, path: list[str]) -> float:
+        """按路径里程与票价配置估算票价。"""
         distance = self.compute_path_distance(path)
         price = self.price
         default_fare = float(price.get("default_fare", 2))
@@ -636,6 +673,8 @@ class MetroRouter:
                    custom_weights: Optional[dict[str, float]] = None,
                    departure_time: Optional[datetime] = None,
                    include_details: bool = True) -> dict[str, Any]:
+        """对外路线查询入口：比较候选方案并附加时间与票价明细。"""
+        # money 权重为 inf 的方案只走普通线路；候选间比较时票价仍要参与。
         weight = SearchWeight.from_name(weight_name, custom_weights)
         dt = departure_time or datetime.now()
 
@@ -740,6 +779,7 @@ class MetroRouter:
         return str(info.get("end", ""))
 
     def describe_segments(self, path: list[str], dt: datetime) -> list[dict[str, Any]]:
+        """把路径切分成按线路/方向的分段并附带里程与时间。"""
         segments: list[dict[str, Any]] = []
         idx = 0
         while idx < len(path):
@@ -772,6 +812,7 @@ class MetroRouter:
         return segments
 
     def suggest_stations(self, query: str, limit: int = 8) -> list[str]:
+        """按输入关键字给出站点名称建议。"""
         query = (query or "").strip()
         if not query:
             return []
@@ -780,4 +821,5 @@ class MetroRouter:
         return (exact + [s for s in partial if s not in exact])[:limit]
 
     def station_names(self) -> list[str]:
+        """返回地图中所有站点名称。"""
         return sorted(self.station_lines)

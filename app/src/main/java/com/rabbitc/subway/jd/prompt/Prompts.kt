@@ -137,6 +137,11 @@ object Prompts {
             ),
         )
 
+    /**
+     * me。
+     *
+     * @param profile 个人资料 参数
+     */
     private fun me(profile: UserProfile): Map<String, Any?> = mapOf(
         "name" to profile.name,
         "year" to profile.graduationYear,
@@ -144,6 +149,11 @@ object Prompts {
         "degree" to profile.degree,
     )
 
+    /**
+     * project。
+     *
+     * @param p p 参数
+     */
     private fun project(p: UserProfile.ProjectFact): Map<String, Any?> = mapOf(
         "name" to p.name,
         "points" to p.points.joinToString("；"),

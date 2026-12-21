@@ -79,6 +79,9 @@ public class EditCheckInActivity extends AppCompatActivity {
         renderImagePreview();
     }
 
+    /**
+     * 按 XML 布局 ID 查找并缓存视图引用。
+     */
     private void initViews() {
         Button btnBack = findViewById(R.id.btnBack);
         Button btnAddImages = findViewById(R.id.btnAddImages);
@@ -116,6 +119,9 @@ public class EditCheckInActivity extends AppCompatActivity {
         btnSave.setOnClickListener(v -> saveChanges());
     }
 
+    /**
+     * 渲染图片预览。
+     */
     private void renderImagePreview() {
         imageListContainer.removeAllViews();
 
@@ -154,6 +160,9 @@ public class EditCheckInActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * 从相册选择图片。
+     */
     private void pickImages() {
         Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
@@ -162,6 +171,9 @@ public class EditCheckInActivity extends AppCompatActivity {
         startActivityForResult(Intent.createChooser(intent, "选择打卡照片"), REQUEST_PICK_IMAGES);
     }
 
+    /**
+     * 调起相机拍照并读取结果。
+     */
     private void takePhoto() {
         if (currentRecord.distance > 1000 || currentRecord.distance < 0) {
             Toast.makeText(this, "当前不在站点 1000 米范围内，无法拍照作为现场凭证", Toast.LENGTH_SHORT).show();
@@ -181,6 +193,9 @@ public class EditCheckInActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * 弹出日期选择器。
+     */
     private void showDatePicker() {
         Calendar cal = Calendar.getInstance();
         try {
@@ -195,6 +210,12 @@ public class EditCheckInActivity extends AppCompatActivity {
         }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show();
     }
 
+    /**
+     * 处理子页面或系统选择器返回的结果。
+     *
+     * @param requestCode 请求码
+     * @param resultCode 结果码
+     */
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
@@ -221,6 +242,13 @@ public class EditCheckInActivity extends AppCompatActivity {
         renderImagePreview();
     }
 
+    /**
+     * 应用作文排版格式。
+     *
+     * @param editText 编辑文本 参数
+     * @param prefix prefix 参数
+     * @param suffix suffix 参数
+     */
     private void applyEssayFormat(EditText editText, String prefix, String suffix) {
         int start = editText.getSelectionStart();
         int end = editText.getSelectionEnd();
@@ -228,11 +256,20 @@ public class EditCheckInActivity extends AppCompatActivity {
         editText.getText().replace(start, end, prefix + selected + suffix);
     }
 
+    /**
+     * 在光标处插入作文文本。
+     *
+     * @param editText 编辑文本 参数
+     * @param text 文本
+     */
     private void insertEssayText(EditText editText, String text) {
         int start = Math.max(editText.getSelectionStart(), 0);
         editText.getText().insert(start, text);
     }
 
+    /**
+     * 保存修改。
+     */
     private void saveChanges() {
         currentRecord.note = etNote.getText().toString().trim();
         currentRecord.essay = etEssay.getText().toString().trim();

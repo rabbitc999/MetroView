@@ -239,6 +239,9 @@ public class MainActivity extends AppCompatActivity {
 
         // ========== 启动附近站点定时刷新（每 10 秒） ==========
         mRefreshNearbyRunnable = new Runnable() {
+            /**
+             * 执行任务主体。
+             */
             @Override
             public void run() {
                 // 只有当附近站点视图可见时才执行刷新，避免不必要的定位
@@ -272,6 +275,12 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * 设置抽屉action。
+     *
+     * @param button button 参数
+     * @param action action 参数
+     */
     private void setDrawerAction(View button, View.OnClickListener action) {
         button.setOnClickListener(view -> {
             mainDrawer.closeDrawer(Gravity.START);
@@ -390,6 +399,11 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * 复用已有 Activity 时收到新 Intent：更新目标站点/路线并刷新。
+     *
+     * @param intent 来源 Intent
+     */
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
@@ -452,6 +466,9 @@ public class MainActivity extends AppCompatActivity {
 
     // ---------- 初始化视图与监听器 ----------
 
+    /**
+     * 按 XML 布局 ID 查找并缓存视图引用。
+     */
     private void initViews() {
         startInput = findViewById(R.id.startInput);
         endInput = findViewById(R.id.endInput);
@@ -502,6 +519,9 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.editMetroV2Btn).setVisibility(editorVisibility);
     }
 
+    /**
+     * 为视图绑定点击、长按、选择等事件监听。
+     */
     private void setupListeners() {
         // 「选择地图」直接进地图管理 Activity，不再先弹城市列表对话框。
         setDrawerAction(mapFileBtn, v -> {
@@ -621,6 +641,9 @@ public class MainActivity extends AppCompatActivity {
         setDrawerAction(findViewById(R.id.editMetroV2Btn),
                 v -> startActivity(new Intent(this, MetroV2Activity.class)));
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            /**
+             * OnBackPressedDispatcher 回调：处理返回键的自定义逻辑。
+             */
             @Override
             public void handleOnBackPressed() {
                 if (mainDrawer.isDrawerVisible(Gravity.START)) {
@@ -660,6 +683,11 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    /**
+     * 显示区间详情对话框。
+     *
+     * @param segment 区间 参数
+     */
     @SuppressLint("SetTextI18n")
     private void showSegmentDetailDialog(RouteSegment segment) {
         DataCache cache = DataCache.getInstance();
@@ -735,6 +763,9 @@ public class MainActivity extends AppCompatActivity {
 
     // ---------- 数据构建 ----------
 
+    /**
+     * 从当前地图数据重建地铁图（含双时间轴与未开通站过滤）。
+     */
     private void buildMetroGraph() {
         graphJson = DataCache.getInstance().getJsonData();
         // 地图切换后重新构建图和站点补全器，旧图不会继续参与新的查询。
@@ -757,6 +788,9 @@ public class MainActivity extends AppCompatActivity {
         graphVirtualTransfer = VirtualTransferMode.isEnabled();
     }
 
+    /**
+     * 配置站点名自动补全。
+     */
     private void setupAutoComplete() {
         FuzzyStationAdapter adapter = new FuzzyStationAdapter(this, allStations);
         startInput.setAdapter(adapter);
@@ -775,14 +809,39 @@ public class MainActivity extends AppCompatActivity {
 
     // ---------- 查询逻辑 ----------
 
+    /**
+     * 路径finder。
+     */
     private interface PathFinder {
+        /**
+         * 获取。
+         *
+         * @param graph 地铁图
+         * @param start 起点站
+         * @param end 终点站
+         * @param weight 查询权重
+         * @return PathResult 实例
+         */
         PathResult find(MetroGraph graph, String start, String end, SearchWeight weight);
     }
 
+    /**
+     * 在后台线程执行路径规划并把结果切回主线程展示。
+     *
+     * @param finder finder 参数
+     * @param showSuggestion 是否显示建议
+     */
     private void performQueryAsync(PathFinder finder, boolean showSuggestion) {
         performQueryAsync(finder, showSuggestion, null);
     }
 
+    /**
+     * 在后台线程执行路径规划并把结果切回主线程展示。
+     *
+     * @param finder finder 参数
+     * @param showSuggestion 是否显示建议
+     * @param weightOverride 权重override 参数
+     */
     @SuppressLint({"DefaultLocale", "SetTextI18n"})
     private void performQueryAsync(PathFinder finder, boolean showSuggestion, SearchWeight weightOverride) {
         // 输入校验和模糊匹配在主线程完成，耗时的图搜索及时间计算交给单线程执行器。
@@ -890,6 +949,9 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    /**
+     * 隐藏结果视图。
+     */
     private void hideResultViews() {
         summaryTable.setVisibility(View.GONE);
         resultView.setVisibility(View.GONE);
@@ -900,12 +962,20 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * 应用single结果。
+     *
+     * @param data 数据
+     */
     private void applySingleResult(QueryResultData data) {
         lastResult = data;
         renderResult(data);
         saveTripHistory(data);
     }
 
+    /**
+     * 恢复last结果。
+     */
     private void restoreLastResult() {
         if (lastResult != null) {
             renderResult(lastResult);
@@ -933,6 +1003,11 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * 把路径规划结果渲染到列表与地图上。
+     *
+     * @param data 数据
+     */
     private void renderResult(QueryResultData data) {
         // 先刷新摘要统计，再铺开车段行，最后保存图节点供地图页复用。
         PathResult result = data.result;
@@ -989,6 +1064,11 @@ public class MainActivity extends AppCompatActivity {
         if (!walkOnly && data.showSuggestion) addWalkingSuggestion(data.start, data.end, time);
     }
 
+    /**
+     * 恢复行程结果。
+     *
+     * @param trip 行程 参数
+     */
     private void restoreTripResult(TripHistory trip) {
         PathResult result = new PathResult(trip.transfers, 0, new ArrayList<>(trip.pathNodes));
         result.totalMoney = trip.fare;
@@ -1009,6 +1089,11 @@ public class MainActivity extends AppCompatActivity {
         renderResult(data);
     }
 
+    /**
+     * 保存行程历史。
+     *
+     * @param data 数据
+     */
     private void saveTripHistory(QueryResultData data) {
         if (tripHistoryManager == null) return;
         try {
@@ -1041,12 +1126,23 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * 执行single查询。
+     *
+     * @param weight 查询权重
+     */
     @SuppressLint("SetTextI18n")
     private void performSingleQuery(SearchWeight weight) {
         final SearchWeight finalWeight = (weight != null) ? weight : getEffectiveWeight();
         performQueryAsync(MetroGraph::findTransferPath, true, finalWeight);
     }
 
+    /**
+     * 创建权重为模式。
+     *
+     * @param mode 模式
+     * @return SearchWeight 实例
+     */
     private SearchWeight createWeightForMode(String mode) {
         if ("最短时间".equals(mode)) {
             return new SearchWeight(0, 0, Double.POSITIVE_INFINITY, 1, 0);
@@ -1066,6 +1162,9 @@ public class MainActivity extends AppCompatActivity {
         return SearchWeight.fromContext(this);
     }
 
+    /**
+     * 显示custom权重对话框。
+     */
     @SuppressLint("SetTextI18n")
     private void showCustomWeightDialog() {
         // 滑块只修改内存中的当前权重；用户确认或停止拖动时才持久化并重新查询。
@@ -1136,20 +1235,38 @@ public class MainActivity extends AppCompatActivity {
                 .show();
     }
 
+    /**
+     * 获取effective权重。
+     *
+     * @return SearchWeight 实例
+     */
     private SearchWeight getEffectiveWeight() {
         return lastResult != null ? lastResult.weight : SearchWeight.fromContext(this);
     }
 
+    /**
+     * 执行随机查询。
+     */
     @SuppressLint("SetTextI18n")
     private void performRandomQuery() {
         performQueryAsync((graph, s, e, w) -> graph.findRandomPath(s, e, w, 20), false);
     }
 
+    /**
+     * 执行longest查询。
+     */
     @SuppressLint("SetTextI18n")
     private void performLongestQuery() {
         performQueryAsync((graph, s, e, w) -> graph.findLongestPath(s, e, w, 20), false);
     }
 
+    /**
+     * 添加walkingsuggestion。
+     *
+     * @param start 起点站
+     * @param end 终点站
+     * @param time 时间 参数
+     */
     @SuppressLint("SetTextI18n")
     private void addWalkingSuggestion(String start, String end, double time) {
         // 用局部平面距离估算两站步行时间，仅在明显快于地铁且距离较短时提示。
@@ -1181,6 +1298,12 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * navigate转为amap。
+     *
+     * @param start 起点站
+     * @param end 终点站
+     */
     @SuppressLint("QueryPermissionsNeeded")
     private void navigateToAmap(String start, String end) {
         DataCache cache = DataCache.getInstance();
@@ -1232,6 +1355,9 @@ public class MainActivity extends AppCompatActivity {
 
     // ---------- 清空路径 ----------
 
+    /**
+     * 清除地图上的高亮路径。
+     */
     private void clearPath() {
         startInput.setText("");
         endInput.setText("");
@@ -1257,6 +1383,9 @@ public class MainActivity extends AppCompatActivity {
 
     // ---------- 收藏路线 ----------
 
+    /**
+     * 保存当前路线。
+     */
     @SuppressLint("SetTextI18n")
     private void saveCurrentRoute() {
         String start = startInput.getText().toString().trim();
@@ -1343,6 +1472,12 @@ public class MainActivity extends AppCompatActivity {
 
         LocationHelper.getCurrentLocation(this, LocationHelper.LOCATION_TIMEOUT_MS,
                 new LocationHelper.OnLocationResult() {
+                    /**
+                     * 定位成功回调：经纬度为 WGS-84 坐标。
+                     *
+                     * @param longitude 经度（WGS-84）
+                     * @param latitude 纬度（WGS-84）
+                     */
                     @Override
                     public void onLocation(double longitude, double latitude) {
                         runOnUiThread(() -> {
@@ -1351,6 +1486,11 @@ public class MainActivity extends AppCompatActivity {
                         });
                     }
 
+                    /**
+                     * 错误回调：记录原因并向用户提示。
+                     *
+                     * @param reason 原因
+                     */
                     @Override
                     public void onError(String reason) {
                         runOnUiThread(() -> {
@@ -1443,6 +1583,9 @@ public class MainActivity extends AppCompatActivity {
 
     // ---------- 收藏卡片更新 ----------
 
+    /**
+     * 更新favoritecards。
+     */
     private void updateFavoriteCards() {
         favoriteContainer.removeAllViews();
         View favoriteView = findViewById(R.id.favoriteView);
@@ -1524,6 +1667,11 @@ public class MainActivity extends AppCompatActivity {
         favoriteView.setVisibility(totalMatches > 0 ? View.VISIBLE : View.GONE);
     }
 
+    /**
+     * 显示编辑路线对话框。
+     *
+     * @param route 路线 参数
+     */
     @SuppressLint("SetTextI18n")
     private void showEditRouteDialog(FavoriteRoute route) {
         LinearLayout layout = new LinearLayout(this);
@@ -1595,6 +1743,13 @@ public class MainActivity extends AppCompatActivity {
         builder.show();
     }
 
+    /**
+     * 创建labeled输入。
+     *
+     * @param labelText 标签文本 参数
+     * @param defaultValue 默认value 参数
+     * @return LinearLayout 实例
+     */
     @SuppressLint("SetTextI18n")
     private LinearLayout createLabeledInput(String labelText, String defaultValue) {
         LinearLayout row = new LinearLayout(this);
@@ -1625,12 +1780,21 @@ public class MainActivity extends AppCompatActivity {
         return row;
     }
 
+    /**
+     * 把 dp 密度无关尺寸换算为屏幕像素。
+     *
+     * @param dp dp 值
+     * @return 计算得到的整数值
+     */
     private int dpToPx(int dp) {
         return (int) (dp * getResources().getDisplayMetrics().density + 0.5f);
     }
 
     // ---------- 地图文件选择 ----------
 
+    /**
+     * 显示地图文件菜单。
+     */
     @SuppressLint("SetTextI18n")
     private void showMapFileMenu() {
         showFileChooserDialog();
@@ -1642,6 +1806,9 @@ public class MainActivity extends AppCompatActivity {
         startActivity(new Intent(this, AboutActivity.class));
     }
 
+    /**
+     * 显示文件chooser对话框。
+     */
     private void showFileChooserDialog() {
         List<MapFileInfo> allMaps = DataLoader.getAvailableMaps(this);
         if (allMaps.isEmpty()) {
@@ -1680,6 +1847,9 @@ public class MainActivity extends AppCompatActivity {
         builder.show();
     }
 
+    /**
+     * 打开external文件picker。
+     */
     private void openExternalFilePicker() {
         Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
@@ -1694,6 +1864,11 @@ public class MainActivity extends AppCompatActivity {
 
     // ---------- 工具方法 ----------
 
+    /**
+     * 统一启用或禁用交互控件，避免数据未就绪时误操作。
+     *
+     * @param enabled 是否启用
+     */
     private void enableUI(boolean enabled) {
         startInput.setEnabled(enabled);
         endInput.setEnabled(enabled);
@@ -1708,6 +1883,9 @@ public class MainActivity extends AppCompatActivity {
         randomBtn.setEnabled(enabled);
     }
 
+    /**
+     * 清空查询结果与相关 UI。
+     */
     private void clearResults() {
         startInput.setText("");
         endInput.setText("");
@@ -1718,12 +1896,18 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * 隐藏软键盘。
+     */
     private void hideKeyboard() {
         GraphicsViewUtils.hideKeyboard(this, getCurrentFocus());
         startInput.clearFocus();
         endInput.clearFocus();
     }
 
+    /**
+     * 显示站点along区间。
+     */
     private void showStationsAlongSegment() {
         Intent intent = new Intent(this, RouteDetailActivity.class);
         String start = startInput.getText().toString().trim();
@@ -1736,6 +1920,9 @@ public class MainActivity extends AppCompatActivity {
 
     // ---------- 内部数据类 ----------
 
+    /**
+     * 查询结果数据。
+     */
     public static class QueryResultData {
         final PathResult result;
         final double distance;

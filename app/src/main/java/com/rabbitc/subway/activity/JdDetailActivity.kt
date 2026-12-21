@@ -38,6 +38,11 @@ class JdDetailActivity : AppCompatActivity() {
     private lateinit var modeWalkBtn: Button
     private lateinit var modeManualBtn: Button
 
+    /**
+     * Activity/组件生命周期回调：创建时初始化视图、数据绑定与监听器。
+     *
+     * @param savedInstanceState 保存的实例状态
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_jd_detail)
@@ -73,6 +78,9 @@ class JdDetailActivity : AppCompatActivity() {
         findViewById<View>(R.id.btnDelete).setOnClickListener { confirmDelete() }
     }
 
+    /**
+     * 生命周期回调：界面回到前台时恢复状态或刷新数据。
+     */
     override fun onResume() {
         super.onResume()
         load()
@@ -80,6 +88,9 @@ class JdDetailActivity : AppCompatActivity() {
 
     // ==================== 数据 ====================
 
+    /**
+     * 从本地存储读取数据。
+     */
     private fun load() {
         JdUi.bg {
             val r = JdStores.records(this).get(id)
@@ -96,6 +107,11 @@ class JdDetailActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 绑定数据与视图。
+     *
+     * @param r r 参数
+     */
     private fun bind(r: JdRecord) {
         val f = r.fields
         headTitle.text = f.title ?: "JD 详情"
@@ -197,6 +213,12 @@ class JdDetailActivity : AppCompatActivity() {
         updateModeUi()
     }
 
+    /**
+     * 返回文本视图。
+     *
+     * @param viewId 视图id 参数
+     * @param text 文本
+     */
     private fun tv(viewId: Int, text: String) {
         findViewById<TextView>(viewId).text = text
     }
@@ -226,6 +248,9 @@ class JdDetailActivity : AppCompatActivity() {
             if (raw.isBlank()) View.GONE else View.VISIBLE
     }
 
+    /**
+     * 按当前模式更新界面。
+     */
     private fun updateModeUi() {
         listOf(
             modeMetroBtn to JobScorer.CommuteMode.METRO,
@@ -243,6 +268,11 @@ class JdDetailActivity : AppCompatActivity() {
 
     // ==================== 交互 ====================
 
+    /**
+     * 切换查询模式。
+     *
+     * @param target 目标
+     */
     private fun switchMode(target: JobScorer.CommuteMode) {
         // 手填模式要先问分钟数，问完再算，所以不先切 UI
         if (target == JobScorer.CommuteMode.MANUAL) {
@@ -286,6 +316,12 @@ class JdDetailActivity : AppCompatActivity() {
             .show()
     }
 
+    /**
+     * 重新计算结果。
+     *
+     * @param manualStation manual站点 参数
+     * @param manualMinutes manualminutes 参数
+     */
     private fun recompute(manualStation: String?, manualMinutes: Double? = null) {
         val r = record ?: return
         JdUi.toast(this, "重算中…")
@@ -335,6 +371,12 @@ class JdDetailActivity : AppCompatActivity() {
         val r = record ?: return
         val f = r.fields
         val view = layoutInflater.inflate(R.layout.dialog_jd_fields, null)
+        /**
+         * 补全。
+         *
+         * @param id 标识符
+         * @param value 值
+         */
         fun fill(id: Int, value: String?) {
             view.findViewById<EditText>(id).setText(value.orEmpty())
         }
@@ -351,6 +393,11 @@ class JdDetailActivity : AppCompatActivity() {
             .setTitle("直接改字段")
             .setView(view)
             .setPositiveButton("保存并重算") { _, _ ->
+                /**
+                 * 返回展示用的文本。
+                 *
+                 * @param id 标识符
+                 */
                 fun text(id: Int) = view.findViewById<EditText>(id).text.toString().trim()
                 val title = text(R.id.edFieldTitle)
                 if (title.isBlank()) {
@@ -382,6 +429,9 @@ class JdDetailActivity : AppCompatActivity() {
             .show()
     }
 
+    /**
+     * 提示选择站点。
+     */
     private fun askStation() {
         val input = EditText(this).apply {
             hint = "公司最近的地铁站名"
@@ -400,6 +450,9 @@ class JdDetailActivity : AppCompatActivity() {
             .show()
     }
 
+    /**
+     * 选择站点状态。
+     */
     private fun pickStatus() {
         val r = record ?: return
         val items = JdRecord.ALL_STATUS.toTypedArray()
@@ -415,6 +468,9 @@ class JdDetailActivity : AppCompatActivity() {
             .show()
     }
 
+    /**
+     * generate问候语。
+     */
     private fun generateGreeting() {
         val r = record ?: return
         aiStatus.text = "正在生成招呼语…"
@@ -439,6 +495,9 @@ class JdDetailActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * generateresume。
+     */
     private fun generateResume() {
         val r = record ?: return
         aiStatus.text = "正在定制简历（约 20~60 秒）…"
@@ -463,6 +522,11 @@ class JdDetailActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 打开文本。
+     *
+     * @param kind kind 参数
+     */
     private fun openText(kind: String) {
         val r = record ?: return
         val content = when (kind) {
@@ -480,6 +544,9 @@ class JdDetailActivity : AppCompatActivity() {
         )
     }
 
+    /**
+     * 确认删除。
+     */
     private fun confirmDelete() {
         val r = record ?: return
         AlertDialog.Builder(this)

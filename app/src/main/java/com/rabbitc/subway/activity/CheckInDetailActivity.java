@@ -49,8 +49,16 @@ public class CheckInDetailActivity extends AppCompatActivity {
     private LinearLayout imageContainer;
 
     private static final SimpleDateFormat DATE_FORMAT =
+            /**
+             * simpledate格式化。
+             *
+             * @return 处理结果
+             */
             new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
 
+    /**
+     * Activity/组件生命周期回调：创建时初始化视图、数据绑定与监听器。
+     */
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         // 详情页依赖列表页传入的可序列化记录；缺少记录时直接结束，避免空指针渲染。
@@ -68,6 +76,9 @@ public class CheckInDetailActivity extends AppCompatActivity {
         renderRecord();
     }
 
+    /**
+     * 生命周期回调：界面回到前台时恢复状态或刷新数据。
+     */
     @Override
     protected void onResume() {
         // 从编辑页返回后重新读取同一条记录，确保备注或图片变更立即可见。
@@ -81,6 +92,9 @@ public class CheckInDetailActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * 按 XML 布局 ID 查找并缓存视图引用。
+     */
     private void initViews() {
         // 详情页只负责绑定展示控件和导航动作，数据填充集中在 renderRecord 中。
         Button btnBack = findViewById(R.id.btnBack);
@@ -101,6 +115,9 @@ public class CheckInDetailActivity extends AppCompatActivity {
         btnAddImage.setOnClickListener(v -> pickImages());
     }
 
+    /**
+     * 渲染单条打卡记录。
+     */
     private void renderRecord() {
         // 先刷新文本元数据，再重建图片容器，保证删除或新增图片后不会残留旧视图。
         tvStation.setText(currentRecord.station);
@@ -162,6 +179,9 @@ public class CheckInDetailActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * 从相册选择图片。
+     */
     private void pickImages() {
         // 使用系统选择器并允许多选，实际压缩和去重在 onActivityResult 中完成。
         Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
@@ -171,6 +191,12 @@ public class CheckInDetailActivity extends AppCompatActivity {
         startActivityForResult(Intent.createChooser(intent, "选择打卡照片"), REQUEST_PICK_IMAGES);
     }
 
+    /**
+     * 处理子页面或系统选择器返回的结果。
+     *
+     * @param requestCode 请求码
+     * @param resultCode 结果码
+     */
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         // 将系统返回的 ClipData 或单个 Uri 统一收集后追加到当前记录。
@@ -205,6 +231,12 @@ public class CheckInDetailActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * 获取记录。
+     *
+     * @param target 目标
+     * @return CheckInRecord 实例
+     */
     private CheckInRecord findRecord(CheckInRecord target) {
         // 通过城市、站点和时间戳匹配记录，而不是依赖详情页打开时的列表位置。
         List<CheckInRecord> records = checkInManager.loadRecords();
@@ -214,6 +246,12 @@ public class CheckInDetailActivity extends AppCompatActivity {
         return null;
     }
 
+    /**
+     * 把 dp 密度无关尺寸换算为屏幕像素。
+     *
+     * @param value 值
+     * @return 计算得到的整数值
+     */
     private int dp(int value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }

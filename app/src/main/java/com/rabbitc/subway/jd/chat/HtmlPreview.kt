@@ -31,6 +31,9 @@ object HtmlPreview {
     private const val HTML_HEIGHT_DP = 160
     private const val MAX_HTML_HEIGHT_DP = 320
 
+    /**
+     * 绑定数据与视图。
+     */
     fun bind(
         container: LinearLayout,
         blocks: List<RichContent.Block>,
@@ -65,6 +68,12 @@ object HtmlPreview {
                 val minPx = ChatImages.dp(context, 80)
                 val maxPx = ChatImages.dp(context, MAX_HTML_HEIGHT_DP)
                 web.webViewClient = object : WebViewClient() {
+                    /**
+                     * WebView 页面加载完成回调。
+                     *
+                     * @param view 视图
+                     * @param url 链接 参数
+                     */
                     override fun onPageFinished(view: WebView, url: String?) {
                         view.evaluateJavascript(MEASURE_JS) { value ->
                             val css = value?.trim()?.toFloatOrNull() ?: return@evaluateJavascript
@@ -110,6 +119,11 @@ object HtmlPreview {
         container.removeAllViews()
     }
 
+    /**
+     * 创建web视图。
+     *
+     * @param context 上下文
+     */
     @SuppressLint("SetJavaScriptEnabled")
     private fun createWebView(context: Context): WebView =
         WebView(context).apply {
@@ -130,6 +144,13 @@ object HtmlPreview {
             webViewClient = WebViewClient()
         }
 
+    /**
+     * height为。
+     *
+     * @param block block 参数
+     * @param widthPx widthpx 参数
+     * @param context 上下文
+     */
     private fun heightFor(block: RichContent.Block, widthPx: Int, context: Context): Int {
         val minHeight = ChatImages.dp(context, MIN_SVG_HEIGHT_DP)
         val maxHeight = ChatImages.dp(context, MAX_SVG_HEIGHT_DP)
@@ -160,6 +181,12 @@ object HtmlPreview {
             "var s=Math.min(vw*0.94/rw,vh*0.94/rh);if(Math.abs(s-1)>0.02)w.style.zoom=s;}" +
             "setTimeout(fit,30);setTimeout(fit,200);})()"
 
+    /**
+     * 构建HTML。
+     *
+     * @param block block 参数
+     * @param fullScreen fullscreen 参数
+     */
     private fun buildHtml(block: RichContent.Block, fullScreen: Boolean = false): String {
         val code = block.code
         val isFullPage = code.contains("<html", true) || code.contains("<!doctype", true)
@@ -197,6 +224,11 @@ object HtmlPreview {
         """.trimIndent()
     }
 
+    /**
+     * svgrule。
+     *
+     * @param code code 参数
+     */
     private fun svgRule(code: String): String {
         val box = VIEW_BOX.find(code) ?: return ".cp-wrap svg { display: block; max-width: 100vw; max-height: 100vh; }"
         val w = box.groupValues[3].toFloatOrNull() ?: 0f
@@ -208,6 +240,12 @@ object HtmlPreview {
         }
     }
 
+    /**
+     * 显示fullscreen。
+     *
+     * @param context 上下文
+     * @param block block 参数
+     */
     @SuppressLint("SetJavaScriptEnabled")
     fun showFullScreen(context: Context, block: RichContent.Block) {
         val dialog = Dialog(context, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
@@ -258,6 +296,11 @@ object HtmlPreview {
         dialog.show()
     }
 
+    /**
+     * injectviewport。
+     *
+     * @param html HTML 参数
+     */
     private fun injectViewport(html: String): String {
         val meta = "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
         val head = Regex("<head[^>]*>", RegexOption.IGNORE_CASE).find(html) ?: return meta + html

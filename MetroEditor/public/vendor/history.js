@@ -33,6 +33,7 @@ function formatCnDate(iso) {
     return `${y}年${m}月${d}日`;
 }
 
+/** 判断历史版本数据是否可用。 */
 function historyAvailable() {
     return !!(historyBase && historyCfg && Array.isArray(historyCfg.ops) && historyCfg.ops.length);
 }
@@ -58,6 +59,7 @@ function historyCanonNames(key) {
     return names;
 }
 
+/** 判断历史配置中的线路是否为环线。 */
 function historyIsLoop(key) {
     const line = historyBase.lines[key];
     if (!line) return false;
@@ -66,12 +68,14 @@ function historyIsLoop(key) {
     return !!(dir && dir.is_loop);
 }
 
+/** 取历史线路颜色。 */
 function historyLineColor(key) {
     const live = historyBase.lines[key];
     const def = historyCfg.lines && historyCfg.lines[key];
     return (live && live.color) || (def && def.color) || '#888888';
 }
 
+/** 取历史线路显示名。 */
 function historyLineName(key) {
     const live = historyBase.lines[key];
     const def = historyCfg.lines && historyCfg.lines[key];
@@ -83,6 +87,7 @@ function historyStationColor(name) {
     return historyColorMap.get(name) || '#888888';
 }
 
+/** 截取历史站序中的一段。 */
 function historyRange(st, names, from, to) {
     const i0 = names.indexOf(from), i1 = names.indexOf(to);
     if (i0 < 0 || i1 < 0) return;
@@ -132,6 +137,7 @@ function historySplitSegments(names, idxOf, loop, canon, futureOpen, noThrough) 
 /** 重放 ops 到指定日期。纯函数，不碰全局表 —— 统计时可以反复调用。 */
 function historyDerive(iso) {
     const state = new Map();
+    /** 带重试地下载网页内容并解码。 */
     const get = k => {
         if (!state.has(k)) state.set(k, { name: historyLineName(k), open: new Set(), status: new Map(), noThrough: new Set() });
         return state.get(k);
@@ -300,6 +306,7 @@ function historyGrowPlan(prevLines, lines) {
             prevByLine.set(k, l.direction.map(d => d.station.map(s => s.name)));
         }
     }
+    /** 在站序中查找子串匹配的下标。 */
     const idxOfSub = (hay, needle) => {
         if (!needle.length || needle.length > hay.length) return -1;
         for (let i = 0; i + needle.length <= hay.length; i++) {
@@ -338,6 +345,7 @@ function historyGrowPlan(prevLines, lines) {
     return plan;
 }
 
+/** 按选中日期渲染历史线网。 */
 function historyRender(iso) {
     const result = historyDerive(iso);
     historySnapshot = result.lines;
@@ -529,6 +537,7 @@ function historyEnter(iso) {
     return true;
 }
 
+/** 退出历史模式，恢复当前线网。 */
 function historyExit() {
     if (!historyBase) return;
     historyMode = false;
@@ -563,8 +572,11 @@ function historySetDate(iso, immediate) {
     historyDebounceTimer = setTimeout(() => historyRender(iso), 120);
 }
 
+/** 返回最早可用的历史日期。 */
 function historyFirst() { return historyDates.length ? historyDates[0] : null; }
+/** 返回最晚可用的历史日期。 */
 function historyLast() { return historyDates.length ? historyDates[historyDates.length - 1] : null; }
+/** 返回全部可用历史日期的副本。 */
 function historyAllDates() { return historyDates.slice(); }
 
 /** 点击站点：把这一档里该站的信息回传（历史模式不做规划） */
@@ -594,6 +606,7 @@ function historyFocusStation(name) {
 }
 
 // 兼容：地图页没有历史入口时什么也不做（入口在独立的 HistoryActivity）
+/** 历史入口状态更新钩子（当前为空实现）。 */
 function historyUpdateEntry() { /* no-op */ }
 
 window.historyEnter = historyEnter;

@@ -362,6 +362,7 @@ def dump(doc: dict) -> str:
 
 
 def digest(text: str) -> str:
+    """计算文本的短哈希，用于判断配置是否变化。"""
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
@@ -465,6 +466,7 @@ def report(doc: dict, run_stats: dict, transfer_stats: dict) -> None:
 
 # -------------------- 入口 --------------------
 def main() -> int:
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     parser = argparse.ArgumentParser(description="城市数据运行/换乘时间的幂等校准")
     parser.add_argument("json", type=Path, help="城市数据 JSON 路径")
     parser.add_argument("--write", action="store_true", help="写回文件（默认只预览）")

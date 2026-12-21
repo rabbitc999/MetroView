@@ -27,6 +27,9 @@ import com.rabbitc.subway.utils.VirtualTransferMode;
  * @see MainActivity
  */
 public abstract class BaseActivity extends AppCompatActivity {
+    /**
+     * Activity/组件生命周期回调：创建时初始化视图、数据绑定与监听器。
+     */
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

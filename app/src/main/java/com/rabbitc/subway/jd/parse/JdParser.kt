@@ -43,17 +43,41 @@ object JdParser {
     fun parseText(text: String, rules: JdRules = JdRules.DEFAULT): JdFields =
         Engine(rules).parse(fromText(text))
 
+    /**
+     * 把原始数据解析为内部模型。
+     *
+     * @param lines 线路 参数
+     * @param rules 规则 参数
+     */
     fun parse(lines: List<JdLine>, rules: JdRules = JdRules.DEFAULT): JdFields =
         Engine(rules).parse(lines)
 
     // ---- 下面几个保留给单测直接断言中间步骤 ----
 
+    /**
+     * 判断记录是否为噪声数据。
+     *
+     * @param line 线路
+     * @param rules 规则 参数
+     */
     internal fun isNoise(line: JdLine, rules: JdRules = JdRules.DEFAULT): Boolean =
         Engine(rules).isNoise(line)
 
+    /**
+     * 从文本中提取薪资与职位。
+     *
+     * @param lines 线路 参数
+     * @param rules 规则 参数
+     */
     internal fun findSalaryAndTitle(lines: List<JdLine>, rules: JdRules = JdRules.DEFAULT): Tuple5? =
         Engine(rules).findSalaryAndTitle(lines)
 
+    /**
+     * 拆分sections。
+     *
+     * @param body body 参数
+     * @param rules 规则 参数
+     */
     internal fun splitSections(body: List<JdLine>, rules: JdRules = JdRules.DEFAULT): Map<String, List<String>> =
         Engine(rules).splitSections(body)
 
@@ -62,10 +86,18 @@ object JdParser {
 
     // ======================= 规则驱动的实现 =======================
 
+    /**
+     * engine。
+     */
     private class Engine(private val rules: JdRules) {
 
         private val c = JdRulesCompiler(rules)
 
+        /**
+         * 把原始数据解析为内部模型。
+         *
+         * @param lines 线路 参数
+         */
         fun parse(lines: List<JdLine>): JdFields {
             val all = lines.map { it.copy(text = it.text.trim()) }.filter { !it.isEmpty }
             val f = JdFields()
@@ -112,6 +144,11 @@ object JdParser {
         }
 
         // ---------------- 噪声过滤 ----------------
+        /**
+         * 判断记录是否为噪声数据。
+         *
+         * @param line 线路
+         */
         fun isNoise(line: JdLine): Boolean {
             val t = line.text.replace("\u00A0", " ").trim()
             if (t in rules.noiseExact) return true
@@ -120,6 +157,11 @@ object JdParser {
         }
 
         // ---------------- 薪资 + 标题 ----------------
+        /**
+         * 从文本中提取薪资与职位。
+         *
+         * @param lines 线路 参数
+         */
         fun findSalaryAndTitle(lines: List<JdLine>): Tuple5? {
             for (i in lines.indices) {
                 val m = c.salaryFull.find(lines[i].text) ?: continue
@@ -163,12 +205,22 @@ object JdParser {
             return null
         }
 
+        /**
+         * lookslike元信息。
+         *
+         * @param t t 参数
+         */
         private fun looksLikeMeta(t: String): Boolean {
             return c.salaryFull.containsMatchIn(t) ||
                 c.cityLine.containsMatchIn(t) ||
                 t.endsWith("薪") && c.scale.containsMatchIn(t).let { false }
         }
 
+        /**
+         * avg线路gap。
+         *
+         * @param lines 线路 参数
+         */
         private fun avgLineGap(lines: List<JdLine>): Float {
             val sorted = lines.sortedBy { it.top }
             val gaps = ArrayList<Float>()
@@ -179,10 +231,20 @@ object JdParser {
             return if (gaps.isEmpty()) 0.05f else gaps.sorted().let { it[it.size / 2] }
         }
 
+        /**
+         * normalize薪资。
+         *
+         * @param s s 参数
+         */
         private fun normalizeSalary(s: String): String =
             s.replace("千", "K").replace(Regex("\\s+"), "").replace("-", "-")
 
         // ---------------- 城市·区·商圈 ----------------
+        /**
+         * 获取城市线路。
+         *
+         * @param lines 线路 参数
+         */
         fun findCityLine(lines: List<JdLine>): Triple<String, String, String?>? {
             for (i in lines.indices) {
                 val m = c.cityLine.find(lines[i].text)
@@ -197,6 +259,11 @@ object JdParser {
         }
 
         // ---------------- 经验 / 学历 ----------------
+        /**
+         * 获取expedu。
+         *
+         * @param lines 线路 参数
+         */
         fun findExpEdu(lines: List<JdLine>): Pair<String?, String?> {
             // 优先页面顶部（城市行附近）的图标行；正文里的「3年以上」不能抢先
             val head = lines.take(10)
@@ -213,6 +280,11 @@ object JdParser {
         }
 
         // ---------------- HR 行 ----------------
+        /**
+         * 获取hr。
+         *
+         * @param lines 线路 参数
+         */
         fun findHr(lines: List<JdLine>): Triple<String, String, String>? {
             for (i in lines.indices) {
                 val t = lines[i].text
@@ -239,6 +311,11 @@ object JdParser {
         }
 
         // ---------------- 公司卡 ----------------
+        /**
+         * 获取companycard。
+         *
+         * @param lines 线路 参数
+         */
         fun findCompanyCard(lines: List<JdLine>): Quadruple? {
             for (i in lines.indices) {
                 val l = lines[i]
@@ -383,6 +460,11 @@ object JdParser {
             return out
         }
 
+        /**
+         * stripbullet。
+         *
+         * @param t t 参数
+         */
         private fun stripBullet(t: String): String =
             t.replace(Regex("""^[(（]?\d{1,2}[)）、.．]\s*"""), "")
                 .replace(Regex("""^[•·\-–—*]\s*"""), "")
@@ -414,6 +496,9 @@ object JdParser {
     }
 }
 
+/**
+ * tuple5。
+ */
 data class Tuple5(
     val title: String?,
     val salary: String,
@@ -422,6 +507,9 @@ data class Tuple5(
     val months: Int?,
 )
 
+/**
+ * quadruple。
+ */
 data class Quadruple(
     val company: String,
     val stage: String?,

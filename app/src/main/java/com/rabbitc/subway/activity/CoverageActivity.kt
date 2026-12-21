@@ -19,6 +19,11 @@ import com.rabbitc.subway.utils.CheckInManager
  */
 class CoverageActivity : AppCompatActivity() {
 
+    /**
+     * Activity/组件生命周期回调：创建时初始化视图、数据绑定与监听器。
+     *
+     * @param savedInstanceState 保存的实例状态
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_coverage)

@@ -23,6 +23,13 @@ public class MapFileInfo {
     /** 文件大小（字节），内置地图可设为 0 */
     public long fileSize;
 
+    /**
+     * 创建 MapFileInfo 实例，初始化内部状态。
+     *
+     * @param fileName 文件名称 参数
+     * @param isInternal 是否是否internal
+     * @param fileSize 文件大小 参数
+     */
     public MapFileInfo(String fileName, boolean isInternal, long fileSize) {
         this.fileName = fileName;
         this.isInternal = isInternal;

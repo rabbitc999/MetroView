@@ -49,12 +49,16 @@ MAX_OFF_KM = 1.5      # 站离轨道超过这个距离就认为没对上
 
 
 def hav(a, b):
-    """a/b = (lat, lon)"""
+    """两点球面距离（km），参数 a、b 均为 (lat, lon)。
+
+    注意坐标顺序是纬度在前，与 OSM 常用的 (lon, lat) 相反。
+    """
     return math.hypot((b[0] - a[0]) * 111.0,
                       (b[1] - a[1]) * 111.0 * math.cos(math.radians((a[0] + b[0]) / 2)))
 
 
 def norm(s):
+    """规范化字符串或记录结构，消除格式差异。"""
     if not s:
         return ""
     s = s.split(":")[0].split("：")[0].split("(")[0].split("（")[0]
@@ -65,6 +69,7 @@ def norm(s):
     return s.strip()
 
 
+# 断口处切开成多条链，避免把不相连的轨道硬缝成一条假线。
 def stitch_chains(ways):
     """贪心缝合 way 片段，断口处切开，返回若干条连续链 [(lat,lon),...]。"""
     if not ways:
@@ -103,6 +108,7 @@ def stitch_chains(ways):
 
 
 def cumdist(pts):
+    """计算折线各顶点的累计里程（km）。"""
     out = [0.0]
     for i in range(1, len(pts)):
         out.append(out[-1] + hav(pts[i - 1], pts[i]))
@@ -153,6 +159,7 @@ def max_off_to_chain(chain, i0, i1, chord):
 
 
 def main():
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     cities = args or list(OSM_FILE)
     rows = []

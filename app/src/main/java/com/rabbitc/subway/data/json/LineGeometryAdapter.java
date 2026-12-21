@@ -22,6 +22,12 @@ import java.util.List;
  */
 public class LineGeometryAdapter extends TypeAdapter<LineGeometry> {
 
+    /**
+     * 读取。
+     *
+     * @param in 在 参数
+     * @return LineGeometry 实例
+     */
     @Override
     public LineGeometry read(JsonReader in) throws IOException {
         JsonToken token = in.peek();
@@ -145,6 +151,12 @@ public class LineGeometryAdapter extends TypeAdapter<LineGeometry> {
         return out.toArray(new LineGeometry.Span[0]);
     }
 
+    /**
+     * 写入数据。
+     *
+     * @param out out 参数
+     * @param g g 参数
+     */
     @Override
     public void write(JsonWriter out, LineGeometry g) throws IOException {
         if (g == null) {

@@ -61,6 +61,9 @@ public final class DataLoader {
     private static final String MAPS_DIR = "maps";
     private static final String ASSET_MAP_DIR = "map";
 
+    /**
+     * 创建 DataLoader 实例，初始化内部状态。
+     */
     private DataLoader() {}
 
     // ======================== 公共入口 ========================
@@ -395,6 +398,13 @@ public final class DataLoader {
 
         if (!builtIn) return false;
         try {
+            /**
+             * 解析与缓存。
+             *
+             * @param context 上下文
+             * @param fileName 文件名称 参数
+             * @return 处理结果
+             */
             return parseAndCache(readMapJsonFromBytes(assetRaw), context, fileName);
         } catch (Exception e) {
             Log.e(TAG, "从 assets 加载失败: " + fileName, e);
@@ -434,6 +444,13 @@ public final class DataLoader {
         }
     }
 
+    /**
+     * 判断用户imported是否成立。
+     *
+     * @param context 上下文
+     * @param fileName 文件名称 参数
+     * @return 是否满足条件
+     */
     private static boolean isUserImported(Context context, String fileName) {
         SharedPreferences prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         return prefs.getStringSet(KEY_IMPORTED, Collections.<String>emptySet()).contains(fileName);
@@ -448,6 +465,12 @@ public final class DataLoader {
      */
     private static byte[] readAssetBytes(Context context, String fileName) {
         try (InputStream is = context.getAssets().open(ASSET_MAP_DIR + "/" + fileName)) {
+            /**
+             * 读取bytes从流。
+             *
+             * @param is 是否是否
+             * @return 处理结果
+             */
             return readBytesFromStream(is);
         } catch (Exception e) {
             return null;
@@ -483,6 +506,12 @@ public final class DataLoader {
         return Kind.UNKNOWN;
     }
 
+    /**
+     * kind的。
+     *
+     * @param file 文件
+     * @return Kind 实例
+     */
     private static Kind kindOf(File file) {
         try (InputStream in = new FileInputStream(file)) {
             byte[] head = new byte[8];
@@ -507,7 +536,18 @@ public final class DataLoader {
         return new String(all, StandardCharsets.UTF_8);
     }
 
+    /**
+     * 读取地图JSON从文件。
+     *
+     * @param file 文件
+     * @return 结果字符串
+     */
     private static String readMapJsonFromFile(File file) throws IOException {
+        /**
+         * 读取地图JSON从bytes。
+         *
+         * @return 处理结果
+         */
         return readMapJsonFromBytes(readBytesFromFile(file));
     }
 
@@ -568,10 +608,29 @@ public final class DataLoader {
                 .getString(KEY_LAST_MAP_FILE, null);
     }
 
+    /**
+     * 获取built在maps。
+     *
+     * @param context 上下文
+     * @return 结果列表
+     */
     public static List<String> getBuiltInMaps(Context context) {
+        /**
+         * 获取asset文件。
+         *
+         * @param context 上下文
+         * @return 处理结果
+         */
         return getAssetFiles(context);
     }
 
+    /**
+     * 读取built在地图。
+     *
+     * @param context 上下文
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String readBuiltInMap(Context context, String name) throws Exception {
         if (!getAssetFiles(context).contains(name)) {
             throw new IllegalArgumentException("请选择内置地图");
@@ -582,6 +641,12 @@ public final class DataLoader {
         }
     }
 
+    /**
+     * 获取asset文件。
+     *
+     * @param context 上下文
+     * @return 结果列表
+     */
     private static List<String> getAssetFiles(Context context) {
         try {
             String[] assetsFiles = context.getAssets().list("map");
@@ -616,11 +681,23 @@ public final class DataLoader {
         // 部分编辑器输出的是标准 GZip，另一部分输出 zlib/deflate；按顺序尝试兼容两者。
         // 先尝试 GZip
         try {
+            /**
+             * decompressgzipinternal。
+             *
+             * @param compressed compressed 参数
+             * @return 处理结果
+             */
             return decompressGZipInternal(compressed);
         } catch (IOException e) {
             try {
             Log.w(TAG, "不是 GZip 格式，尝试 Deflate (zlib)");
             // 尝试 Deflate (zlib)
+            /**
+             * decompresszlib。
+             *
+             * @param compressed compressed 参数
+             * @return 处理结果
+             */
             return decompressZlib(compressed);
             } catch (Exception ee)
             { Log.w(TAG, ee); return ""; }
@@ -678,6 +755,12 @@ public final class DataLoader {
     // 读取文件全部字节
     private static byte[] readBytesFromFile(File file) throws IOException {
         try (FileInputStream fis = new FileInputStream(file)) {
+            /**
+             * 读取bytes从流。
+             *
+             * @param fis fis 参数
+             * @return 处理结果
+             */
             return readBytesFromStream(fis);
         }
     }
@@ -710,6 +793,12 @@ public final class DataLoader {
         return name.trim();
     }
 
+    /**
+     * copy流。
+     *
+     * @param in 在 参数
+     * @param out out 参数
+     */
     private static void copyStream(InputStream in, OutputStream out) throws IOException {
         byte[] buffer = new byte[16 * 1024];
         int len;

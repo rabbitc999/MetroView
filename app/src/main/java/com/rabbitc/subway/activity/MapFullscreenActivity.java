@@ -48,6 +48,11 @@ public class MapFullscreenActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
     }
 
+    /**
+     * 响应数据就绪。
+     *
+     * @param savedInstanceState 保存的实例状态
+     */
     @Override
     protected void onDataReady(Bundle savedInstanceState) {
         try {
@@ -68,6 +73,9 @@ public class MapFullscreenActivity extends BaseActivity {
         }
     }
 
+    /**
+     * 生命周期回调：界面回到前台时恢复状态或刷新数据。
+     */
     @Override
     protected void onResume() {
         super.onResume();

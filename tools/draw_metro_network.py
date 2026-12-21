@@ -30,6 +30,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def load_doc(path: str) -> dict:
+    """读取地图 JSON，兼容 gzip 压缩的导出文件。"""
     with io.open(path, encoding="utf-8") as handle:
         doc = json.load(handle)
     groups = doc["data"]["children"]
@@ -53,6 +54,7 @@ def index_joints(lines: list[dict]) -> dict[str, dict]:
 
 def point_xy(point: dict, joint_by_station: dict[str, dict],
              station_id: str | None = None) -> tuple[float, float] | None:
+    """把经纬度或已有 x/y 转换为绘图坐标。"""
     if "x" in point and "y" in point:
         return float(point["x"]), float(point["y"])
     # 站点点常只带 relatedLineId；按站点自身 ID 找回任一引用它的线路关节即可。
@@ -72,7 +74,9 @@ def rounded_path(joints: list[dict], closed: bool, default_radius: float) -> str
 
     def cut(prev: tuple[float, float], cur: tuple[float, float],
             nxt: tuple[float, float], radius: float) -> tuple[tuple[float, float], tuple[float, float]]:
+        """按给定距离从线段上截取点，用于生成圆角。"""
         def toward(a: tuple[float, float], b: tuple[float, float], dist: float):
+            """从起点朝终点方向移动指定距离得到新点。"""
             dx, dy = b[0] - a[0], b[1] - a[1]
             length = math.hypot(dx, dy)
             if length <= 0:
@@ -100,6 +104,7 @@ def rounded_path(joints: list[dict], closed: bool, default_radius: float) -> str
 
 def collect_bounds(lines: list[dict], stations: list[dict], joint_by_station: dict[str, dict],
                    drawable_line_ids: set[str]):
+    """收集线条与站点坐标的绘制范围。"""
     xs: list[float] = []
     ys: list[float] = []
     for line in lines:
@@ -129,6 +134,7 @@ def collect_bounds(lines: list[dict], stations: list[dict], joint_by_station: di
 
 
 def render_svg(doc: dict, pad: float = 120.0) -> str:
+    """把线网数据渲染成 SVG 字符串。"""
     lines = [line for line in doc["lines"] if not (line.get("style") or {}).get("hidden")]
     drawable_line_ids = {line["id"] for line in lines if len(line.get("joints") or []) >= 2}
     stations = []
@@ -204,6 +210,7 @@ def render_svg(doc: dict, pad: float = 120.0) -> str:
 
 
 def write_png(svg: str, path: str, scale: float) -> None:
+    """把 SVG 渲染成 PNG 文件。"""
     import cairosvg
 
     root = svg.split("<svg", 1)[1].split(">", 1)[0]
@@ -217,6 +224,7 @@ def write_png(svg: str, path: str, scale: float) -> None:
 
 
 def main() -> int:
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", action="append", help="输入 JSON，可重复；默认两份内置数据")
     parser.add_argument("--outdir", default=os.path.join(ROOT, "tools", "out", "metro_network"))

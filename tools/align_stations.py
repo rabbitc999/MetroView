@@ -28,6 +28,7 @@ APP_DIR = os.path.join(HERE, "..", "app", "src", "main", "assets", "map")
 
 
 def hav_m(lon1, lat1, lon2, lat2):
+    """两点球面距离（米），按 WGS-84 经纬度近似。"""
     R = 6371008.8
     p1, p2 = math.radians(lat1), math.radians(lat2)
     dp = p2 - p1
@@ -37,6 +38,7 @@ def hav_m(lon1, lat1, lon2, lat2):
 
 
 def point_at_km(path, cd, km):
+    """在线上按里程插值得到经纬度坐标。"""
     if km <= 0:
         return path[0]
     if km >= cd[-1]:
@@ -55,6 +57,7 @@ def point_at_km(path, cd, km):
 
 
 def cumdist(pts):
+    """计算折线各顶点的累计里程（km）。"""
     out = [0.0]
     for i in range(1, len(pts)):
         out.append(out[-1] + hav_m(pts[i - 1][0], pts[i - 1][1],
@@ -62,7 +65,9 @@ def cumdist(pts):
     return out
 
 
+# 站点对齐：先按站名锁定候选，再用轨道垂距微调坐标。
 def main():
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     ap = argparse.ArgumentParser()
     ap.add_argument("city")
     ap.add_argument("--apply", action="store_true")
@@ -128,6 +133,7 @@ def main():
     # **必须做垂距投影，不能只比顶点**：RDP 会把长直段压成两个端点，
     # 直线区间的顶点间距可以到 500 m 以上，只比顶点会虚报几百米。
     def _min_off(path, lon, lat):
+        """计算站点到折线的最小垂距（km），用于站点对齐。"""
         best = 1e18
         for i in range(len(path) - 1):
             ax, ay = path[i]

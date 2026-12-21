@@ -31,6 +31,9 @@ public class DataParserTest {
 
     private static DataCache cache;
 
+    /**
+     * 设置upclass。
+     */
     @BeforeClass
     public static void setUpClass() throws Exception {
         String json = readResource("/shenzhen.json");
@@ -40,6 +43,12 @@ public class DataParserTest {
         DataParser.parse();
     }
 
+    /**
+     * 读取resource。
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     private static String readResource(String name) throws Exception {
         try (InputStream is = DataParserTest.class.getResourceAsStream(name)) {
             assertNotNull("测试资源缺失: " + name, is);
@@ -49,11 +58,17 @@ public class DataParserTest {
         }
     }
 
+    /**
+     * parse_marks缓存有效。
+     */
     @Test
     public void parse_marksCacheValid() {
         assertTrue("解析成功后缓存应标记为有效", cache.isCacheValid());
     }
 
+    /**
+     * parse_reads元信息与params。
+     */
     @Test
     public void parse_readsMetaAndParams() {
         assertEquals("深圳", cache.getKeyCity());
@@ -63,6 +78,9 @@ public class DataParserTest {
         assertEquals("进站时间应来自 operation_params.entry_time", 120.0, cache.getAvgEntryTime(), 0.01);
     }
 
+    /**
+     * parse_stations数组。
+     */
     @Test
     public void parse_stationsArray() {
         Map<String, double[]> coords = cache.getStationCoords();
@@ -74,6 +92,9 @@ public class DataParserTest {
         assertNotNull("站点线路状态表应填充", cache.getStationLineStatusMap().get("福田口岸"));
     }
 
+    /**
+     * parse_lines。
+     */
     @Test
     public void parse_lines() {
         Map<String, String> names = cache.getLineNameMap();
@@ -84,6 +105,9 @@ public class DataParserTest {
         assertTrue("线路颜色应以 # 开头", cache.getLineColorMap().get("SZ4").startsWith("#"));
     }
 
+    /**
+     * parse_transfers数组。
+     */
     @Test
     public void parse_transfersArray() {
         Map<String, Map<String, String>> status = cache.getTransferStatusMap();
@@ -104,6 +128,9 @@ public class DataParserTest {
         assertTrue("换乘时间应写入特殊时间表", special.size() >= 103);
     }
 
+    /**
+     * parse_fare。
+     */
     @Test
     public void parse_fare() {
         assertNotNull(cache.getFareSegments());
@@ -112,6 +139,9 @@ public class DataParserTest {
         assertEquals(96.0, cache.getLinearExtension().threshold, 0.01);
     }
 
+    /**
+     * 地铁graph_builds与finds路径。
+     */
     @Test
     public void metroGraph_buildsAndFindsPath() {
         MetroGraph graph = new MetroGraph();

@@ -25,11 +25,17 @@ import static org.junit.Assert.assertTrue;
 public class ShenzhenAssetRoutingTest {
     private final DataCache cache = DataCache.getInstance();
 
+    /**
+     * 清空内存与磁盘缓存。
+     */
     @After
     public void clearCache() {
         cache.clear();
     }
 
+    /**
+     * 加载shenzhen。
+     */
     private void loadShenzhen() throws Exception {
         Path p = Paths.get("src", "main", "assets", "map", "深圳地铁.json");
         if (!Files.exists(p)) {
@@ -40,12 +46,22 @@ public class ShenzhenAssetRoutingTest {
         DataParser.parse();
     }
 
+    /**
+     * 路线。
+     *
+     * @param from 从 参数
+     * @param to 转为 参数
+     * @return PathResult 实例
+     */
     private PathResult route(String from, String to) {
         MetroGraph graph = new MetroGraph();
         graph.buildGraphs(cache.getMetroData(), cache.getKeyCity());
         return graph.findTransferPath(from, to, new SearchWeight(0, 0, 0, 1, 0, 0));
     }
 
+    /**
+     * yingrenshi转为luohu是否routable。
+     */
     @Test
     public void yingrenshiToLuohuIsRoutable() throws Exception {
         loadShenzhen();
@@ -64,6 +80,11 @@ public class ShenzhenAssetRoutingTest {
         System.out.println("FUTURE_YING=" + com.rabbitc.subway.utils.StationUtils.isFutureStation("应人石")
                 + " FUTURE_LUOHU=" + com.rabbitc.subway.utils.StationUtils.isFutureStation("罗湖"));
         PathResult r = graph.findTransferPath("应人石", "罗湖",
+                /**
+                 * 搜索权重。
+                 *
+                 * @return 处理结果
+                 */
                 new SearchWeight(1, 0.5, 0, 0.01, 0.1, 0));
         System.out.println("PATH=" + (r == null ? "null" : r.path));
         assertNotNull("应人石 → 罗湖 应该有路径", r);
@@ -72,6 +93,9 @@ public class ShenzhenAssetRoutingTest {
         assertTrue("路径应包含终点: " + r.path, r.path.toString().contains("罗湖"));
     }
 
+    /**
+     * 虚拟换乘开关blocks步行routes。
+     */
     @Test
     public void virtualTransferSwitchBlocksWalkRoutes() throws Exception {
         loadShenzhen();
@@ -80,10 +104,20 @@ public class ShenzhenAssetRoutingTest {
             MetroGraph graph = new MetroGraph();
             graph.buildGraphs(cache.getMetroData(), cache.getKeyCity());
             PathResult r = graph.findTransferPath("梅塘", "深理工",
+                    /**
+                     * 搜索权重。
+                     *
+                     * @return 处理结果
+                     */
                     new SearchWeight(0, 0, 0, 1, 0, 0));
             assertTrue("关闭虚拟换乘后 梅塘↔深理工 不应连通",
                     r == null || r.path == null || r.path.isEmpty() || r.transfers == -1);
             PathResult random = graph.findRandomPath("梅塘", "坪地六联",
+                    /**
+                     * 搜索权重。
+                     *
+                     * @return 处理结果
+                     */
                     new SearchWeight(0, 0, 0, 1, 0, 0), 4);
             assertTrue("关闭虚拟换乘后随机路线也不能步行",
                     random == null || random.path == null || random.path.isEmpty()
@@ -93,6 +127,9 @@ public class ShenzhenAssetRoutingTest {
         }
     }
 
+    /**
+     * thirty随机routesstay有效。
+     */
     @Test
     public void thirtyRandomRoutesStayValid() throws Exception {
         loadShenzhen();
@@ -100,6 +137,11 @@ public class ShenzhenAssetRoutingTest {
         graph.buildGraphs(cache.getMetroData(), cache.getKeyCity());
         for (int i = 0; i < 30; i++) {
             PathResult r = graph.findRandomPath("福田口岸", "双拥街",
+                    /**
+                     * 搜索权重。
+                     *
+                     * @return 处理结果
+                     */
                     new SearchWeight(0, 0, 0, 1, 0, 0), 8);
             assertNotNull("第 " + i + " 次随机路线为空", r);
             assertTrue("第 " + i + " 次随机路线无路径", !r.path.isEmpty());
@@ -111,6 +153,9 @@ public class ShenzhenAssetRoutingTest {
         }
     }
 
+    /**
+     * thirty随机routeswithout虚拟换乘never步行。
+     */
     @Test
     public void thirtyRandomRoutesWithoutVirtualTransferNeverWalk() throws Exception {
         loadShenzhen();
@@ -120,6 +165,11 @@ public class ShenzhenAssetRoutingTest {
             graph.buildGraphs(cache.getMetroData(), cache.getKeyCity());
             for (int i = 0; i < 30; i++) {
                 PathResult r = graph.findRandomPath("福田口岸", "双拥街",
+                        /**
+                         * 搜索权重。
+                         *
+                         * @return 处理结果
+                         */
                         new SearchWeight(0, 0, 0, 1, 0, 0), 8);
                 if (r == null || r.path == null || r.path.isEmpty()) continue;
                 for (com.rabbitc.subway.data.RouteSegment s : graph.getRouteSegments(r.path)) {
@@ -131,6 +181,9 @@ public class ShenzhenAssetRoutingTest {
         }
     }
 
+    /**
+     * thirtylongestroutesstay有效。
+     */
     @Test
     public void thirtyLongestRoutesStayValid() throws Exception {
         loadShenzhen();
@@ -138,18 +191,31 @@ public class ShenzhenAssetRoutingTest {
         graph.buildGraphs(cache.getMetroData(), cache.getKeyCity());
         for (int i = 0; i < 30; i++) {
             PathResult r = graph.findLongestPath("福田口岸", "双拥街",
+                    /**
+                     * 搜索权重。
+                     *
+                     * @return 处理结果
+                     */
                     new SearchWeight(0, 0, 0, 1, 0, 0), 8);
             assertNotNull("第 " + i + " 次最长路线为空", r);
             assertTrue(!r.path.isEmpty());
         }
     }
 
+    /**
+     * 随机路径是否有效。
+     */
     @Test
     public void randomPathIsValid() throws Exception {
         loadShenzhen();
         MetroGraph graph = new MetroGraph();
         graph.buildGraphs(cache.getMetroData(), cache.getKeyCity());
         PathResult r = graph.findRandomPath("福田口岸", "双拥街",
+                /**
+                 * 搜索权重。
+                 *
+                 * @return 处理结果
+                 */
                 new SearchWeight(0, 0, 0, 1, 0, 0), 8);
         assertNotNull("随机路线不应为空", r);
         assertTrue(!r.path.isEmpty());
@@ -158,6 +224,9 @@ public class ShenzhenAssetRoutingTest {
         assertTrue(r.transfers >= 0);
     }
 
+    /**
+     * meitang转为zhongda是否routable。
+     */
     @Test
     public void meitangToZhongdaIsRoutable() throws Exception {
         loadShenzhen();
@@ -166,12 +235,20 @@ public class ShenzhenAssetRoutingTest {
         assertTrue(r.path.size() >= 2);
     }
 
+    /**
+     * meitang转为pingdi是否拥有步行区间。
+     */
     @Test
     public void meitangToPingdiHasWalkSegment() throws Exception {
         loadShenzhen();
         MetroGraph graph = new MetroGraph();
         graph.buildGraphs(cache.getMetroData(), cache.getKeyCity());
         PathResult r = graph.findTransferPath("梅塘", "坪地六联",
+                /**
+                 * 搜索权重。
+                 *
+                 * @return 处理结果
+                 */
                 new SearchWeight(0, 0, 0, 1, 0, 0));
         assertNotNull(r);
         assertTrue(r.path.size() > 2);

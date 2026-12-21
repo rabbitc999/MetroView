@@ -825,6 +825,7 @@ def build_direction_ids(lines: dict, key_city: str) -> dict[str, str]:
 
 
 def norm_lines(lines: dict, key_city: str) -> None:
+    """原地统一线路字段的默认取值与类型。"""
     for line in lines.values():
         line.setdefault("city", "")
         line.setdefault("special", False)
@@ -1030,6 +1031,7 @@ def norm_transfer_types(transfers: list[dict], existing: list[dict] | None) -> l
 
 
 def norm_price(price: dict, root_specials: list[dict]) -> dict:
+    """按固定顺序整理票价配置字段。"""
     out = {}
     for key in PRICE_ORDER:
         out[key] = price.get(key)
@@ -1051,6 +1053,7 @@ def norm_price(price: dict, root_specials: list[dict]) -> dict:
 
 
 def normalize_special(rule: dict) -> dict:
+    """统一特殊票价规则的结构。"""
     out = {"line": rule.get("line"), "all": bool(rule.get("all")), "fare": rule.get("fare")}
     if rule.get("segment"):
         seg = rule["segment"]
@@ -1238,7 +1241,9 @@ def check_v2_format(data: dict, path: str) -> None:
             raise SystemExit(f"{path}：线路 {line_id} 的 link 必须是数组")
 
 
+# 统一入口：字段顺序、方向 id 与票价结构都在这里定型，App 只认这一种格式。
 def unify(path: str) -> dict:
+    """统一单份地图的结构与字段并写回文件。"""
     with io.open(path, encoding="utf-8") as handle:
         data = json.load(handle)
 
@@ -1374,6 +1379,7 @@ def unify(path: str) -> dict:
 
 
 def main() -> int:
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="只校验不写盘")
     args = parser.parse_args()

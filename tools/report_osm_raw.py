@@ -14,6 +14,7 @@ URBAN = ("subway", "light_rail", "tram", "monorail", "metro")
 
 
 def main():
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     rep = json.load(open(REPORT, encoding="utf-8"))
     lines = []
     A = lines.append
@@ -91,6 +92,7 @@ def main():
 
 
 def _num(s):
+    """从字符串中提取第一个整数，失败时返回默认值。"""
     import re
     m = re.search(r"\d+", s)
     return int(m.group()) if m else 9999

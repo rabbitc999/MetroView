@@ -30,9 +30,17 @@ public final class RouteSession {
     /** 纯站名列表，地图页画线用。 */
     private List<String> pathStations;
 
+    /**
+     * 创建 RouteSession 实例，初始化内部状态。
+     */
     private RouteSession() {
     }
 
+    /**
+     * 获取数据。
+     *
+     * @return RouteSession 实例
+     */
     public static RouteSession get() {
         if (sInstance == null) {
             synchronized (RouteSession.class) {
@@ -74,10 +82,20 @@ public final class RouteSession {
         this.pathStations = null;
     }
 
+    /**
+     * 获取开始站点。
+     *
+     * @return 结果字符串
+     */
     public String getStartStation() {
         return startStation;
     }
 
+    /**
+     * 获取end站点。
+     *
+     * @return 结果字符串
+     */
     public String getEndStation() {
         return endStation;
     }
@@ -86,10 +104,20 @@ public final class RouteSession {
         return lastResult;
     }
 
+    /**
+     * 获取路径nodes。
+     *
+     * @return 结果列表
+     */
     public List<String> getPathNodes() {
         return pathNodes;
     }
 
+    /**
+     * 获取路径站点。
+     *
+     * @return 结果列表
+     */
     public List<String> getPathStations() {
         return pathStations;
     }

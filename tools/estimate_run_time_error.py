@@ -48,11 +48,13 @@ def build_group_to_dir_key(doc: dict) -> dict[str, str]:
 
 
 def load_measured(path: Path) -> list[dict]:
+    """读取实测运行时间样本。"""
     data = json.loads(path.read_text(encoding="utf-8"))
     return data["samples"] if isinstance(data, dict) and "samples" in data else data
 
 
 def stats(measured: list[float], predicted: list[float]) -> dict:
+    """统计实测与预测时间的误差指标。"""
     if not measured:
         return {"n": 0}
     errors = [p - m for m, p in zip(measured, predicted)]
@@ -69,10 +71,12 @@ def stats(measured: list[float], predicted: list[float]) -> dict:
 
 
 def fmt(value: float) -> str:
+    """把数值格式化为固定小数位，NaN 输出为 nan。"""
     return "nan" if isinstance(value, float) and math.isnan(value) else f"{value:.3f}"
 
 
 def main() -> int:
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     parser = argparse.ArgumentParser(description="用实测数据估计区间时间模型误差")
     parser.add_argument("map", type=Path, help="地图 JSON / .bmetro")
     parser.add_argument("measured", type=Path, help="实测会话 JSON")

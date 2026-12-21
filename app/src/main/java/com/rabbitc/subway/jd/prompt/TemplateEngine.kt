@@ -23,17 +23,47 @@ package com.rabbitc.subway.jd.prompt
  */
 class TemplateEngine(private val loader: (String) -> String) {
 
+    /**
+     * token。
+     */
     private sealed interface Token {
+        /**
+         * 文本。
+         */
         data class Text(val text: String) : Token
+        /**
+         * var。
+         */
         data class Var(val path: String) : Token
+        /**
+         * 标签。
+         */
         data class Tag(val raw: String) : Token
     }
 
+    /**
+     * node。
+     */
     private sealed interface Node {
+        /**
+         * 文本。
+         */
         data class Text(val text: String) : Node
+        /**
+         * var。
+         */
         data class Var(val path: String) : Node
+        /**
+         * cond。
+         */
         data class Cond(val path: String, val then: List<Node>, val other: List<Node>) : Node
+        /**
+         * each。
+         */
         data class Each(val item: String, val listPath: String, val body: List<Node>) : Node
+        /**
+         * include。
+         */
         data class Include(val name: String) : Node
     }
 
@@ -49,12 +79,22 @@ class TemplateEngine(private val loader: (String) -> String) {
         return StringBuilder().also { renderNodes(ast, model, it, 0) }.toString()
     }
 
+    /**
+     * nodes。
+     *
+     * @param name 名称
+     */
     @Synchronized
     private fun nodes(name: String): List<Node> =
         parsed.getOrPut(name) { Cursor(tokenize(loader(name))).parseUntil(emptySet()).first }
 
     // ---------- 词法 ----------
 
+    /**
+     * tokenize。
+     *
+     * @param source source 参数
+     */
     private fun tokenize(source: String): List<Token> {
         val tokens = mutableListOf<Token>()
         var i = 0
@@ -86,9 +126,17 @@ class TemplateEngine(private val loader: (String) -> String) {
 
     // ---------- 语法 ----------
 
+    /**
+     * cursor。
+     */
     private inner class Cursor(private val tokens: List<Token>) {
         private var i = 0
 
+        /**
+         * 解析until。
+         *
+         * @param stops stops 参数
+         */
         fun parseUntil(stops: Set<String>): Pair<List<Node>, String?> {
             val out = mutableListOf<Node>()
             while (i < tokens.size) {
@@ -145,6 +193,9 @@ class TemplateEngine(private val loader: (String) -> String) {
 
     // ---------- 渲染 ----------
 
+    /**
+     * 渲染nodes。
+     */
     private fun renderNodes(
         nodes: List<Node>, scope: Map<String, Any?>, out: StringBuilder, depth: Int,
     ) {
@@ -173,6 +224,12 @@ class TemplateEngine(private val loader: (String) -> String) {
         }
     }
 
+    /**
+     * value的。
+     *
+     * @param scope scope 参数
+     * @param path 路径
+     */
     private fun valueOf(scope: Map<String, Any?>, path: String): Any? {
         val parts = path.split('.')
         var current: Any? = scope[parts.first()]
@@ -182,6 +239,11 @@ class TemplateEngine(private val loader: (String) -> String) {
         return current
     }
 
+    /**
+     * truthy。
+     *
+     * @param value 值
+     */
     private fun truthy(value: Any?): Boolean = when (value) {
         null -> false
         is Boolean -> value
@@ -192,6 +254,11 @@ class TemplateEngine(private val loader: (String) -> String) {
         else -> true
     }
 
+    /**
+     * 作为文本。
+     *
+     * @param value 值
+     */
     private fun asText(value: Any?): String = when (value) {
         null -> ""
         is Boolean -> if (value) "true" else "false"

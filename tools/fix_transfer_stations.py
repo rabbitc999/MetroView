@@ -48,6 +48,7 @@ SPLIT_M = 2000.0
 
 
 def hav(a, b):
+    """两点球面大圆距离，单位 km。"""
     return ot.hav_m(a[0], a[1], b[0], b[1])
 
 
@@ -84,6 +85,7 @@ def build_line_real_stops(city, app):
 
 
 def main():
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     ap = argparse.ArgumentParser()
     ap.add_argument("--city", help="城市名；--all 时省略")
     ap.add_argument("--all", action="store_true")

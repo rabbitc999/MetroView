@@ -31,6 +31,7 @@ DEFAULT_TILES = {
 
 
 def fetch(name, bbox, force=False):
+    """从远端数据源抓取数据并写入本地缓存文件。"""
     os.makedirs(OSM_DIR, exist_ok=True)
     path = os.path.join(OSM_DIR, name + ".osm")
     if os.path.exists(path) and os.path.getsize(path) > 1000 and not force:
@@ -54,6 +55,7 @@ def fetch(name, bbox, force=False):
 
 
 def main():
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     ap = argparse.ArgumentParser()
     ap.add_argument("--bbox", help="minlon,minlat,maxlon,maxlat")
     ap.add_argument("--name", default="custom")

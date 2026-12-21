@@ -35,6 +35,11 @@ public class FareSegmentDetail {
     /** 计价系统展示名，用于在详情里标注「城际铁路」这类体系差异 */
     public String fareSystemName = "";
 
+    /**
+     * 返回可读的字符串表示。
+     *
+     * @return 结果字符串
+     */
     @SuppressLint("DefaultLocale")
     @NonNull
     @Override

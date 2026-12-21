@@ -14,6 +14,9 @@ import com.rabbitc.subway.data.DataCache
 import com.rabbitc.subway.data.DataLoader
 import com.rabbitc.subway.utils.LocationHelper
 
+/**
+ * 地铁tools。
+ */
 class MetroTools @JvmOverloads constructor(
     private val activity: AppCompatActivity,
     private val editorModel: MetroV2ViewModel? = null,
@@ -30,8 +33,17 @@ class MetroTools @JvmOverloads constructor(
         }
     }
 
+    /**
+     * 当前model。
+     */
     private fun currentModel() = editorModel ?: MetroV2ViewModel().also { loadActiveMap(activity, it) }
 
+    /**
+     * 打开站点。
+     *
+     * @param model model 参数
+     * @param station 站点名
+     */
     private fun openStation(model: MetroV2ViewModel, station: String) {
         if (selectStation != null) {
             selectStation.invoke(station)
@@ -45,6 +57,9 @@ class MetroTools @JvmOverloads constructor(
             }.setNegativeButton("关闭", null).show()
     }
 
+    /**
+     * chooseradius。
+     */
     fun chooseRadius() = handleErrors {
         val model = currentModel()
         val input = EditText(activity).apply {
@@ -75,11 +90,23 @@ class MetroTools @JvmOverloads constructor(
         dialog.show()
     }
 
+    /**
+     * 获取站点。
+     *
+     * @param model model 参数
+     * @param radius 半径
+     */
     private fun findStations(model: MetroV2ViewModel, radius: Double) {
         val map = DataLoader.getActiveMapName(activity)
         Toast.makeText(activity, "正在获取当前位置…", Toast.LENGTH_SHORT).show()
         LocationHelper.getCurrentLocation(activity, LocationHelper.LOCATION_TIMEOUT_MS,
             object : LocationHelper.OnLocationResult {
+                /**
+                 * 定位成功回调：经纬度为 WGS-84 坐标。
+                 *
+                 * @param longitude 经度（WGS-84）
+                 * @param latitude 纬度（WGS-84）
+                 */
                 override fun onLocation(longitude: Double, latitude: Double) = activity.runOnUiThread {
                     if (activity.isFinishing || activity.isDestroyed || DataLoader.getActiveMapName(activity) != map) return@runOnUiThread
                     handleErrors {
@@ -95,6 +122,11 @@ class MetroTools @JvmOverloads constructor(
                     }
                 }
 
+                /**
+                 * 错误回调：记录原因并向用户提示。
+                 *
+                 * @param reason 原因
+                 */
                 override fun onError(reason: String) = activity.runOnUiThread {
                     if (!activity.isFinishing && !activity.isDestroyed)
                         Toast.makeText(activity, reason, Toast.LENGTH_LONG).show()
@@ -107,6 +139,11 @@ class MetroTools @JvmOverloads constructor(
         activity.startActivity(Intent(activity, CoverageActivity::class.java))
     }
 
+    /**
+     * 汇总并提示错误。
+     *
+     * @param action action 参数
+     */
     private fun handleErrors(action: () -> Unit) {
         try {
             action()
@@ -117,6 +154,12 @@ class MetroTools @JvmOverloads constructor(
     }
 
     companion object {
+        /**
+         * 加载激活地图。
+         *
+         * @param context 上下文
+         * @param model model 参数
+         */
         internal fun loadActiveMap(context: Context, model: MetroV2ViewModel): String {
             check(DataLoader.loadData(context)) { "当前没有可用的地铁地图" }
             val name = requireNotNull(DataLoader.getActiveMapName(context)) { "无法识别当前地图" }

@@ -33,9 +33,18 @@ public final class ProfileStore {
 
     public static final String DEFAULT_NAME = "小兔糖糖_OvO";
 
+    /**
+     * 创建 ProfileStore 实例，初始化内部状态。
+     */
     private ProfileStore() {
     }
 
+    /**
+     * prefs。
+     *
+     * @param context 上下文
+     * @return SharedPreferences 实例
+     */
     private static SharedPreferences prefs(Context context) {
         return context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
@@ -104,10 +113,22 @@ public final class ProfileStore {
         editor.apply();
     }
 
+    /**
+     * 清空头像。
+     *
+     * @param context 上下文
+     */
     public static void clearAvatar(Context context) {
         prefs(context).edit().remove(KEY_AVATAR).apply();
     }
 
+    /**
+     * copy头像转为internalstorage。
+     *
+     * @param context 上下文
+     * @param uri 地址
+     * @return 结果字符串
+     */
     private static String copyAvatarToInternalStorage(Context context, Uri uri) {
         File target = new File(context.getApplicationContext().getFilesDir(), AVATAR_FILE);
         InputStream input = null;
@@ -133,6 +154,13 @@ public final class ProfileStore {
         }
     }
 
+    /**
+     * 返回采样数量。
+     *
+     * @param width width 参数
+     * @param height height 参数
+     * @return 计算得到的整数值
+     */
     private static int sampleSize(int width, int height) {
         int max = Math.max(width, height);
         int sample = 1;

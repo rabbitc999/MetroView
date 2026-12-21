@@ -11,6 +11,9 @@ import org.junit.Test
 /** 地铁通勤必须进入评分：只要 ok=true，通勤分就不能是 0。 */
 class JdCommuteScoreTest {
 
+    /**
+     * 地铁。
+     */
     @Test
     fun `metro commute contributes a positive score`() {
         val cfg = ScoringConfig(commuteFull = 80.0)

@@ -23,8 +23,18 @@ class GreetingGenerator(
     private val templates: JdTemplates = JdTemplates.DEFAULT,
 ) {
 
+    /**
+     * 结果。
+     */
     data class Result(val text: String, val source: String, val direction: String)
 
+    /**
+     * generate。
+     *
+     * @param jd jd 参数
+     * @param profile 个人资料 参数
+     * @param location 定位 参数
+     */
     fun generate(jd: JdFields, profile: UserProfile, location: String? = null): Result {
         val corpus = (listOf(jd.jdText, jd.title, jd.company).filterNotNull() + jd.skills).joinToString("\n")
         val direction = DirectionDetector.detect(corpus)
@@ -34,6 +44,14 @@ class GreetingGenerator(
     }
 
     // ---------------- AI ----------------
+    /**
+     * ai问候语。
+     *
+     * @param jd jd 参数
+     * @param profile 个人资料 参数
+     * @param direction 方向 参数
+     * @param location 定位 参数
+     */
     private fun aiGreeting(jd: JdFields, profile: UserProfile, direction: String, location: String?): String? {
         val client = client ?: return null
         val ep = endpoint?.takeIf { it.apiKey.isNotBlank() } ?: return null
@@ -52,6 +70,14 @@ class GreetingGenerator(
     }
 
     // ---------------- 模板降级（boss-agent-cli build_greeting 口径，模板可编辑） ----------------
+    /**
+     * 模板问候语。
+     *
+     * @param jd jd 参数
+     * @param profile 个人资料 参数
+     * @param direction 方向 参数
+     * @param location 定位 参数
+     */
     fun templateGreeting(jd: JdFields, profile: UserProfile, direction: String, location: String?): String =
         JdTemplateRender.greeting(templates, jd, profile, direction, location)
 }

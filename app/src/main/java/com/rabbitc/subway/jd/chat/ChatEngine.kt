@@ -84,6 +84,7 @@ class ChatEngine(
         var answer = runCatching {
             client.streamChat(endpoint, messages) { delta -> onDelta(delta); true }
         }.getOrElse { e ->
+            // 只有提供方明确报溢出才压缩重试；网络/鉴权异常直接上抛，避免掩盖真正故障
             if (e is AiClient.AiException && e.code == AiClient.AiException.CODE_OVERFLOW) {
                 val recovered = compactor.compactIfNeeded(force = true)
                 if (recovered != null) {
@@ -115,5 +116,13 @@ class ChatEngine(
     fun visibleTranscript(): List<ChatMsg> =
         appendOnlyMessages(log.events).filter { it.source != MsgSource.INJECTED }
 
+    /**
+     * 估算当前模型可见上下文的压力 token 数。
+     *
+     * <p>与压缩引擎共用 [TokenMeter] 口径，UI 显示的占用值与压缩阈值判断始终一致；
+     * 不调用模型，仅按字符数与图片数做启发式估算。</p>
+     *
+     * @return 当前 surface 的估算 token 数
+     */
     fun pressureTokens(): Int = TokenMeter.surface(foldSurface(log.events))
 }

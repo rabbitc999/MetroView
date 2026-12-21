@@ -72,10 +72,12 @@ STATION_OVERRIDES = {
 
 
 def clean(s: str) -> str:
+    """规范化站名：去掉括号补充说明与首尾空白。"""
     return re.sub(r"[（(].*?[）)]", "", s or "").strip()
 
 
 def fetch_station_lists() -> dict:
+    """抓取高德线路页的站序，失败时读取本地缓存。"""
     try:
         text = requests.get(AMAP_URL, timeout=25).text
         cards = []
@@ -101,6 +103,7 @@ def fetch_station_lists() -> dict:
 
 
 def hav_km(lon1, lat1, lon2, lat2) -> float:
+    """两点球面距离（km），按 WGS-84 经纬度近似。"""
     r = 6371008.8
     p1, p2 = math.radians(lat1), math.radians(lat2)
     dp, dl = p2 - p1, math.radians(lon2 - lon1)
@@ -109,6 +112,7 @@ def hav_km(lon1, lat1, lon2, lat2) -> float:
 
 
 def load_osm():
+    """读取 OSM 数据并建立站点与关系索引。"""
     with open(OSM_FILE, encoding="utf-8") as f:
         d = json.load(f)
     nodes = collections.defaultdict(list)
@@ -133,6 +137,7 @@ def load_osm():
 
 
 def snap_name(m, grid):
+    """把无名称的 OSM stop 吸附到最近的带名车站。"""
     if m.get("lat") is None:
         return None
     lat, lon = m["lat"], m["lon"]
@@ -147,6 +152,7 @@ def snap_name(m, grid):
 
 
 def pick_relation(ref, count, rels, grid):
+    """按参考值、站数和坐标重合度挑选最合适的 OSM relation。"""
     cands = []
     for r in rels:
         t = r.get("tags", {})
@@ -166,6 +172,7 @@ def pick_relation(ref, count, rels, grid):
 
 
 def build_sequence(names, stops, snapped, nodes):
+    """按 OSM 站序拼接站点坐标，缺失项用相邻站插值补齐。"""
     high = [clean(n) for n in names]
     osm = [clean(n) if n else "" for n in snapped]
     entries = []
@@ -219,6 +226,7 @@ def build_sequence(names, stops, snapped, nodes):
 
 
 def make_direction(lid, idx, seq, loop=False):
+    """根据站序与坐标生成方向对象（含里程与几何）。"""
     names = [n for n, _ in seq]
     pts = [p for _, p in seq]
     st = []
@@ -241,6 +249,8 @@ def make_direction(lid, idx, seq, loop=False):
 
 
 def build():
+    """读取站点清单与 OSM 数据，构建并写出城市地图 JSON。"""
+    # 高德站序为准，OSM relation 只供几何；支线要保留两份站序变体。
     lists = fetch_station_lists()
     nodes, grid, rels = load_osm()
     with open(os.path.join(MAP_DIR, "上海地铁.json"), encoding="utf-8") as f:
@@ -311,6 +321,7 @@ def build():
     price["segments"] = [{"rangeStart": a, "rangeEnd": b, "fare": f}
                          for a, b, f in FARE_SEGMENTS]
     price["specialLines"] = []
+    # 计价系统写进地图后，App 按 fare_system 分段结算票价。
     price["systems"] = [{"id": "metro", "name": "轨道交通", "mode": "ladder",
                          "combine": True, "note": "重庆中心城区轨道交通统一按里程分段计费"}]
 

@@ -20,6 +20,7 @@ URBAN = ("subway", "light_rail", "tram", "monorail", "metro")
 
 
 def main():
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     res = {}
     for name, path in FILES:
         if not os.path.exists(path):
@@ -45,6 +46,7 @@ def main():
             grid[(int(la * 100), int(lo * 100))].append(i)
 
         def nearest(lat, lon):
+            """在网格索引中查找离给定坐标最近的站点。"""
             gi, gj = int(lat * 100), int(lon * 100)
             best, bd = None, 1e9
             for di in (-1, 0, 1):

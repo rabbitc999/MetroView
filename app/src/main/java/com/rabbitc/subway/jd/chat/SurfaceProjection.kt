@@ -14,14 +14,23 @@ data class SurfaceNode(
     val isReplacement: Boolean = false,
 )
 
+/**
+ * surface。
+ */
 data class Surface(val nodes: List<SurfaceNode>) {
     /** 发给模型的消息序列（跳过空文本、无图的节点）。 */
     fun modelMessages(): List<ChatMsg> = nodes.map { it.message }
         .filter { it.text.isNotBlank() || it.images.isNotEmpty() }
 
+    /**
+     * 系统messages。
+     */
     fun systemMessages(): List<ChatMsg> = nodes.map { it.message }
         .filter { it.role == "system" && it.text.isNotBlank() }
 
+    /**
+     * 大小。
+     */
     fun size(): Int = nodes.size
 
     companion object {

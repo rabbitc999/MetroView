@@ -15,6 +15,9 @@ class JdImages(private val context: Context) {
 
     val dir: File = File(context.filesDir, "jd/images").apply { mkdirs() }
 
+    /**
+     * 列表。
+     */
     fun list(): List<File> = dir.listFiles()?.filter { it.isFile }?.sortedBy { it.name } ?: emptyList()
 
     /** 把相册 URI 拷进素材目录，返回落库后的文件名。 */
@@ -30,8 +33,18 @@ class JdImages(private val context: Context) {
         }.getOrNull()
     }
 
+    /**
+     * 文件。
+     *
+     * @param name 名称
+     */
     fun file(name: String): File = File(dir, File(name).name)
 
+    /**
+     * unique文件。
+     *
+     * @param name 名称
+     */
     private fun uniqueFile(name: String): File {
         var f = File(dir, name)
         if (!f.exists()) return f
@@ -46,6 +59,11 @@ class JdImages(private val context: Context) {
         return f
     }
 
+    /**
+     * 查询名称。
+     *
+     * @param uri 地址
+     */
     private fun queryName(uri: Uri): String? = runCatching {
         context.contentResolver.query(uri, null, null, null, null)?.use { c ->
             val idx = c.getColumnIndex(OpenableColumns.DISPLAY_NAME)

@@ -33,6 +33,9 @@ open class AiClient(
         .writeTimeout(60, TimeUnit.SECONDS)
         .build(),
 ) {
+    /**
+     * 消息。
+     */
     @Serializable
     data class Message(
         val role: String,
@@ -40,6 +43,9 @@ open class AiClient(
         /** base64 data-url 列表；为空时 content 序列化为字符串，非空时为分段数组。 */
         val images: List<String> = emptyList(),
     ) {
+        /**
+         * 转为JSONobject。
+         */
         fun toJsonObject() = buildJsonObject {
             put("role", role)
             if (images.isEmpty()) {
@@ -60,6 +66,9 @@ open class AiClient(
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
+    /**
+     * aiexception。
+     */
     class AiException(
         message: String,
         val statusCode: Int = -1,
@@ -137,6 +146,11 @@ open class AiClient(
     /** SSE 单行语义：跳过的行 / 增量文本 / 流结束。抽出来供离线回归测试直接覆盖。 */
     internal enum class SseLineKind { SKIP, DELTA, DONE }
 
+    /**
+     * 解析sse线路。
+     *
+     * @param line 线路
+     */
     internal fun parseSseLine(line: String): Pair<SseLineKind, String> {
         if (!line.startsWith("data:")) return SseLineKind.SKIP to ""
         val payload = line.removePrefix("data:").trim()
@@ -151,6 +165,13 @@ open class AiClient(
         return runCatching { json.decodeFromString(StreamResponse.serializer(), payload) }.getOrNull()
     }
 
+    /**
+     * 构建body。
+     *
+     * @param endpoint endpoint 参数
+     * @param messages messages 参数
+     * @param stream 流 参数
+     */
     internal fun buildBody(endpoint: Endpoint, messages: List<Message>, stream: Boolean) = buildJsonObject {
         put("model", endpoint.model)
         put("temperature", endpoint.temperature.coerceAtMost(1.2))
@@ -174,21 +195,41 @@ open class AiClient(
         return AiException("HTTP $status: ${body.take(200)}", status)
     }
 
+    /**
+     * 响应。
+     */
     @Serializable
     data class Response(val choices: List<Choice> = emptyList()) {
+        /**
+         * choice。
+         */
         @Serializable
         data class Choice(val message: Message? = null)
     }
 
+    /**
+     * 流响应。
+     */
     @Serializable
     data class StreamResponse(val choices: List<StreamChoice> = emptyList()) {
+        /**
+         * 流choice。
+         */
         @Serializable
         data class StreamChoice(val delta: Delta? = null)
+        /**
+         * delta。
+         */
         @Serializable
         data class Delta(val content: String = "")
     }
 
     companion object {
+        /**
+         * normalize链接。
+         *
+         * @param baseUrl base链接 参数
+         */
         fun normalizeUrl(baseUrl: String): String {
             val t = baseUrl.trim().trimEnd('/')
             return if (t.endsWith("/chat/completions")) t else "$t/chat/completions"

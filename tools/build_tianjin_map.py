@@ -71,14 +71,17 @@ FARE_TJ9 = [
 
 
 def clean(s: str) -> str:
+    """规范化站名：去掉括号补充说明与首尾空白。"""
     return re.sub(r"[（(].*?[）)]", "", s or "").strip()
 
 
 def base(s: str) -> str:
+    """返回站名匹配基名：去括号补充说明与后缀。"""
     return clean(s).split("·")[0].strip()
 
 
 def hav_km(lon1, lat1, lon2, lat2) -> float:
+    """两点球面距离（km），按 WGS-84 经纬度近似。"""
     r = 6371008.8
     p1, p2 = math.radians(lat1), math.radians(lat2)
     dp, dl = p2 - p1, math.radians(lon2 - lon1)
@@ -87,6 +90,7 @@ def hav_km(lon1, lat1, lon2, lat2) -> float:
 
 
 def load_osm():
+    """读取 OSM 数据并建立站点与关系索引。"""
     d = json.load(open(OSM_FILE, encoding="utf-8"))
     pts = collections.defaultdict(list)
     for e in d["elements"]:
@@ -113,12 +117,14 @@ def load_osm():
 
 
 def rel_stops(rel):
+    """提取 relation 的 stop 成员坐标。"""
     return [(m["lat"], m["lon"]) for m in rel.get("members", [])
             if m.get("type") == "node" and str(m.get("role") or "").startswith("stop")
             and m.get("lat") is not None]
 
 
 def pick_relation(ref, count, rels):
+    """按参考值、站数和坐标重合度挑选最合适的 OSM relation。"""
     cands = []
     for r in rels:
         t = r.get("tags") or {}
@@ -148,6 +154,7 @@ def names_by_snap(stops, coord):
 
 
 def build_sequence(names, coord):
+    """按 OSM 站序拼接站点坐标，缺失项用相邻站插值补齐。"""
     entries = []
     for nm in names:
         entries.append([nm, coord.get(base(nm))])
@@ -171,6 +178,7 @@ def build_sequence(names, coord):
 
 
 def make_direction(lid, idx, seq, loop=False):
+    """根据站序与坐标生成方向对象（含里程与几何）。"""
     names = [n for n, _ in seq]
     pts = [p for _, p in seq]
     st = []
@@ -193,6 +201,8 @@ def make_direction(lid, idx, seq, loop=False):
 
 
 def build():
+    """读取站点清单与 OSM 数据，构建并写出城市地图 JSON。"""
+    # 复用站序缓存；OSM stop 没名字，需吸附到最近的带名车站。
     lists = json.load(open(CACHE, encoding="utf-8"))
     coord, rels = load_osm()
     with open(os.path.join(MAP_DIR, "上海地铁.json"), encoding="utf-8") as f:
@@ -203,6 +213,7 @@ def build():
     station_lines = collections.defaultdict(list)
 
     def add_dirs(lid, seq, meta):
+        """把站序生成的正反方向追加到线路对象中。"""
         cur = line_data[lid]["direction"]
         fwd = make_direction(lid, len(cur), seq)
         rev = make_direction(lid, len(cur) + 1, list(reversed(seq)))
@@ -280,6 +291,7 @@ def build():
     price["segments"] = [{"rangeStart": a, "rangeEnd": b, "fare": f}
                          for a, b, f in FARE_SEGMENTS]
     price["specialLines"] = []
+    # 计价系统写进地图后，App 按 fare_system 分段结算票价。
     price["systems"] = [
         {"id": "metro", "name": "轨道交通", "mode": "ladder", "combine": True,
          "note": "天津按乘坐区间数计价：5 站 4 区间内 2 元、6~10 站 3 元、"

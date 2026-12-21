@@ -6,11 +6,13 @@ import { rebuild } from "../editor/overlay";
 
 const emit = defineEmits<{ (e: "action", action: string): void }>();
 
+/** 切换现在/未来线网模式。 */
 function toggleMode() {
   store.mode = store.mode === "now" ? "future" : "now";
   refreshNow();
 }
 
+/** 返回当前文件名（未打开时给出占位文本）。 */
 function fileName() {
   return store.fileName || "（未保存的新地图）";
 }
@@ -21,11 +23,13 @@ function fileName() {
 // 顶栏按钮只做转发 + 镜像其 aria-pressed 状态。
 const basemapOn = ref(true);
 
+/** 同步底图按钮与后端状态。 */
 function syncBasemapState() {
   const el = document.getElementById("basemap-toggle");
   if (el) basemapOn.value = el.getAttribute("aria-pressed") === "true";
 }
 
+/** 切换底图显示。 */
 function toggleBasemap() {
   document.getElementById("basemap-toggle")?.click();
   setTimeout(syncBasemapState, 0);

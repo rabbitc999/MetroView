@@ -20,8 +20,14 @@ import kotlin.math.tanh
  */
 class JobScorer(private val cfg: ScoringConfig = ScoringConfig.DEFAULT) {
 
+    /**
+     * 通勤模式。
+     */
     enum class CommuteMode { METRO, WALK, MANUAL }
 
+    /**
+     * benefit输入。
+     */
     data class BenefitInput(
         val insurance: Double = 0.0,   // 0~5
         val leave: Double = 0.0,       // 0~15（或 单休/大小周/双休 预设）
@@ -29,6 +35,9 @@ class JobScorer(private val cfg: ScoringConfig = ScoringConfig.DEFAULT) {
         val allowance: Double = 0.0,   // 0~5
     )
 
+    /**
+     * 输入。
+     */
     data class Input(
         val salaryText: String,
         val experienceLabel: String? = null,   // BOSS 标签：经验不限/1-3年/3-5年…
@@ -53,8 +62,14 @@ class JobScorer(private val cfg: ScoringConfig = ScoringConfig.DEFAULT) {
         val currentYears: Double? = null,
     )
 
+    /**
+     * part。
+     */
     data class Part(val score: Double, val max: Double, val detail: Map<String, String> = emptyMap())
 
+    /**
+     * output。
+     */
     data class Output(
         val commute: Part,
         val benefit: Part,
@@ -68,6 +83,13 @@ class JobScorer(private val cfg: ScoringConfig = ScoringConfig.DEFAULT) {
         val tier: String,
     )
 
+    /**
+     * clamp。
+     *
+     * @param v v 参数
+     * @param low low 参数
+     * @param high high 参数
+     */
     fun clamp(v: Double, low: Double, high: Double) = max(low, min(high, v))
 
     /** 通勤分。返回 (score, totalMinutes, breakdown)。 */
@@ -116,6 +138,11 @@ class JobScorer(private val cfg: ScoringConfig = ScoringConfig.DEFAULT) {
         return Triple(round1(score), round1(total), breakdown + ("total_minutes" to fmt(total)))
     }
 
+    /**
+     * 解析薪资。
+     *
+     * @param text 文本
+     */
     fun parseSalary(text: String): Pair<Double, Double>? {
         val range = Regex("""(\d+(?:\.\d+)?)\s*[kK千]?\s*[-~到至]\s*(\d+(?:\.\d+)?)\s*[kK千]?""").find(text)
         var (low, high) = if (range != null) {
@@ -130,6 +157,12 @@ class JobScorer(private val cfg: ScoringConfig = ScoringConfig.DEFAULT) {
         return low to high
     }
 
+    /**
+     * 薪资评分。
+     *
+     * @param text 文本
+     * @param mode 模式
+     */
     fun salaryScore(text: String, mode: String = "min"): Part {
         val (low, high) = parseSalary(text)
             ?: return Part(0.0, cfg.salaryMax, mapOf("error" to "薪资无法解析: $text"))
@@ -217,6 +250,11 @@ class JobScorer(private val cfg: ScoringConfig = ScoringConfig.DEFAULT) {
         return f to "$key → ×$f"
     }
 
+    /**
+     * verdict。
+     *
+     * @param total total 参数
+     */
     fun verdict(total: Double): String = when {
         total >= cfg.tierDirect -> "极其合适：跳过确认，直接做定制稿"
         total >= cfg.tierKey -> "重点投：先弹确认框，确认后做定制稿"
@@ -225,6 +263,11 @@ class JobScorer(private val cfg: ScoringConfig = ScoringConfig.DEFAULT) {
         else -> "不投：< ${cfg.tierWatch.toInt()} 绝对不合适，直接回绝"
     }
 
+    /**
+     * tier。
+     *
+     * @param total total 参数
+     */
     fun tier(total: Double): String = when {
         total >= cfg.tierDirect -> "直接投"
         total >= cfg.tierKey -> "重点投"
@@ -233,6 +276,11 @@ class JobScorer(private val cfg: ScoringConfig = ScoringConfig.DEFAULT) {
         else -> "回绝"
     }
 
+    /**
+     * 计算岗位匹配评分。
+     *
+     * @param input 输入 参数
+     */
     fun score(input: Input): Output {
         val (cScore, totalMinutes, cDetail) = commuteScore(input)
         val commute = Part(cScore, cfg.commuteFull, cDetail)
@@ -254,6 +302,16 @@ class JobScorer(private val cfg: ScoringConfig = ScoringConfig.DEFAULT) {
         )
     }
 
+    /**
+     * 格式化文本内容。
+     *
+     * @param v v 参数
+     */
     private fun fmt(v: Double) = if (v == v.toLong().toDouble()) v.toLong().toString() else round1(v).toString()
+    /**
+     * round1。
+     *
+     * @param v v 参数
+     */
     private fun round1(v: Double) = round(v * 10) / 10
 }

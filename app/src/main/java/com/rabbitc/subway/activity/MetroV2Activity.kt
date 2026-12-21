@@ -22,6 +22,9 @@ import com.rabbitc.subway.activity.MetroV2ViewModel.Measurement
 import java.io.File
 import java.util.Locale
 
+/**
+ * 页面控制器：MetroV2Activity（地铁v2组件）。
+ */
 class MetroV2Activity : AppCompatActivity() {
     private val model by lazy { ViewModelProvider(this)[MetroV2ViewModel::class.java] }
     private lateinit var tools: MetroTools
@@ -48,21 +51,37 @@ class MetroV2Activity : AppCompatActivity() {
         if (result.resultCode == RESULT_OK) applyReviewResults(result.data?.getStringExtra(ReviewChangesActivity.EXTRA_RESULTS))
     }
 
+    /**
+     * persistsession。
+     */
     private fun persistSession() {
         val name = currentMap ?: return
         sessionPrefs.edit().putString("session:$name", model.snapshot(name)).apply()
     }
 
+    /**
+     * 响应保存instance状态。
+     *
+     * @param outState 待保存状态
+     */
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString("editor_map", currentMap)
         super.onSaveInstanceState(outState)
     }
 
+    /**
+     * 生命周期回调：界面不可见时停止刷新。
+     */
     override fun onStop() {
         persistSession()
         super.onStop()
     }
 
+    /**
+     * Activity/组件生命周期回调：创建时初始化视图、数据绑定与监听器。
+     *
+     * @param savedInstanceState 保存的实例状态
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         tools = MetroTools(this, model, ::chooseStationTargets)
@@ -174,10 +193,18 @@ class MetroV2Activity : AppCompatActivity() {
         }
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            /**
+             * OnBackPressedDispatcher 回调：处理返回键的自定义逻辑。
+             */
             override fun handleOnBackPressed() = finish()
         })
     }
 
+    /**
+     * activatecopy。
+     *
+     * @param json  JSON 文本
+     */
     private fun activateCopy(json: String) {
         val previous = DataLoader.getActiveMapName(this)
         val directory = DataLoader.getMapsDir(this)
@@ -205,6 +232,11 @@ class MetroV2Activity : AppCompatActivity() {
         snackbar.show()
     }
 
+    /**
+     * choose目标。
+     *
+     * @param kind kind 参数
+     */
     private fun chooseTarget(kind: Measurement) {
         val groups = model.targets(kind).groupBy { it.displayGroup }
         check(groups.isNotEmpty()) { "该地图没有可测量的条目" }
@@ -220,6 +252,9 @@ class MetroV2Activity : AppCompatActivity() {
             }.setNegativeButton("取消", null).show()
     }
 
+    /**
+     * 显示laps。
+     */
     private fun showLaps() {
         val rows = model.laps.value.orEmpty().mapIndexed { index, lap ->
             LapRow(index, lap.seconds, lap.cumulativeMillis,
@@ -229,6 +264,11 @@ class MetroV2Activity : AppCompatActivity() {
             .putExtra(LapRecordsActivity.EXTRA_ROWS, gson.toJson(rows)))
     }
 
+    /**
+     * 应用圈/段results。
+     *
+     * @param json  JSON 文本
+     */
     private fun applyLapResults(json: String?) {
         if (json.isNullOrBlank()) return
         handleErrors {
@@ -239,6 +279,11 @@ class MetroV2Activity : AppCompatActivity() {
         }
     }
 
+    /**
+     * choose站点targets。
+     *
+     * @param station 站点名
+     */
     private fun chooseStationTargets(station: String) {
         val choices = Measurement.entries.flatMap { kind ->
             model.targets(kind).filter { it.station == station || it.arrival == station }
@@ -256,6 +301,9 @@ class MetroV2Activity : AppCompatActivity() {
         dialog.show()
     }
 
+    /**
+     * review变更。
+     */
     private fun reviewChanges() {
         check(model.timing.value?.started == null) { "请先停止当前计时" }
         val changes = model.changes()
@@ -276,6 +324,11 @@ class MetroV2Activity : AppCompatActivity() {
             .putExtra(ReviewChangesActivity.EXTRA_ROWS, gson.toJson(rows)))
     }
 
+    /**
+     * 应用reviewresults。
+     *
+     * @param json  JSON 文本
+     */
     private fun applyReviewResults(json: String?) {
         if (json.isNullOrBlank()) return
         handleErrors {
@@ -289,6 +342,11 @@ class MetroV2Activity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 汇总并提示错误。
+     *
+     * @param action action 参数
+     */
     private fun handleErrors(action: () -> Unit) {
         try {
             action()
@@ -297,8 +355,18 @@ class MetroV2Activity : AppCompatActivity() {
                 .setMessage(error.message).setPositiveButton("关闭", null).show()
         }
     }
+    /**
+     * 格式化seconds。
+     *
+     * @param value 值
+     */
     private fun formatSeconds(value: Double) = String.format(Locale.ROOT, "%.3f", value)
 
+    /**
+     * 格式化upcoming预览。
+     *
+     * @param targets targets 参数
+     */
     private fun formatUpcomingPreview(targets: List<MetroV2ViewModel.Target>): String {
         if (targets.isEmpty()) return "预计下一计时段：暂无"
         val labels = targets.take(3).joinToString("；") { candidate ->

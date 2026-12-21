@@ -201,9 +201,23 @@ public class RouteSegmentAdapter extends BaseAdapter {
      * @return 线路颜色 int 值
      */
     private int getLineColor(String lineId) {
+        /**
+         * 获取线路颜色（引用 QQ 色板资源）。
+         *
+         * @param context 上下文
+         * @param lineId 线路id 参数
+         * @return 处理结果
+         */
         return getLineColor(context, lineId);
     }
 
+    /**
+     * 获取线路颜色（引用 QQ 色板资源）。
+     *
+     * @param context 上下文
+     * @param lineId 线路id 参数
+     * @return 计算得到的整数值
+     */
     private static int getLineColor(Context context, String lineId) {
         DataCache cache = DataCache.getInstance();
         MetroData metroData = cache.getMetroData();

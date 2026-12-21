@@ -12,6 +12,9 @@ package com.rabbitc.subway.jd.parse
  */
 object JdPlace {
 
+    /**
+     * parts。
+     */
     data class Parts(val city: String?, val district: String?, val area: String?)
 
     /** 支持地铁数据的城市 + 常见周边城市；长的先匹配，避免「上海」吃掉「上海周边」之类。 */
@@ -48,6 +51,11 @@ object JdPlace {
         )
     }
 
+    /**
+     * 从address。
+     *
+     * @param address address 参数
+     */
     fun fromAddress(address: String?): Parts {
         val a = address?.trim().orEmpty()
         if (a.isBlank()) return Parts(null, null, null)
@@ -91,6 +99,11 @@ object JdPlace {
         return AREA_AFTER_DISTRICT.find(head)?.value?.trim()
     }
 
+    /**
+     * 城市的。
+     *
+     * @param address address 参数
+     */
     private fun cityOf(address: String): String? {
         CITIES.firstOrNull { address.contains(it) }?.let { return it }
         return CITY_SUFFIX.find(address)?.groupValues?.get(1)

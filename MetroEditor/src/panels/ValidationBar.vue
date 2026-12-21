@@ -37,6 +37,7 @@ const summary = computed(() => {
   return `✖ ${errors.value.length} 错误 · ⚠ ${warns.value.length} 警告 · ⓘ ${infos.value.length} 提示`;
 });
 
+/** 批量修复区间距离为空的问题。 */
 function doFixNext() {
   const n = fixNullNextAll();
   showToast(n ? `已补齐 ${n} 处缺失 next（直线 × 系数）` : "没有可补齐的缺失 next");

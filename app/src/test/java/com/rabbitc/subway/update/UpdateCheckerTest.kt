@@ -12,12 +12,18 @@ import org.junit.Test
  */
 class UpdateCheckerTest {
 
+    /**
+     * 标签。
+     */
     @Test
     fun `tag 带 v 前缀也能比`() {
         assertTrue(UpdateChecker.isNewer("v1.2.0", "1.0.0"))
         assertTrue(UpdateChecker.isNewer("v1.0.0", "0.9.9"))
     }
 
+    /**
+     * 本机版本带。
+     */
     @Test
     fun `本机版本带 flavor 后缀时按数字段比较`() {
         // versionName 实际是 1.0.0-full / 1.0.0-lite
@@ -25,12 +31,18 @@ class UpdateCheckerTest {
         assertTrue(UpdateChecker.isNewer("v1.0.1", "1.0.0-lite"))
     }
 
+    /**
+     * 按数字比而不是按字符串比。
+     */
     @Test
     fun `按数字比而不是按字符串比`() {
         assertTrue(UpdateChecker.isNewer("v1.10.0", "1.9.0"))
         assertTrue(UpdateChecker.isNewer("v1.2.0", "1.10.0").not())
     }
 
+    /**
+     * 位数不同时缺失位按。
+     */
     @Test
     fun `位数不同时缺失位按 0 算`() {
         assertFalse(UpdateChecker.isNewer("v1.0", "1.0.1"))
@@ -38,6 +50,9 @@ class UpdateCheckerTest {
         assertFalse(UpdateChecker.isNewer("v1.0.0", "1.0"))
     }
 
+    /**
+     * 远端解析不出数字时不误报。
+     */
     @Test
     fun `远端解析不出数字时不误报`() {
         assertFalse(UpdateChecker.isNewer(null, "1.0.0"))
@@ -56,6 +71,9 @@ class UpdateCheckerTest {
          ]}
     """.trimIndent()
 
+    /**
+     * lite。
+     */
     @Test
     fun `lite 版挑 lite 包，full 版挑 full 包`() {
         val root = com.google.gson.JsonParser.parseString(release).asJsonObject
@@ -63,6 +81,9 @@ class UpdateCheckerTest {
         assertEquals("https://x/full.apk", UpdateChecker.pickApk(root, "full"))
     }
 
+    /**
+     * tiny。
+     */
     @Test
     fun `tiny 版挑 tiny 包，不会被当成 full`() {
         val json = """
@@ -79,6 +100,9 @@ class UpdateCheckerTest {
         assertEquals("https://x/full.apk", UpdateChecker.pickApk(twoOnly, "tiny"))
     }
 
+    /**
+     * 没有同名包时退回第一个。
+     */
     @Test
     fun `没有同名包时退回第一个 apk，没有 apk 时返回空`() {
         val onlyLite = com.google.gson.JsonParser

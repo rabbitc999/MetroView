@@ -62,6 +62,12 @@ class CommuteEngine(
         )
     }
 
+    /**
+     * notfound。
+     *
+     * @param from 从 参数
+     * @param to 转为 参数
+     */
     private fun notFound(from: String, to: String) = MetroLeg(
         from, to, 0.0, 0.0, 0, 0.0, 0, "未找到可用地铁路线", false
     )

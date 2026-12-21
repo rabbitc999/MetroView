@@ -18,6 +18,9 @@ object JdScore {
         val query: String? = null,
     )
 
+    /**
+     * 结果。
+     */
     data class Result(
         val score: Int,
         val reasons: List<String>,
@@ -28,6 +31,11 @@ object JdScore {
         "初中及以下", "高中", "中专/中技", "大专", "本科", "硕士", "博士",
     )
 
+    /**
+     * 解析薪资range。
+     *
+     * @param s s 参数
+     */
     fun parseSalaryRange(s: String?): Pair<Int, Int>? {
         if (s.isNullOrBlank()) return null
         val m = Regex("""(\d{1,3})\s*[-~]\s*(\d{1,3})\s*[Kk千]?""").find(s) ?: return null
@@ -37,6 +45,12 @@ object JdScore {
         return a to b
     }
 
+    /**
+     * 计算岗位匹配评分。
+     *
+     * @param job job 参数
+     * @param criteria criteria 参数
+     */
     fun score(job: JdFields, criteria: Criteria): Result {
         val reasons = ArrayList<String>()
         val mismatch = ArrayList<String>()
@@ -103,6 +117,11 @@ object JdScore {
         return j.second >= t.first
     }
 
+    /**
+     * 解析expyears。
+     *
+     * @param s s 参数
+     */
     private fun parseExpYears(s: String): Pair<Int, Int>? {
         val m = Regex("""(\d{1,2})\s*[-~]\s*(\d{1,2})\s*年""").find(s)
         if (m != null) return (m.groupValues[1].toIntOrNull() ?: return null) to (m.groupValues[2].toIntOrNull() ?: return null)

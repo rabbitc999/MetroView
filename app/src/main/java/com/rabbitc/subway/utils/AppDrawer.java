@@ -41,6 +41,9 @@ import java.util.Collections;
  */
 public final class AppDrawer {
 
+    /**
+     * 创建 AppDrawer 实例，初始化内部状态。
+     */
     private AppDrawer() {
     }
 
@@ -99,6 +102,9 @@ public final class AppDrawer {
 
         // 返回键先收抽屉，再走默认返回
         activity.getOnBackPressedDispatcher().addCallback(activity, new OnBackPressedCallback(true) {
+            /**
+             * OnBackPressedDispatcher 回调：处理返回键的自定义逻辑。
+             */
             @Override
             public void handleOnBackPressed() {
                 if (drawer.isDrawerVisible(android.view.Gravity.START)) {
@@ -135,11 +141,25 @@ public final class AppDrawer {
         }
     }
 
+    /**
+     * 设置visibility。
+     *
+     * @param activity 宿主 Activity
+     * @param id 标识符
+     * @param visible 是否可见
+     */
     private static void setVisibility(Activity activity, int id, boolean visible) {
         View v = activity.findViewById(id);
         if (v != null) v.setVisibility(visible ? View.VISIBLE : View.GONE);
     }
 
+    /**
+     * 绑定行。
+     *
+     * @param activity 宿主 Activity
+     * @param id 标识符
+     * @param target 目标
+     */
     private static void bindRow(final Activity activity, int id, final Class<?> target) {
         setClick(activity, id, null, v ->
                 activity.startActivity(new android.content.Intent(activity, target)));
@@ -158,6 +178,12 @@ public final class AppDrawer {
         });
     }
 
+    /**
+     * 关闭抽屉。
+     *
+     * @param drawer 抽屉 参数
+     * @param action action 参数
+     */
     private static void closeDrawer(final DrawerLayout drawer, final Runnable action) {
         // 等抽屉收起动画过半再跳，避免视觉上「先跳页后收抽屉」的闪动
         drawer.closeDrawer(android.view.Gravity.START);

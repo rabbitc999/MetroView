@@ -22,17 +22,22 @@ REPORT_M = 120.0     # 超过这个值就报告
 NAME_CAP = 5000.0    # 名称匹配后仍超过此距离只报告不写回（疑似同名站）
 
 
+# 坐标系转换只用于和高德 POI 对比；地图数据本身保持 WGS-84 不变。
 def wgs2gcj(lon, lat):
+    """把 WGS-84 坐标转换为 GCJ-02 坐标。"""
+    # 高德返回 GCJ-02，App 存 WGS-84；先用克拉索夫斯基椭球参数计算偏移。
     a = 6378245.0
     ee = 0.00669342162296594323
     dlon = dlat = lon / lat  # placeholder
     def tlat(x, y):
+        """GCJ-02 偏移算法的纬度修正项。"""
         ret = -100.0 + 2.0 * x + 3.0 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * math.sqrt(abs(x))
         ret += (20.0 * math.sin(6.0 * x * math.pi) + 20.0 * math.sin(2.0 * x * math.pi)) * 2.0 / 3.0
         ret += (20.0 * math.sin(y * math.pi) + 40.0 * math.sin(y / 3.0 * math.pi)) * 2.0 / 3.0
         ret += (160.0 * math.sin(y / 12.0 * math.pi) + 320 * math.sin(y * math.pi / 30.0)) * 2.0 / 3.0
         return ret
     def tlon(x, y):
+        """GCJ-02 偏移算法的经度修正项。"""
         ret = 300.0 + x + 2.0 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * math.sqrt(abs(x))
         ret += (20.0 * math.sin(6.0 * x * math.pi) + 20.0 * math.sin(2.0 * x * math.pi)) * 2.0 / 3.0
         ret += (20.0 * math.sin(x * math.pi) + 40.0 * math.sin(x / 3.0 * math.pi)) * 2.0 / 3.0
@@ -60,6 +65,7 @@ def gcj2wgs(lon, lat):
 
 
 def dist_m(lon1, lat1, lon2, lat2):
+    """计算两点球面距离（米）。"""
     rad = math.pi / 180
     dlat = (lat2 - lat1) * rad
     dlon = (lon2 - lon1) * rad
@@ -170,6 +176,7 @@ def kw_variants(name):
 
 
 def main():
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     apply = '--apply' in sys.argv
     all_stations = '--all' in sys.argv
     json_report = '--json' in sys.argv

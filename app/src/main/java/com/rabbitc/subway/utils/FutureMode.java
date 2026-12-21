@@ -20,6 +20,9 @@ public final class FutureMode {
     private static volatile Boolean cached;
     private static Context appContext;
 
+    /**
+     * 创建 FutureMode 实例，初始化内部状态。
+     */
     private FutureMode() {
     }
 

@@ -28,12 +28,14 @@ NEW_LINES = {
 
 
 def hav(a, b):
+    """两点球面大圆距离，单位 km。"""
     dlat = (b[0] - a[0]) * 111.0
     dlon = (b[1] - a[1]) * 111.0 * math.cos(math.radians((a[0] + b[0]) / 2))
     return math.hypot(dlat, dlon)
 
 
 def rescale(city, line_id, dry=False):
+    """按实测站点位置重算线路区间里程。"""
     path = os.path.join(MAP_DIR, "%s地铁.json" % city)
     data = json.load(open(path, encoding="utf-8"))
     stations = {s["name"]: s for s in data["stations"]}

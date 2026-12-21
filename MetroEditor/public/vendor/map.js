@@ -12,16 +12,19 @@
 // ============================================================
 //  工具函数（排序 & 亮度）
 // ============================================================
+/** 提取线路名里的非数字前缀，用于按线路名排序。 */
 function extractPrefix(name) {
     const match = name.match(/^\D*/);
     return match ? match[0] : '';
 }
 
+/** 提取线路名中的数字编号。 */
 function extractLineNumber(name) {
     const match = name.match(/\d+/);
     return match ? parseInt(match[0], 10) : -1;
 }
 
+/** 按前缀与编号排序线路名，保证 1/2/10 号线顺序自然。 */
 function compareLineName(nameA, nameB) {
     const prefixA = extractPrefix(nameA);
     const prefixB = extractPrefix(nameB);
@@ -41,6 +44,7 @@ function compareLineName(nameA, nameB) {
     return nameA.localeCompare(nameB);
 }
 
+/** 按背景色明暗返回黑或白，保证文字可读。 */
 function getContrastTextColor(hexColor) {
     let r, g, b;
     if (hexColor.startsWith('#')) {
@@ -61,6 +65,7 @@ function getContrastTextColor(hexColor) {
 // ============================================================
 //  平滑曲线（Catmull-Rom 样条）
 // ============================================================
+/** 把折线细分为平滑曲线采样点。 */
 function generateSmoothPoints(points, closed, segmentsPerSegment) {
     // 对每个原始折点补齐邻接控制点，再按 Catmull-Rom 公式插值生成平滑折线。
     if (!points || points.length < 2) return points.slice();
@@ -140,6 +145,7 @@ function directionTangents(pts, isLoop) {
         m[1] = { x: vx, y: vy };
         return m;
     }
+    /** 在线上按里程定位并返回插值后的坐标。 */
     const at = i => isLoop ? pts[(i + n) % n] : pts[Math.max(0, Math.min(n - 1, i))];
     for (let i = 0; i < n; i++) {
         const prev = at(i - 1), next = at(i + 1);
@@ -183,6 +189,7 @@ function hermiteSample(A, B, ma, mb, seg) {
 // 组内 attr 会被 d3.zoom 的 transform 再乘一次 k，因此任何「目标屏幕
 // CSS px 尺寸」都要除回 k；再按 DPR 对齐物理像素取整，避免文字发虚。
 let metroData = null;
+/** 当前设备像素比，用于把 CSS 像素换算成画布像素。 */
 const DPR = () => window.devicePixelRatio || 1;
 let kFit = 1;   // 初始适配缩放系数（预投影坐标系下恒为 1，显式命名以固定口径）
 
@@ -200,17 +207,20 @@ function relK(k) {
 // 站名：总览基准 10 CSS px，随缩放次线性增长（^0.6），限制在 6~16；
 // 历史模式稀疏档位再放大（封顶 18，密集档不放大）。
 const LABEL_BASE_CSS = 10;
+/** 标签的屏幕像素字号。 */
 function labelScreenPx(k) {
     const px = Math.min(16, Math.max(6, LABEL_BASE_CSS * Math.pow(relK(k), 0.6)));
     return Math.min(18, px * historyLabelScale());
 }
 
 // 站点圆：总览 2.8 px，随缩放平方根增长，限制 1.5~4.5。
+/** 站点圆点的屏幕像素半径。 */
 function stationRadiusScreenPx(k) {
     return Math.min(4.5, Math.max(1.5, 2.8 * Math.sqrt(relK(k))));
 }
 
 // 线路描边：总览 2.2 px，随缩放平方根增长，限制 1.6~4；历史模式加粗。
+/** 线路描边的屏幕像素宽度。 */
 function lineStrokeScreenPx(k) {
     const px = Math.min(4, Math.max(1.6, 2.2 * Math.sqrt(relK(k))));
     return historyMode ? px * 2.4 : px;
@@ -303,6 +313,7 @@ let basemapTimer = 0;
 // 所以 JSON 提到哪一层、底图目录跟着走就行。
 let mapBaseUrl = document.baseURI;
 
+// 瓦片是 GCJ-02 网格，线网坐标是 WGS-84；不换算底图会整体偏移几百米。
 /**
  * WGS-84 → GCJ-02。
  *
@@ -455,7 +466,9 @@ function basemapRebuild() {
     const lonMin = Math.min(lonA, lonB), lonMax = Math.max(lonA, lonB);
     const latMin = Math.min(latA, latB), latMax = Math.max(latA, latB);
 
+    /** 把经度换算为 Web Mercator 瓦片列号（浮点）。 */
     const lon2tx = lng => ((lng + 180) / 360) * n;
+    /** 把纬度换算为 Web Mercator 瓦片行号（浮点）。 */
     const lat2ty = lat => {
         const s = Math.sin(Math.max(-85.05, Math.min(85.05, lat)) * Math.PI / 180);
         return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n;
@@ -535,6 +548,7 @@ function basemapUpdateButton() {
     btn.classList.toggle('on', !!(basemapWanted && basemapCfg));
 }
 
+/** 切换底图显示。 */
 function basemapToggle() {
     basemapWanted = !basemapWanted;
     try { localStorage.setItem('map.basemap', basemapWanted ? '1' : '0'); } catch (e) { /* 忽略 */ }
@@ -583,11 +597,14 @@ let pendingZoomK = 1;
 const activeStationSet = new Set();
 
 // 数据字段保留「共线/贯通」用于识别，界面显示时去掉这些字样。
+/** 统一线路显示名，去掉不影响识别的修饰。 */
 function cleanLineDisplayName(name) {
     return (name || '').replace(/共线/g, '').replace(/贯通/g, '');
 }
 
+/** 把方向上的运营区间整理成可绘制的线段。 */
 function serviceSegments(directions) {
+    /** 生成无向边键，保证站点对顺序无关。 */
     const edgeKey = (a, b) => JSON.stringify(a < b ? [a, b] : [b, a]);
     const active = directions.filter(dir => isDirectionVisible(dir) && dir.stationNames.length > 1);
     const byId = new Map(active.filter(dir => dir.dirObj.id != null).map(dir => [dir.dirObj.id, dir]));
@@ -635,6 +652,7 @@ function serviceSegments(directions) {
 // ============================================================
 //  主绘图函数
 // ============================================================
+/** 主绘图入口：按当前数据渲染线网、站点与标注。 */
 function drawMap(data) {
     metroData = data;
     // drawMap 是渲染入口：先建立可复用索引，再创建 SVG 图层和交互处理器。
@@ -913,6 +931,7 @@ function drawMap(data) {
     }
 
     // --- 定义坐标获取函数（优先平台坐标） ---
+    /** 取某站某线路的展示坐标。 */
     function getCoord(stationName, lineId) {
         if (platformCoordLookup[stationName] && platformCoordLookup[stationName][lineId]) {
             const pc = platformCoordLookup[stationName][lineId];
@@ -1058,6 +1077,7 @@ function drawMap(data) {
     // 编辑器扩展：站级切线覆盖。dir.tangents = {站名: [dLon, dLat]}，
     // 向量用经纬度小增量表达，按线性投影换算成绘制坐标向量后直接替换
     // 自动计算的切向量——幅值即曲线在该点的「出线力度」，方向即行进方向。
+    /** 把用户设置的切线覆盖应用到曲线采样。 */
     function applyTangentOverrides(entries, dir) {
         const m = directionTangents(entries, isLoopOf(entries, dir));
         const ov = dir && dir.tangents;
@@ -1074,6 +1094,7 @@ function drawMap(data) {
         });
         return m;
     }
+    /** 判断方向是否为环线。 */
     function isLoopOf(entries, dir) {
         return !!(dir && dir.is_loop);
     }
@@ -1172,6 +1193,7 @@ function drawMap(data) {
     });
 
     // 从缓存取某站对的采样点（按遍历方向摆正）
+    /** 为一个区间生成绘制采样点。 */
     function segSamplesFor(A, B) {
         if (A.name === B.name) return null;
         const key = A.name < B.name ? A.name + "|" + B.name : B.name + "|" + A.name;
@@ -1186,6 +1208,7 @@ function drawMap(data) {
         const n = entries.length;
         const segSamples = [];        // 每个相邻条目（站/形状点）一段
         const flat = [];
+        /** 把一段折线加入采样结果。 */
         const pushSeg = (A, B) => {
             const s = segSamplesFor(A, B);
             if (!s) return;
@@ -1353,6 +1376,7 @@ function drawMap(data) {
     // r0/r1（可选，0~1）：沿 from→to 采样序列的比例位置，用来画「区间内某一段」
     // 的叠加层——例如朱辛庄站出站才入地、机场线进 T3 站前是高架。
     // 缺省 r0=0 / r1=1（整段）。
+    /** 生成两站之间的 SVG 路径数据。 */
     function pairPathD(pd, fromName, toName, r0, r1) {
         if (!pd.stationPairMap) return "";
         const kk = fromName < toName ? fromName + "|" + toName : toName + "|" + fromName;
@@ -1371,7 +1395,9 @@ function drawMap(data) {
         }
         // 切到 [a, b]：整数下标直接取，分数位置沿线段插值，避免断头错位
         const n = flat.length - 1;
+        /** 把采样下标限制在有效区间内。 */
         const pos = f => Math.max(0, Math.min(n, f * n));
+        /** 在采样数组的两个相邻点之间线性插值。 */
         const lerp = idx => {
             const i0 = Math.floor(idx), i1 = Math.min(n, i0 + 1), t = idx - i0;
             const p0 = flat[i0], p1 = flat[i1];
@@ -1421,6 +1447,7 @@ function drawMap(data) {
     // 独立计费区段（机场线 / 市郊铁路 / 有轨电车 / 磁浮等）画成「线色底 + 白芯」
     // 的轨道样式，与官方图例里「市郊铁路」的画法一致。
     const fareOverlayGroup = pathGroup.append("g").attr("class", "fare-overlay");
+    // 特殊票价覆盖层只展示特殊线路区间，普通阶梯票价不画，避免视觉噪声。
     (function buildFareOverlay() {
         const rules = (data.price && Array.isArray(data.price.specialLines)) ? data.price.specialLines : [];
         if (!rules.length) return;
@@ -1463,6 +1490,7 @@ function drawMap(data) {
             // 相邻 covered 站对合并成连续 run，逐 run 画两条（色底 + 白芯）
             const runs = [];
             let cur = [];
+            /** 把当前累积的区间写入结果并清空。 */
             const flush = () => { if (cur.length >= 2) runs.push(cur); cur = []; };
             for (let i = 0; i + 1 < names.length; i++) {
                 const A = names[i], B = names[i + 1];
@@ -1804,6 +1832,7 @@ function drawMap(data) {
 // ============================================================
 //  交互函数（与 Android 共用）
 // ============================================================
+/** 判断站点当前是否响应指针事件。 */
 function shouldRespondToEvent(station) {
     // 交互命中测试与当前显示模式保持一致，避免隐藏线路仍响应点击。
     if (currentMode === 'all') {
@@ -1821,6 +1850,7 @@ function shouldRespondToEvent(station) {
     return true;
 }
 
+/** 按当前模式批量更新图元样式。 */
 function updateStyles(k) {
     // 所有尺寸走统一体系：目标屏幕 CSS px -> pxAttr() 换算成组内 attr
     //（含 DPR 对齐），字号/圆/线宽随 relK 次线性缩放。
@@ -1953,6 +1983,7 @@ function updateStyles(k) {
     styleRouteLayer(k);
 }
 
+/** 节流调度样式更新。 */
 function scheduleStyleUpdate(k) {
     // 缩放事件频率很高，合并到下一帧只执行一次样式更新。
     pendingZoomK = k;
@@ -1965,6 +1996,7 @@ function scheduleStyleUpdate(k) {
     }
 }
 
+/** 平滑应用样式变化，避免闪烁。 */
 function applyStylesSmoothly(k) {
     // ---- 以下所有计算与 updateStyles 完全一致 ----
     const highlightFactor = 0.5;
@@ -2096,6 +2128,7 @@ function applyStylesSmoothly(k) {
     styleRouteLayer(k);
 }
 
+/** 高亮指定线路并淡化其他线路。 */
 function highlightLine(groupKey) {
     if (currentMode === 'highlight' && currentHighlightGroupKey === groupKey) {
         if (routeStationNames.length > 0) {
@@ -2126,6 +2159,7 @@ function highlightLine(groupKey) {
     updateStyles(currentZoomK);
 }
 
+/** 切换到全线路浏览模式。 */
 function setAllMode() {
     currentMode = 'all';
     currentHighlightGroupKey = 'all';
@@ -2134,6 +2168,7 @@ function setAllMode() {
     zoomToPoints(null);
 }
 
+/** 切换到路线查询模式。 */
 function setRouteMode() {
     if (routeStationNames.length > 0) {
         currentMode = 'route';
@@ -2145,6 +2180,7 @@ function setRouteMode() {
     }
 }
 
+/** 缩放并平移视图以覆盖给定点集。 */
 function zoomToPoints(points) {
     let targetBounds;
     if (!points || points.length === 0) {
@@ -2195,6 +2231,7 @@ const ROUTE_WIDTH = 1.4;
 const ROUTE_ENDPOINT_R = 0.5;
 const ROUTE_FALLBACK_COLOR = '#1A1A1A';
 
+/** 合并多段采样点，跳过相邻段的重复接缝点。 */
 function flattenSampleArrays(arrs) {
     const flat = [];
     (arrs || []).forEach(s => {
@@ -2204,6 +2241,7 @@ function flattenSampleArrays(arrs) {
     return flat;
 }
 
+/** 按站点序列贴合轨道绘制路线高亮。 */
 function renderRouteTrack(stationNames, isRestore) {
     if (!isRestore) {
         routeStationNames = stationNames.slice();
@@ -2234,6 +2272,7 @@ function renderRouteTrack(stationNames, isRestore) {
     // 逐站对取轨道采样与线路色，相邻同色合并成 run
     const runs = [];
     let cur = null;
+    /** 结束当前着色段，点数足够时写入结果。 */
     const flushRun = () => {
         if (cur && cur.pts.length >= 2) runs.push(cur);
         cur = null;
@@ -2301,12 +2340,14 @@ function renderRouteTrack(stationNames, isRestore) {
     updateStyles(currentZoomK);
 }
 
+/** 绘制临时路线；独立于原线路图层，便于整层清除。 */
 function drawTempLine(stationNames, isRestore = false) {
     // 临时路线独立于原始线路图层，清除时只需移除 tempLineGroup。
     renderRouteTrack(stationNames, isRestore);
 }
 
 // 路线高亮图层的随缩放样式（updateStyles / applyStylesSmoothly 共用）
+/** 按当前缩放级别调整路线图层的描边与端点尺寸。 */
 function styleRouteLayer(k) {
     if (!tempLineGroup) return;
     const routeW = Math.min(Math.max(ROUTE_WIDTH / k, 0.4), ROUTE_WIDTH);
@@ -2321,11 +2362,13 @@ function styleRouteLayer(k) {
         .style("stroke-width", Math.max(nodeR * 0.4, 0.04));
 }
 
+/** 清除临时路线并回到全线路浏览模式。 */
 function clearTempMode() {
     setAllMode();
 }
 
 // ---------- Android 注入接口 ----------
+/** 接收 Android 注入的地图 JSON、显示模式与资源基址并渲染。 */
 function loadDataFromAndroid(jsonData, mode, baseUrl) {
     // AndroidBridge 传入的值可能是对象，也可能是转义后的 JSON 字符串。
     // 第二个参数为显示模式：'future' = 未来模式，'now'（默认）= 现在模式。
@@ -2363,6 +2406,7 @@ function loadDataFromAndroid(jsonData, mode, baseUrl) {
     }
 }
 
+/** 地图加载失败时显示可读的错误提示。 */
 function showMapLoadError() {
     const container = document.getElementById('container');
     let status = document.getElementById('loading');
@@ -2394,6 +2438,7 @@ function showMapLoadError() {
 let lastViewCommand = null;
 
 // ---------- Android 调用的其他接口 ----------
+/** 按 Android 已算好的站点序列绘制路线。 */
 function drawPathFromAndroid(stationNames) {
     // Android 已完成路径搜索，这里按线路着色贴合轨道绘制路线高亮。
     console.log("drawPathFromAndroid 接收到:", stationNames);
@@ -2411,6 +2456,7 @@ function drawPathFromAndroid(stationNames) {
     renderRouteTrack(stationNames, false);
 }
 
+/** 把 Android 传入的线路 ID 转成前端 groupKey 后高亮。 */
 function highlightLinesFromAndroid(lineIds) {
     // Java 侧传入线路 ID，前端转换成当前城市使用的 groupKey 后复用既有高亮逻辑。
     console.log("highlightLinesFromAndroid 接收到:", lineIds);
@@ -2448,11 +2494,13 @@ function highlightLinesFromAndroid(lineIds) {
     }
 }
 
+/** 清除 Android 注入的路线高亮。 */
 function clearRouteFromAndroid() {
     lastViewCommand = null;
     window.__clearTempMode();
 }
 
+/** 把视图缩放到给定站点集合。 */
 function zoomToStationsFromAndroid(stationNames) {
     const points = stationNames
         .map(name => stationData.find(d => d.name === name))
@@ -2463,6 +2511,7 @@ function zoomToStationsFromAndroid(stationNames) {
     }
 }
 
+/** 把视图缩放到给定线路覆盖的全部站点。 */
 function zoomToLinesFromAndroid(lineIds) {
     // 线路缩放先收集该线路所有方向的站点，再交给统一的站点缩放函数计算边界。
     if (!metroData) return;
@@ -2482,6 +2531,7 @@ function zoomToLinesFromAndroid(lineIds) {
     }
 }
 
+/** 把 Android 传来的错误文本显示给用户。 */
 function showErrorFromAndroid(msg) {
     alert('错误: ' + msg);
 }
@@ -2489,6 +2539,7 @@ function showErrorFromAndroid(msg) {
 // ============================================================
 //  信息面板（站点详情）
 // ============================================================
+/** 在信息面板展示某站所属线路与方向。 */
 function showStationInfo(name, dirKeys) {
     const panel = d3.select("#info-panel");
     const content = d3.select("#info-content");

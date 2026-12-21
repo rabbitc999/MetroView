@@ -89,6 +89,11 @@ data class JdRules(
             encodeDefaults = true
         }
 
+        /**
+         * 从 JSON 字符串反序列化。
+         *
+         * @param text 文本
+         */
         fun fromJson(text: String?): JdRules {
             if (text.isNullOrBlank()) return DEFAULT
             return runCatching { json.decodeFromString(serializer(), text) }.getOrDefault(DEFAULT)
@@ -100,6 +105,11 @@ data class JdRules(
             return runCatching { json.decodeFromString(serializer(), text) }.getOrNull()
         }
 
+        /**
+         * 序列化为 JSON 字符串。
+         *
+         * @param rules 规则 参数
+         */
         fun toJson(rules: JdRules): String = json.encodeToString(serializer(), rules)
     }
 }
@@ -114,6 +124,13 @@ internal class JdRulesCompiler(val rules: JdRules) {
 
     val warnings = ArrayList<String>()
 
+    /**
+     * rx。
+     *
+     * @param src src 参数
+     * @param fallback fallback 参数
+     * @param name 名称
+     */
     private fun rx(src: String, fallback: String, name: String): Regex =
         runCatching { Regex(src) }.getOrElse {
             warnings.add(name)

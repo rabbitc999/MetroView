@@ -34,6 +34,11 @@ class ReviewChangesActivity : AppCompatActivity() {
     private lateinit var listContainer: LinearLayout
     private var currentPage = 0
 
+    /**
+     * Activity/组件生命周期回调：创建时初始化视图、数据绑定与监听器。
+     *
+     * @param savedInstanceState 保存的实例状态
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         title = "审核地图修订"
@@ -49,8 +54,29 @@ class ReviewChangesActivity : AppCompatActivity() {
         searchInput = findViewById(R.id.reviewSearchInput)
         listContainer = findViewById(R.id.reviewListContainer)
         searchInput.addTextChangedListener(object : TextWatcher {
+            /**
+             * TextWatcher 回调：文本变化前触发。
+             *
+             * @param s s 参数
+             * @param start 起点站
+             * @param count 统计 参数
+             * @param after 之后 参数
+             */
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            /**
+             * TextWatcher 回调：文本正在变化时触发。
+             *
+             * @param s s 参数
+             * @param start 起点站
+             * @param before 之前 参数
+             * @param count 统计 参数
+             */
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            /**
+             * TextWatcher 回调：文本变化完成后触发。
+             *
+             * @param s s 参数
+             */
             override fun afterTextChanged(s: Editable?) = render()
         })
         findViewById<View>(R.id.reviewApplyBtn).setOnClickListener { save() }
@@ -58,6 +84,9 @@ class ReviewChangesActivity : AppCompatActivity() {
         render()
     }
 
+    /**
+     * 刷新页面展示。
+     */
     private fun render() {
         collectVisible()
         inputs.clear()
@@ -100,7 +129,20 @@ class ReviewChangesActivity : AppCompatActivity() {
             }
             inputs[row.index] = input
             spinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+                /**
+                 * 响应nothing选中。
+                 *
+                 * @param parent 父容器
+                 */
                 override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
+                /**
+                 * 列表项选中回调。
+                 *
+                 * @param parent 父容器
+                 * @param view 视图
+                 * @param position 列表位置
+                 * @param id 标识符
+                 */
                 override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
                     values.getOrNull(position)?.let {
                         input.setText(String.format(Locale.ROOT, "%.3f", it))
@@ -133,6 +175,9 @@ class ReviewChangesActivity : AppCompatActivity() {
         listContainer.addView(bar)
     }
 
+    /**
+     * 收集当前可见条目。
+     */
     private fun collectVisible() {
         for ((index, input) in inputs) {
             val value = input.text.toString().toDoubleOrNull() ?: continue
@@ -140,6 +185,9 @@ class ReviewChangesActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 把数据持久化到本地存储。
+     */
     private fun save() {
         collectVisible()
         val selected = rows.filter { it.selected }

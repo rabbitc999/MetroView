@@ -19,6 +19,7 @@ TARGET_DIRS = {"SZ10_2", "SZ10_3", "SZ11_2", "SZ11_3", "SZ6_Z_2", "SZ6_Z_3"}
 
 
 def main():
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     with io.open(JSON_PATH, encoding="utf-8") as fp:
         data = json.load(fp)
     with io.open(RT_PATH, encoding="utf-8") as fp:

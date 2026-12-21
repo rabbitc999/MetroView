@@ -30,17 +30,20 @@ URBAN = ("subway", "light_rail", "tram", "monorail", "metro")
 
 
 def hav(a, b):
+    """两点球面大圆距离，单位 km。"""
     return math.hypot((b[0] - a[0]) * 111.0,
                       (b[1] - a[1]) * 111.0 * math.cos(math.radians((a[0] + b[0]) / 2)))
 
 
 def cumdist(pts):
+    """计算折线各顶点的累计里程（km）。"""
     out = [0.0]
     for i in range(1, len(pts)):
         out.append(out[-1] + hav(pts[i - 1], pts[i]))
     return out
 
 
+# way 片段按端点贪心缝合：OSM 成员顺序不等于行驶顺序。
 def stitch(ways):
     """贪心缝合 way 片段成一条折线。"""
     if not ways:
@@ -64,6 +67,7 @@ def stitch(ways):
 
 
 def norm(s):
+    """规范化字符串或记录结构，消除格式差异。"""
     if not s:
         return ""
     s = s.split(":")[0].split("：")[0].split("(")[0].split("（")[0]
@@ -75,6 +79,7 @@ def norm(s):
 
 
 def main():
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     cities = sys.argv[1:] or list(OSM_FILE)
     print("%-6s %-14s %8s %10s %10s %10s %8s" % (
         "城市", "线路", "区间数", "next合计", "线位合计", "偏差", "偏差率"))

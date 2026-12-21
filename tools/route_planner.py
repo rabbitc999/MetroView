@@ -37,6 +37,7 @@ UNLIMITED = False
 DEFAULT_BRAKE = 0.85
 
 MASS_PER_CAR = {'A': 36.5, 'B': 33.3, 'L': 30.0, 'C': 34.0, 'D': 37.5}
+# Davis 阻力系数与 App 端 TrainTimeCalculator 保持一致，改这里会改变全部时间估算。
 DAVIS_RAW = {'A': (2.0895, 0.0098, 0.006), 'B': (1.65, 0.0247, 0.00128),
              'L': (1.87, 0.0196, 0.00102), 'C': (1.80, 0.0200, 0.0015),
              'D': (2.3, 0.012, 0.007)}
@@ -67,6 +68,7 @@ _short_cache = {}
 
 
 def parse_consist(consist):
+    """解析列车编组字符串，返回车型与编组数。"""
     if not consist:
         return 'B', 6
     car_count = 6
@@ -82,12 +84,14 @@ def parse_consist(consist):
 
 
 def resistance(car_type, mass_ton):
+    """按 Davis 公式计算列车运行阻力。"""
     a, b, c = DAVIS_RAW[car_type]
     w = mass_ton * GRAVITY
     return lambda v: (a * DAVIS_SCALE + b * DAVIS_SCALE * v + c * DAVIS_SCALE * v * v) * w
 
 
 def find_power_limit_speed(power_w, R):
+    """二分查找功率受限时的最高速度。"""
     v = 0.1
     while v <= 100.0:
         if v * R(v) > power_w:
@@ -97,6 +101,7 @@ def find_power_limit_speed(power_w, R):
 
 
 def _simpson(f, a, b, eps=1e-6, max_depth=200):
+    """自适应辛普森积分，用于区间运行时间模型。"""
     if a > b:
         a, b = b, a
     if a == b:
@@ -106,6 +111,7 @@ def _simpson(f, a, b, eps=1e-6, max_depth=200):
     whole = (b - a) * (fa + 4 * fm + fb) / 6.0
 
     def rec(a, b, fa, fm, fb, whole, eps, depth):
+        """自适应辛普森积分的递归细分函数。"""
         mid = (a + b) / 2
         lm, rm = (a + mid) / 2, (mid + b) / 2
         flm, frm = f(lm), f(rm)
@@ -121,15 +127,18 @@ def _simpson(f, a, b, eps=1e-6, max_depth=200):
 
 
 def calc_acceleration(v_target, mass_kg, power_w, R):
+    """按功率与阻力计算牵引加速度及达到目标速度所需时间。"""
     if v_target <= 0:
         return 0.0, 0.0
     v_eff = v_target * 0.99
 
     def t_integrand(v):
+        """时间积分的被积函数。"""
         denom = power_w - v * R(v)
         return mass_kg * v / denom if denom > 1e-6 else 0.0
 
     def s_integrand(v):
+        """距离积分的被积函数。"""
         denom = power_w - v * R(v)
         return mass_kg * v * v / denom if denom > 1e-6 else 0.0
 
@@ -139,6 +148,7 @@ def calc_acceleration(v_target, mass_kg, power_w, R):
 
 
 def compute_run_time_exact(distance_m, consist, v_max_kmh, power_kw, brake_decel):
+    """用积分模型精确计算区间运行时间（秒）。"""
     car_type, car_count = parse_consist(consist)
     mass_ton = MASS_PER_CAR[car_type] * car_count
     mass_kg = mass_ton * 1000.0
@@ -171,6 +181,7 @@ def compute_run_time_exact(distance_m, consist, v_max_kmh, power_kw, brake_decel
 
 
 def get_delta_t(consist, power_kw, v_max_kmh, brake_decel):
+    """计算长区间的 ΔT 近似系数并缓存结果。"""
     key = (consist, round(power_kw), round(v_max_kmh), round(brake_decel, 2))
     if key in _delta_cache:
         return _delta_cache[key]
@@ -207,6 +218,7 @@ def compute_segment_time(distance_km, consist, v_max_kmh, power_kw, brake_decel)
 # ==================== 数据加载（对齐 forRouting + DataParser） ====================
 class CityData(object):
     def __init__(self, path, future_mode=False):
+        """加载城市地图并初始化线路、站点、图与计价规则。"""
         self.future = future_mode
         with open(path, encoding='utf-8') as f:
             raw = json.load(f)
@@ -382,6 +394,7 @@ class CityData(object):
 
     # ---- fillMissingReverseDistances：反向补漏 ----
     def _fill_missing_reverse(self):
+        """用正向区间数据补齐缺失的反向距离，保证往返对称。"""
         for dir_key, stations in self.dir_stations.items():
             parts = dir_key.split('|')
             if len(parts) < 3:
@@ -402,6 +415,7 @@ class CityData(object):
 
     # ---- 虚拟换乘 ----
     def _build_virtual(self):
+        """把虚拟换乘（出站步行）配置整理成可查询的索引。"""
         self.virtual_walk = {}
         for vt in self.raw.get('virtual_transfers') or []:
             a, b = vt.get('station_a'), vt.get('station_b')
@@ -414,12 +428,14 @@ class CityData(object):
             self.virtual_walk[tuple(sorted((a, b)))] = secs
 
     def virtual_walk_seconds(self, a, b):
+        """查询两站之间虚拟换乘的步行时间。"""
         if not a or not b or a == b:
             return -1
         return self.virtual_walk.get(tuple(sorted((a, b))), -1)
 
     # ---- 站点状态 / 换乘状态 ----
     def station_line_status(self, station, line_id):
+        """查询站点在某线路上的运营状态。"""
         st = self.stations.get(station)
         if st is None:
             return 'operating'
@@ -429,6 +445,7 @@ class CityData(object):
         return 'operating'
 
     def is_closed(self, status):
+        """判断站点或换乘状态是否不可通行。"""
         if status is None or status in ('operating', 'out_station'):
             return False
         if self.future and status == 'pending':
@@ -436,6 +453,7 @@ class CityData(object):
         return True
 
     def transfer_status(self, station, dir1, dir2):
+        """查询两方向之间的换乘状态。"""
         st = self.stations.get(station)
         if st is None:
             return 'operating'
@@ -447,6 +465,7 @@ class CityData(object):
         return rule.get('status', 'operating') if rule else 'operating'
 
     def transfer_time(self, station, dir1, dir2):
+        """查询站点内换乘所需时间，优先使用特殊配置。"""
         st = self.stations.get(station)
         if st is None:
             return self.avg_transfer
@@ -473,13 +492,16 @@ class CityData(object):
 
     # ---- 图构建（对齐 MetroGraph.buildGraphs）----
     def _build_graph(self):
+        """根据方向站点表构建分层图：方向内为有向边，同站换乘为无向边。"""
         self.graph = {}          # node -> [(neighbor,)]
         self.station_dirs = {}   # station -> set(dirKey)
 
         def add_directed(n1, n2):
+            """添加单向边，保证环线内外环不会走反。"""
             self.graph.setdefault(n1, []).append(n2)
 
         def add_undirected(n1, n2):
+            """添加双向边，用于换乘站的同站连通。"""
             if n1 == n2:
                 return
             self.graph.setdefault(n1, []).append(n2)
@@ -513,12 +535,15 @@ class CityData(object):
                     add_undirected(x + '|' + a, y + '|' + b)
 
     def is_special_dir(self, dir_key):
+        """判断方向是否属于特殊线路。"""
         return self.line_special.get(dir_key.split('|')[0], False)
 
     def filter_special(self, dirs):
+        """过滤掉特殊线路方向，用于普通线路路径搜索。"""
         return set(d for d in dirs if not self.is_special_dir(d))
 
     def is_future_station(self, station):
+        """判断站点是否仅在未来线网中。"""
         if self.future:
             return False
         dirs = self.station_dirs.get(station)
@@ -537,6 +562,7 @@ class CityData(object):
         return True
 
     def distance_in_direction(self, dir_key, a, b):
+        """查询指定方向内两站的距离，缺失时返回 None。"""
         adj = self.line_adj.get(dir_key)
         if adj is None:
             return -1
@@ -546,6 +572,7 @@ class CityData(object):
         return d if d is not None else -1
 
     def run_time(self, distance_km, line_id, dir_key, a, b):
+        """查询区间运行时间：优先实测值，否则按模型估算。"""
         m = self.measured.get((dir_key, a, b))
         if m is not None:
             return m
@@ -556,6 +583,7 @@ class CityData(object):
 
     # ---- 拥挤度 / 发车间隔 ----
     def _in_period(self, periods, weekday, minutes):
+        """判断给定星期与时刻是否落在规则的生效时段内。"""
         for p in periods:
             days = p.get('days')
             if days and not any(str(x).strip().lower()[:3] == weekday for x in days):
@@ -567,6 +595,7 @@ class CityData(object):
         return None
 
     def crowd_factor(self, dir_key, weekday, minutes):
+        """按方向与时刻查询拥挤度系数。"""
         for rule in self.raw.get('crowd_rules') or []:
             if rule.get('id') != dir_key:
                 continue
@@ -578,6 +607,7 @@ class CityData(object):
         return 1.0
 
     def headway(self, line_id, weekday, minutes):
+        """按线路与时刻查询发车间隔（秒）。"""
         for rule in self.raw.get('headway_rules') or []:
             if rule.get('id') != line_id:
                 continue
@@ -587,6 +617,7 @@ class CityData(object):
         return DEFAULT_HEADWAY
 
     def wait_time(self, dir_key, weekday, minutes):
+        """按发车间隔估算平均候车时间。"""
         line_id = dir_key.split('|')[0]
         headway = self.headway(line_id, weekday, minutes)
         crowd = self.crowd_factor(dir_key, weekday, minutes)
@@ -669,6 +700,7 @@ def dijkstra(city, start, end, weight, weekday, minutes, exclude_special):
 
 
 def edge_cost(city, cur, nxt, weight, exclude_special, weekday, minutes):
+    """计算一条边的通行代价，综合距离、时间与换乘。"""
     cur_dir, cur_st = cur.rsplit('|', 1)
     nxt_dir, nxt_st = nxt.rsplit('|', 1)
 
@@ -724,6 +756,7 @@ def prefix_filter(path):
         return [], 0
 
     def prefix(node):
+        """返回节点的方向键前缀（线路 ID）。"""
         return node.split('|', 1)[0]
 
     result, removed = [], 0
@@ -744,6 +777,7 @@ def prefix_filter(path):
 
 # ==================== 票价（对齐 FareCalculator） ====================
 def calc_base_fare(city, distance):
+    """按基础里程票价表计算票价。"""
     if distance <= 0:
         return 0.0
     for fs in city.fare_segments:
@@ -756,6 +790,7 @@ def calc_base_fare(city, distance):
 
 
 def find_special_rule(city, line_id):
+    """查找适用于指定线路的特殊票价规则。"""
     for r in city.special_rules:
         if line_id in (r.get('use_lines') or r.get('useLines') or []):
             return r
@@ -765,6 +800,7 @@ def find_special_rule(city, line_id):
     return None
 
 
+# 票价按计价系统分段累计；跨系统不合并，城际里程不能套地铁阶梯价。
 def fare_details(city, path):
     """返回 [(is_special, distance, base_fare, surcharge, total, line_id, start, end)]。"""
     if not path or len(path) < 2:
@@ -849,6 +885,7 @@ def _system_of(city, line_id):
 
 
 def _round_half_up(value, digits):
+    """按四舍五入（half up）规则保留指定小数位。"""
     p = 10 ** digits
     return math.floor(value * p + 0.5) / p
 
@@ -900,6 +937,7 @@ class _SysAcc:
     """
 
     def __init__(self, city):
+        """加载城市地图并初始化线路、站点、图与计价规则。"""
         self.city = city
         self.sys_id = None
         self.dist = 0.0
@@ -908,6 +946,7 @@ class _SysAcc:
         self.end = None
 
     def accumulate(self, seg, sys_id):
+        """把连续同计价系统的区间累积成一段，供票价分段统计。"""
         dist, line_id, start, end = seg
         out = []
         target = 'metro' if self.city.merge_across else (sys_id or 'metro')
@@ -928,6 +967,7 @@ class _SysAcc:
         return out
 
     def flush(self):
+        """把当前累积的区间写入结果并重置状态。"""
         if self.line_id is None or self.dist <= 0:
             self.reset()
             return []
@@ -946,6 +986,7 @@ class _SysAcc:
         return result
 
     def reset(self):
+        """重置累积器的状态。"""
         self.sys_id = None
         self.dist = 0.0
         self.line_id = None
@@ -954,6 +995,7 @@ class _SysAcc:
 
 
 def _special_config_fare(distance, rule):
+    """按特殊票价规则的分段里程计算票价。"""
     if distance <= 0:
         return 0.0
     start_price = rule.get('defaultFare', rule.get('default_fare'))
@@ -984,6 +1026,7 @@ def fare_without_special(city, path):
     details = []
 
     def close_segment():
+        """结束当前区间并写入结果列表。"""
         if cur_dir is None or len(cur_st) < 2:
             return
         dist = 0.0
@@ -1016,6 +1059,7 @@ def fare_without_special(city, path):
 
 
 def fare_with_special(city, path):
+    """按路径分段计算含特殊规则的票价。"""
     details = fare_details(city, path)
     total = sum(d[4] for d in details)
     special = sum(d[4] if d[0] else d[3] for d in details)
@@ -1025,6 +1069,7 @@ def fare_with_special(city, path):
 # ==================== 总时间（对齐 TimeCalculator.computeTotalTime） ====================
 def compute_total_time(city, path, weight, weekday, minutes):
     # 1. 列车运行
+    """汇总乘车、换乘、停站与进出站时间。"""
     train = 0.0
     cur_dir, prev_st = None, None
     for node in path:
@@ -1091,6 +1136,7 @@ def compute_total_time(city, path, weight, weekday, minutes):
 
 
 def path_distance(city, path):
+    """累计路径中所有同方向相邻站的距离。"""
     total = 0.0
     for i in range(len(path) - 1):
         d1, s1 = path[i].rsplit('|', 1)
@@ -1105,6 +1151,7 @@ def path_distance(city, path):
 
 # ==================== 分段展示（对齐 getRouteSegments） ====================
 def route_segments(city, path):
+    """把路径切分为按线路与方向的分段。"""
     if not path or len(path) < 2:
         return []
     raw = []
@@ -1209,6 +1256,7 @@ def random_walk_path(city, start, end, rng, step_limit=None):
     limit = step_limit or (200 + 4 * len(city.graph))
 
     def shuffled(node):
+        """打乱邻居顺序，用于随机游走路径测试。"""
         opts = list(city.graph.get(node) or ())
         rng.shuffle(opts)
         return opts
@@ -1291,6 +1339,7 @@ def find_longest_path(city, start, end, weight, weekday, minutes,
         return shortest
 
     def d(a, b):
+        """平面近似距离，用于挑选取绕行中转站。"""
         (x1, y1), (x2, y2) = coords[a], coords[b]
         return math.hypot((x1 - x2) * 96.0, (y1 - y2) * 111.0)
 
@@ -1343,13 +1392,16 @@ def find_longest_path(city, start, end, weight, weekday, minutes,
 
 
 # ==================== 主入口（对齐 findTransferPath 三路搜索） ====================
+# 先搜普通线路，再搜含特殊线路的方案，最后按权重择优。
 def find_transfer_path(city, start, end, weight, weekday, minutes):
+    """比较普通与特殊线路候选，选出最优换乘路径。"""
     w_excl = weight[:5] + (weight[5],)
     r1 = dijkstra(city, start, end, weight, weekday, minutes, True)
     r2 = dijkstra(city, start, end, weight, weekday, minutes, False)
     shortest = dijkstra(city, start, end, (1.0, 0.0, math.inf, 0.0, 0.0, 0.0), weekday, minutes, True)
 
     def post(r):
+        """把原始搜索结果补充票价与特殊规则字段。"""
         if r is None:
             return None
         t, cost, path = r
@@ -1364,6 +1416,7 @@ def find_transfer_path(city, start, end, weight, weekday, minutes):
     fare2, special2 = fare_with_special(city, r2['path']) if r2 and r2['path'] else (2.0, 0.0)
 
     def attach(r, fare, special):
+        """把票价与特殊规则附到路线结果上。"""
         if r is None:
             return None
         r['fare'] = fare
@@ -1399,6 +1452,7 @@ def resolve_station(city, name):
 
 
 def format_result(city, result, weekday, minutes, weight):
+    """把路线结果格式化为命令行输出文本。"""
     if result is None or result['transfers'] == -1:
         print('不可达')
         return
@@ -1443,6 +1497,7 @@ def format_result(city, result, weekday, minutes, weight):
 
 
 def main():
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     ap = argparse.ArgumentParser(description='MetroAndroid 路线规划 Python 复刻')
     ap.add_argument('city', help='城市名，如 上海/广州/深圳/北京/合肥')
     ap.add_argument('start', help='起点站名（支持前缀）')

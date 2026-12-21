@@ -52,10 +52,19 @@ data class VisionJd(
  */
 object JdVisionImportParser {
 
+    /**
+     * 结果。
+     */
     data class Result(val rawText: String, val fields: JdFields)
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
+    /**
+     * 把原始数据解析为内部模型。
+     *
+     * @param modelOutput modeloutput 参数
+     * @param rules 规则 参数
+     */
     fun parse(modelOutput: String, rules: JdRules = JdRules.DEFAULT): Result {
         val payload = payloadOf(modelOutput)
         val vision = runCatching { json.decodeFromString<VisionJd>(payload) }.getOrNull()
@@ -102,6 +111,11 @@ object JdVisionImportParser {
         )
     }
 
+    /**
+     * string。
+     *
+     * @param fallback fallback 参数
+     */
     private fun String?.pick(fallback: String?): String? =
         this?.trim()?.takeIf { it.isNotBlank() } ?: fallback
 
@@ -113,11 +127,20 @@ object JdVisionImportParser {
         return if (start >= 0 && end > start) trimmed.substring(start, end + 1) else trimmed
     }
 
+    /**
+     * 文本fallback。
+     *
+     * @param output output 参数
+     * @param rules 规则 参数
+     */
     private fun textFallback(output: String, rules: JdRules): Result {
         val raw = output.trim().removeFences()
         return Result(rawText = raw, fields = JdParser.parseText(raw, rules))
     }
 
+    /**
+     * 删除fences。
+     */
     private fun String.removeFences(): String =
         Regex("^```[a-zA-Z]*\\s*\\n([\\s\\S]*?)\\n?```\\s*$").find(this)
             ?.groupValues?.get(1) ?: this

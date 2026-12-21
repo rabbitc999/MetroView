@@ -26,6 +26,7 @@ _LAST_REQ = 0.0
 
 
 def _cache():
+    """惰性初始化模块级缓存，避免重复读取磁盘。"""
     global _CACHE
     if _CACHE is None:
         if os.path.exists(CACHE_PATH):
@@ -37,12 +38,14 @@ def _cache():
 
 
 def _save():
+    """把位置查询结果持久化到磁盘缓存。"""
     os.makedirs(os.path.dirname(CACHE_PATH), exist_ok=True)
     with open(CACHE_PATH, "w", encoding="utf-8") as f:
         json.dump(_CACHE, f, ensure_ascii=False, indent=1)
 
 
 def _request(params):
+    """带限流与重试地调用高德 Web 服务接口。"""
     global _LAST_REQ
     # 免费个人 key QPS 限制，简单限流
     wait = 0.35 - (time.time() - _LAST_REQ)
@@ -56,6 +59,7 @@ def _request(params):
 
 
 def _pick(pois):
+    """从 POI 候选中按优先级挑出最合适的一个。"""
     if not pois:
         return None
     p = pois[0]
@@ -75,6 +79,7 @@ def _pick_tram(pois):
 
 
 def _query_pois(city, keyword, types=None, offset=5, national=False):
+    """向高德 POI 搜索接口发起查询并翻译为统一位置结构。"""
     params = {
         "key": KEY,
         "keywords": keyword,
@@ -200,6 +205,7 @@ def geocode_metro(city, keyword, use_cache=True, hint=None):
         return tuple(v) if v is not None else None
 
     def _match(pois, allow_bus=False, exact_only=False):
+        """在 POI 候选中按名称规则挑选最可信的地铁站。"""
         for exact in ((True,) if exact_only else (True, False)):
             for p in pois:
                 if name_matches(keyword, p.get("name", ""), exact, allow_bus=allow_bus):

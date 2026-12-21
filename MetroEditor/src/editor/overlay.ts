@@ -21,10 +21,12 @@ let gSpecial: SVGGElement;
 let t = { x: 0, y: 0, k: 1 };
 let initialized = false;
 
+/** 拖拽操作的公共字段：起点、当前位置与关联元素。 */
 interface DragBase {
   startX: number; startY: number; moved: boolean;
   origLon: number; origLat: number;
 }
+/** 编辑器支持的拖拽操作类型（站点、站台、控制点等）。 */
 type DragOp =
   | (DragBase & { kind: "station"; name: string; el: SVGCircleElement })
   | (DragBase & { kind: "platform"; name: string; lineId: string; el: SVGRectElement })
@@ -35,6 +37,7 @@ type DragOp =
 
 let drag: DragOp = null;
 
+/** 初始化编辑覆盖层：绑定指针事件并监听渲染完成。 */
 export function initOverlay() {
   svg = document.createElementNS(NS, "svg");
   svg.id = "ed-overlay";
@@ -70,6 +73,7 @@ export function initOverlay() {
   initialized = true;
 }
 
+/** 创建带命名空间的 SVG 元素。 */
 function mk(tag: string): any {
   return document.createElementNS(NS, tag);
 }
@@ -102,6 +106,7 @@ export function overlayAfterDraw() {
 
 // ---------------------------------------------------------------- 坐标换算
 
+/** 取当前地图投影变换。 */
 function proj(): any {
   return (window as any).__proj;
 }
@@ -114,6 +119,7 @@ function screenToLonLat(sx: number, sy: number): [number, number] {
   return [p.xScale.invert(mx), p.yScale.invert(my)];
 }
 
+/** 经纬度换算成屏幕像素坐标。 */
 function lonLatToScreen(lon: number, lat: number): [number, number] {
   const p = proj();
   return [t.x + t.k * p.xScale(lon), t.y + t.k * p.yScale(lat)];
@@ -130,14 +136,17 @@ function screenDeltaToLonLat(dx: number, dy: number): [number, number] {
 
 // ---------------------------------------------------------------- 手柄构建
 
+/** 取线路颜色；缺失时回落到默认色。 */
 function lineColor(lineId: string): string {
   return store.data?.lines?.[lineId]?.color || "#888";
 }
 
+/** 清空 SVG 分组的子节点。 */
 function clearChildren(g: SVGGElement) {
   while (g.firstChild) g.removeChild(g.firstChild);
 }
 
+/** 重建覆盖层中的全部编辑元素。 */
 export function rebuild() {
   if (!initialized || !store.data) return;
   if (!proj()) return;
@@ -146,12 +155,14 @@ export function rebuild() {
   rebuildSpecial();
 }
 
+/** 返回当前选中的站点名。 */
 function selName(): string | null {
   if (store.sel?.kind === "station") return store.sel.name;
   if (store.sel?.kind === "platform") return store.sel.name;
   return null;
 }
 
+/** 重建站点拖拽手柄。 */
 function rebuildStations() {
   clearChildren(gStations);
   const sd = (window as any).__stationData || [];
@@ -172,6 +183,7 @@ function rebuildStations() {
   }
 }
 
+/** 重建分线站台拖拽手柄。 */
 function rebuildPlatforms() {
   clearChildren(gPlat);
   if (!store.data) return;
@@ -306,6 +318,7 @@ function rebuildSpecial() {
   });
 }
 
+/** 按站名建立站点对象索引。 */
 function stationDict(): Record<string, any> {
   const m: Record<string, any> = {};
   for (const s of store.data?.stations || []) m[s.name] = s;
@@ -329,6 +342,7 @@ function defaultTangent(dir: any, name: string, sm: Record<string, any>): [numbe
 
 // ---------------------------------------------------------------- 路径点击 → 临时控制点
 
+/** 拖拽过程中临时控制点的中间状态。 */
 interface TempWp {
   lineId: string; dirIdx: number; after: string;
   lon: number; lat: number; el: SVGRectElement;
@@ -409,6 +423,7 @@ function buildPathHit(lineId: string, dirIdx: number) {
   gSpecial.appendChild(pl);
 }
 
+/** 把拖拽产生的临时控制点写入数据。 */
 function commitTempWp() {
   const tw = tempWp;
   tempWp = null;
@@ -418,6 +433,7 @@ function commitTempWp() {
   showToast(`已在「${tw.after}」之后添加控制点（对向自动镜像）`);
 }
 
+/** 取消临时控制点，恢复原有几何。 */
 function cancelTempWp() {
   if (!tempWp) return;
   tempWp.el.remove();
@@ -427,6 +443,7 @@ function cancelTempWp() {
 
 // ---------------------------------------------------------------- 拖拽引擎
 
+/** 开始站点拖拽，记录初始状态。 */
 function startStationDrag(e: PointerEvent, name: string, el: SVGCircleElement) {
   e.stopPropagation(); e.preventDefault();
   const st = stationDict()[name];
@@ -437,6 +454,7 @@ function startStationDrag(e: PointerEvent, name: string, el: SVGCircleElement) {
     origLon: st.lon, origLat: st.lat };
 }
 
+/** 开始分线站台拖拽，记录初始状态。 */
 function startPlatformDrag(e: PointerEvent, name: string, lineId: string, pc: any, el: SVGRectElement) {
   e.stopPropagation(); e.preventDefault();
   drag = { kind: "platform", name, lineId, el,
@@ -444,6 +462,7 @@ function startPlatformDrag(e: PointerEvent, name: string, lineId: string, pc: an
     origLon: pc.lon, origLat: pc.lat };
 }
 
+/** 指针移动时更新拖拽预览。 */
 function onPointerMove(e: PointerEvent) {
   if (!drag) return;
   const dx = e.clientX - drag.startX;
@@ -483,6 +502,7 @@ function onPointerMove(e: PointerEvent) {
   }
 }
 
+/** 指针抬起时提交或取消拖拽。 */
 function onPointerUp(e: PointerEvent) {
   if (!drag) { handleEmptyClick(e); return; }
   const d = drag;
@@ -511,6 +531,7 @@ function onPointerUp(e: PointerEvent) {
 
 // ---------------------------------------------------------------- 拾取模式
 
+/** 处理用户在地图上点选区间起终点的操作。 */
 function handleSegmentPick(name: string) {
   const pick = store.pick!;
   if (pick.kind !== "segment") return;
@@ -525,6 +546,7 @@ function handleSegmentPick(name: string) {
   }
 }
 
+/** 完成区间点选并把分段类型写回数据。 */
 function finishSegmentPick(lineId: string, dirIdx: number, from: string, to: string, segType: string) {
   const dir = store.data?.lines?.[lineId]?.direction?.[dirIdx];
   if (!dir) return;

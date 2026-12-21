@@ -167,6 +167,9 @@ public class DirectionInfoActivity extends BaseActivity {
     }
 
     // ---------- 初始化视图 ----------
+    /**
+     * 按 XML 布局 ID 查找并缓存视图引用。
+     */
     private void initViews() {
         tvLineName = findViewById(R.id.tvLineName);
         tvCity = findViewById(R.id.tvCity);
@@ -205,6 +208,9 @@ public class DirectionInfoActivity extends BaseActivity {
         tvStationSampleCount = findViewById(R.id.tvStationSampleCount);
     }
 
+    /**
+     * 更新路线起终点显示。
+     */
     private void updateStartEndDisplay() {
         // 起终点不再占标题栏下面一整行，只由可拖动的悬浮 Tip 承载：
         // 两端都没设置时连悬浮球也不显示；设置了任一端才浮出来。
@@ -228,6 +234,9 @@ public class DirectionInfoActivity extends BaseActivity {
     }
 
     // ========== 1. 仅做基础信息展示（在主线程执行） ==========
+    /**
+     * 加载basic线路信息。
+     */
     @SuppressLint({"SetTextI18n", "DefaultLocale"})
     private void loadBasicLineInfo() {
         DataCache cache = DataCache.getInstance();
@@ -302,6 +311,9 @@ public class DirectionInfoActivity extends BaseActivity {
 
 
     // ==================== 2. 结果包装类 ====================
+    /**
+     * 加载结果。
+     */
     private static class LoadResult {
         List<DisplayItem> displayList;
         /** 每个方向单独渲染好的站点列表（已附加换乘信息），供方向选择器切换。 */
@@ -317,6 +329,11 @@ public class DirectionInfoActivity extends BaseActivity {
     }
 
     // ==================== 3. 后台复杂计算 ====================
+    /**
+     * 构建complex展示列表在background。
+     *
+     * @return LoadResult 实例
+     */
     private LoadResult buildComplexDisplayListInBackground() {
         DataCache cache = DataCache.getInstance();
         MetroData metroData = cache.getMetroData();
@@ -590,6 +607,11 @@ public class DirectionInfoActivity extends BaseActivity {
     }
 
     // ==================== 4. 切回主线程刷新全量 UI ====================
+    /**
+     * 把后台加载结果应用到界面。
+     *
+     * @param result 结果
+     */
     private void applyResultToUI(LoadResult result) {
         tvOpenTimes.setText(result.openTimeStr);
         if (tvCurrentHeadway != null) {
@@ -637,6 +659,9 @@ public class DirectionInfoActivity extends BaseActivity {
         refreshDirectionChips();
     }
 
+    /**
+     * 刷新方向切换标签。
+     */
     private void refreshDirectionChips() {
         for (int i = 0; i < directionChipContainer.getChildCount(); i++) {
             View child = directionChipContainer.getChildAt(i);
@@ -649,6 +674,12 @@ public class DirectionInfoActivity extends BaseActivity {
         }
     }
 
+    /**
+     * 按方向渲染站点列表。
+     *
+     * @param result 结果
+     * @param index 索引
+     */
     private void renderStationListForDirection(LoadResult result, int index) {
         List<DisplayItem> items = (result.directionDisplayLists != null
                 && index >= 0 && index < result.directionDisplayLists.size())
@@ -679,7 +710,17 @@ public class DirectionInfoActivity extends BaseActivity {
         }
 
         StationLineAdapter adapter = new StationLineAdapter(stationItems, mLineColor,
+                /**
+                 * 响应站点action监听器。
+                 *
+                 * @return 处理结果
+                 */
                 new OnStationActionListener() {
+                    /**
+                     * 站点点击回调：打开站点详情。
+                     *
+                     * @param stationName 站点名
+                     */
                     @Override
                     public void onStationClick(String stationName) {
                         if (lineMapView != null) {
@@ -687,6 +728,11 @@ public class DirectionInfoActivity extends BaseActivity {
                         }
                     }
 
+                    /**
+                     * 站点长按回调：设置起终点。
+                     *
+                     * @param stationName 站点名
+                     */
                     @Override
                     public void onStationLongClick(String stationName) {
                         showSetEndpointDialog(stationName);
@@ -697,6 +743,12 @@ public class DirectionInfoActivity extends BaseActivity {
         WidgetUtils.setListViewHeightBasedOnChildren(listViewStations);
     }
 
+    /**
+     * 格式化crowdfactor。
+     *
+     * @param factor factor 参数
+     * @return 结果字符串
+     */
     private String formatCrowdFactor(double factor) {
         if (!Double.isFinite(factor) || factor <= 0) {
             return "无数据";
@@ -705,6 +757,14 @@ public class DirectionInfoActivity extends BaseActivity {
     }
 
     // 辅助方法：判断当前时间是否在区间内
+    /**
+     * 判断时间在range是否成立。
+     *
+     * @param current 当前 参数
+     * @param start 起点站
+     * @param end 终点站
+     * @return 是否满足条件
+     */
     private boolean isTimeInRange(String current, String start, String end) {
         try {
             SimpleDateFormat sdf = new SimpleDateFormat("HH:mm", Locale.getDefault());
@@ -718,6 +778,11 @@ public class DirectionInfoActivity extends BaseActivity {
     }
 
     // ---------- 辅助方法：收集快车站 ----------
+    /**
+     * 收集快车停靠站。
+     *
+     * @param directions directions 参数
+     */
     private void collectFastStations(List<Direction> directions) {
         fastStations.clear();
         for (Direction dir : directions) {
@@ -732,6 +797,13 @@ public class DirectionInfoActivity extends BaseActivity {
     }
 
     // ---------- 辅助方法：设置标签和链接 ----------
+    /**
+     * 配置线路标签与来源链接。
+     *
+     * @param lineInfo 线路信息 参数
+     * @param cache 缓存 参数
+     * @param lineName 线路名称 参数
+     */
     private void setupTagsAndLink(Line lineInfo, DataCache cache, String lineName) {
         lineTagsContainer.removeAllViews();
         List<String> tags = new ArrayList<>();
@@ -788,6 +860,12 @@ public class DirectionInfoActivity extends BaseActivity {
         for (Uri uri : others) addResourceLink(uri.getHost(), uri);
     }
 
+    /**
+     * 添加resourcelink。
+     *
+     * @param label 标签 参数
+     * @param uri 地址
+     */
     private void addResourceLink(String label, Uri uri) {
         View link = getLayoutInflater()
                 .inflate(R.layout.item_direction_resource_link, tvLink, false);
@@ -807,6 +885,13 @@ public class DirectionInfoActivity extends BaseActivity {
     }
 
     // ---------- 辅助方法：过滤方向列表 ----------
+    /**
+     * 按双时间轴口径过滤方向。
+     *
+     * @param directions directions 参数
+     * @param isLoop 是否是否环线
+     * @return 结果列表
+     */
     private List<Direction> filterDirections(List<Direction> directions, boolean isLoop) {
         List<Direction> raw = new ArrayList<>();
         // 未来模式下排除将撤销的方向，使总览列表与方向选择器保持一致。
@@ -846,6 +931,12 @@ public class DirectionInfoActivity extends BaseActivity {
         return filtered;
     }
 
+    /**
+     * extract站点names。
+     *
+     * @param dir 方向 参数
+     * @return 结果列表
+     */
     private List<String> extractStationNames(Direction dir) {
         List<String> names = new ArrayList<>();
         if (dir.station != null) {
@@ -871,6 +962,13 @@ public class DirectionInfoActivity extends BaseActivity {
         return area < 0;
     }
 
+    /**
+     * 构建展示条目列表。
+     *
+     * @param mainDirs maindirs 参数
+     * @param lineColor 线路颜色 参数
+     * @return 结果列表
+     */
     private List<DisplayItem> buildDisplayList(List<Direction> mainDirs, int lineColor) {
         List<DisplayItem> displayList = new ArrayList<>();
 
@@ -967,6 +1065,15 @@ public class DirectionInfoActivity extends BaseActivity {
         return displayList;
     }
 
+    /**
+     * 构建标题文本。
+     *
+     * @param isLoop 是否是否环线
+     * @param total total 参数
+     * @param index 索引
+     * @param isFuture 是否处于未来模式
+     * @return 结果字符串
+     */
     private String buildTitle(boolean isLoop, int total, int index, boolean isFuture) {
         String prefix = isFuture ? "规划建设线路" : "线路";
         if (isLoop) {
@@ -976,6 +1083,11 @@ public class DirectionInfoActivity extends BaseActivity {
         }
     }
 
+    /**
+     * 构建线路标签。
+     *
+     * @return 结果字符串
+     */
     private String buildLineTag() {
         return selectedLineDisplayName;
     }
@@ -1089,6 +1201,14 @@ public class DirectionInfoActivity extends BaseActivity {
         }
     }
 
+    /**
+     * 获取线路显示名（跨城带城市前缀）。
+     *
+     * @param lineId 线路id 参数
+     * @param linesObj 线路obj 参数
+     * @param keyCity 键城市 参数
+     * @return 结果字符串
+     */
     private String getLineDisplayName(String lineId, Map<String, Line> linesObj, String keyCity) {
         Line line = linesObj.get(lineId);
         if (line == null) return lineId;
@@ -1099,6 +1219,13 @@ public class DirectionInfoActivity extends BaseActivity {
         return display;
     }
 
+    /**
+     * 获取线路颜色（引用 QQ 色板资源）。
+     *
+     * @param lineId 线路id 参数
+     * @param linesObj 线路obj 参数
+     * @return 计算得到的整数值
+     */
     private int getLineColor(String lineId, Map<String, Line> linesObj) {
         Line line = linesObj.get(lineId);
         String colorStr = line.color != null ? line.color : "#999999";
@@ -1107,6 +1234,9 @@ public class DirectionInfoActivity extends BaseActivity {
     }
 
     // ---------- 地图绘制 ----------
+    /**
+     * 初始化地图视图。
+     */
     private void setupMap() {
         DataCache cache = DataCache.getInstance();
         MetroData metroData = cache.getMetroData();
@@ -1180,6 +1310,11 @@ public class DirectionInfoActivity extends BaseActivity {
     }
 
     // ---------- 设置起点/终点对话框 ----------
+    /**
+     * 显示设置endpoint对话框。
+     *
+     * @param stationName 站点名
+     */
     private void showSetEndpointDialog(final String stationName) {
         String status = StationUtils.getStationLineStatus(stationName, selectedLineId);
         if (!"operating".equals(status)) {
@@ -1202,6 +1337,12 @@ public class DirectionInfoActivity extends BaseActivity {
                 .show();
     }
 
+    /**
+     * 把状态码转换为提示文案。
+     *
+     * @param status 状态 参数
+     * @return 结果字符串
+     */
     @NonNull
     private String getStatusMessage(String status) {
         return "该站点在" + selectedLineDisplayName + "暂缓开通，不可设置为起终点。";
@@ -1252,6 +1393,9 @@ public class DirectionInfoActivity extends BaseActivity {
     }
 
     // ---------- 内部适配器 ----------
+    /**
+     * 列表适配器：StationLineAdapter。
+     */
     private class StationLineAdapter extends BaseAdapter {
         private final List<DisplayItem> data;
         private final LayoutInflater inflater;
@@ -1272,17 +1416,48 @@ public class DirectionInfoActivity extends BaseActivity {
         @Override public int getViewTypeCount() { return 2; }
         @Override public int getItemViewType(int position) { return data.get(position).type; }
 
+        /**
+         * Adapter 回调：按位置复用/创建列表项视图。
+         *
+         * @param position 列表位置
+         * @param convertView 可复用的旧视图
+         * @param parent 父容器
+         * @return 视图对象
+         */
         @Override
         public View getView(int position, View convertView, ViewGroup parent) {
             DisplayItem item = data.get(position);
             if (item.type == 0) {
+                /**
+                 * 构建分组表头视图。
+                 *
+                 * @param convertView 可复用的旧视图
+                 * @param item 列表项
+                 * @return 处理结果
+                 */
                 return getHeaderView(convertView, item);
             } else {
+                /**
+                 * 构建站点列表行视图。
+                 *
+                 * @param position 列表位置
+                 * @param convertView 可复用的旧视图
+                 * @param parent 父容器
+                 * @param item 列表项
+                 * @return 处理结果
+                 */
                 return getStationView(position, convertView, parent, item);
             }
         }
 
         // 标题行（横线 + 居中文字）
+        /**
+         * 构建分组表头视图。
+         *
+         * @param convertView 可复用的旧视图
+         * @param item 列表项
+         * @return 视图对象
+         */
         private View getHeaderView(View convertView, DisplayItem item) {
             if (!(convertView instanceof FrameLayout)) {
                 FrameLayout container = new FrameLayout(DirectionInfoActivity.this);
@@ -1330,6 +1505,15 @@ public class DirectionInfoActivity extends BaseActivity {
         }
 
         // 站点行
+        /**
+         * 获取站点视图。
+         *
+         * @param position 列表位置
+         * @param convertView 可复用的旧视图
+         * @param parent 父容器
+         * @param item 列表项
+         * @return 视图对象
+         */
         @SuppressLint("SetTextI18n")
         private View getStationView(int position, View convertView, ViewGroup parent, DisplayItem item) {
             if (convertView == null || convertView.findViewById(R.id.contentLayout) == null) {
@@ -1445,6 +1629,13 @@ public class DirectionInfoActivity extends BaseActivity {
             return convertView;
         }
 
+        /**
+         * 创建标签文本视图。
+         *
+         * @param color 颜色
+         * @param text 文本
+         * @return TextView 实例
+         */
         private TextView createTagTextView(int color, String text) {
             TextView tag = new TextView(DirectionInfoActivity.this);
             tag.setText(text);
@@ -1492,6 +1683,12 @@ public class DirectionInfoActivity extends BaseActivity {
             return tag;
         }
 
+        /**
+         * 创建roundedbackground。
+         *
+         * @param color 颜色
+         * @return GradientDrawable 实例
+         */
         private GradientDrawable createRoundedBackground(int color) {
             GradientDrawable drawable = new GradientDrawable();
             drawable.setShape(GradientDrawable.RECTANGLE);

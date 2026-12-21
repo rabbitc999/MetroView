@@ -2,6 +2,7 @@
 import { store, touch, showToast } from "../state";
 import { havKm } from "../geo";
 
+/** 地图文档对象的简写类型。 */
 type Data = any;
 
 /** 站名 → 站对象（data.stations 是数组） */
@@ -11,19 +12,23 @@ export function stationMap(data: Data): Record<string, any> {
   return m;
 }
 
+/** 按线路 ID 取线路对象。 */
 function getLine(data: Data, lineId: string) {
   return data.lines[lineId];
 }
 
+/** 按线路 ID 与下标取方向对象。 */
 function getDir(data: Data, lineId: string, dirIdx: number) {
   return data.lines[lineId]?.direction?.[dirIdx];
 }
 
+/** 取站点的 WGS-84 经纬度。 */
 function stLonLat(data: Data, name: string): [number, number] | null {
   const s = stationMap(data)[name];
   return s && typeof s.lon === "number" ? [s.lon, s.lat] : null;
 }
 
+/** 查询两站之间的区间距离。 */
 function nextDist(data: Data, aName: string, bName: string): number | null {
   const a = stLonLat(data, aName);
   const b = stLonLat(data, bName);
@@ -78,6 +83,7 @@ export function rebuildStationLines(data: Data, lineId: string) {
 
 // ---------------------------------------------------------------- 站点
 
+/** 修改站点经纬度并联动刷新视图。 */
 export function setStationCoord(name: string, lon: number, lat: number, silent = false) {
   const s = stationMap(store.data)[name];
   if (!s) return;
@@ -126,6 +132,7 @@ function deepReplace(obj: any, oldName: string, newName: string, depth = 0) {
   }
 }
 
+// 重命名是全局操作：方向站序、换乘、切线与几何都要跟着改，否则会出现悬空引用。
 /** 站名全局替换：站表 + 所有方向 + 关联元数据 + 历史 ops */
 export function renameStation(oldName: string, newName: string): boolean {
   const data = store.data;
@@ -335,6 +342,7 @@ function findMirrorDirBeforeInsert(data: Data, lineId: string, dirIdx: number, a
 /** 重算某站两侧的 next（拖站后手动触发） */
 export function recomputeNextAround(lineId: string, dirIdx: number, stationName: string) {
   const data = store.data;
+  /** 对一个方向应用区间距离重算。 */
   const apply = (dir: any) => {
     const idx = dir.station.findIndex((s: any) => s.name === stationName);
     if (idx < 0) return;
@@ -361,6 +369,7 @@ export function moveStationInDir(lineId: string, dirIdx: number, from: number, t
   if (!dir || from === to || from < 0 || to < 0 || from >= dir.station.length) return;
   const [moved] = dir.station.splice(from, 1);
   dir.station.splice(to, 0, moved);
+  /** 把旧下标映射到移动后的新下标。 */
   const re = (i: number) => {
     if (i >= 0 && i + 1 < dir.station.length) {
       const d = nextDist(data, dir.station[i].name, dir.station[i + 1].name);
@@ -379,6 +388,7 @@ export function moveStationInDir(lineId: string, dirIdx: number, from: number, t
 
 // ---------------------------------------------------------------- 线路 / 方向
 
+/** 设置线路属性并标记数据已修改。 */
 export function setLineAttr(lineId: string, key: string, value: any) {
   const line = getLine(store.data, lineId);
   if (!line) return;
@@ -386,6 +396,7 @@ export function setLineAttr(lineId: string, key: string, value: any) {
   touch();
 }
 
+/** 设置方向属性并标记数据已修改。 */
 export function setDirAttr(lineId: string, dirIdx: number, key: string, value: any) {
   const dir = getDir(store.data, lineId, dirIdx);
   if (!dir) return;
@@ -394,6 +405,7 @@ export function setDirAttr(lineId: string, dirIdx: number, key: string, value: a
   touch();
 }
 
+/** 为线路新增一个空方向。 */
 export function addDirection(lineId: string) {
   const line = getLine(store.data, lineId);
   if (!line) return;
@@ -407,6 +419,7 @@ export function addDirection(lineId: string) {
   touch();
 }
 
+/** 删除线路指定下标的方向。 */
 export function deleteDirection(lineId: string, dirIdx: number) {
   const line = getLine(store.data, lineId);
   if (!line || line.direction.length <= 1) {
@@ -420,6 +433,7 @@ export function deleteDirection(lineId: string, dirIdx: number) {
   touch();
 }
 
+/** 新增线路，返回新线路 ID；重名时返回 null。 */
 export function addLine(name: string, color: string, openYear: number): string | null {
   const data = store.data;
   let id = "N1";
@@ -441,6 +455,7 @@ export function addLine(name: string, color: string, openYear: number): string |
 
 // ---------------------------------------------------------------- segment_types（高架/地面）
 
+/** 为区间设置分段类型，并尽量同步镜像方向。 */
 export function addSegment(lineId: string, dirIdx: number, from: string, to: string, segType: string) {
   const dir = getDir(store.data, lineId, dirIdx);
   if (!dir) return;
@@ -462,6 +477,7 @@ export function addSegment(lineId: string, dirIdx: number, from: string, to: str
   touch();
 }
 
+/** 删除区间分段配置。 */
 export function removeSegment(lineId: string, dirIdx: number, segIdx: number) {
   const dir = getDir(store.data, lineId, dirIdx);
   if (!dir || !dir.segment_types) return;
@@ -477,6 +493,7 @@ export function removeSegment(lineId: string, dirIdx: number, segIdx: number) {
   touch();
 }
 
+/** 设置区间分段的形状参数。 */
 export function setSegmentAttr(lineId: string, dirIdx: number, segIdx: number, key: "type" | "r0" | "r1", value: any) {
   const dir = getDir(store.data, lineId, dirIdx);
   if (!dir?.segment_types?.[segIdx]) return;
@@ -487,6 +504,7 @@ export function setSegmentAttr(lineId: string, dirIdx: number, segIdx: number, k
 
 // ---------------------------------------------------------------- waypoints（关键点）
 
+/** 在指定站后新增一个几何控制点。 */
 export function addWaypointPoint(lineId: string, dirIdx: number, after: string, lon: number, lat: number) {
   const dir = getDir(store.data, lineId, dirIdx);
   if (!dir) return;
@@ -500,6 +518,7 @@ export function addWaypointPoint(lineId: string, dirIdx: number, after: string, 
   touch();
 }
 
+/** 修改几何控制点的坐标。 */
 export function setWaypointPoint(lineId: string, dirIdx: number, wpIdx: number, ptIdx: number, lon: number, lat: number, silent = false) {
   const dir = getDir(store.data, lineId, dirIdx);
   const wp = dir?.waypoints?.[wpIdx];
@@ -508,6 +527,7 @@ export function setWaypointPoint(lineId: string, dirIdx: number, wpIdx: number, 
   if (!silent) touch();
 }
 
+/** 删除几何控制点。 */
 export function removeWaypointPoint(lineId: string, dirIdx: number, wpIdx: number, ptIdx: number) {
   const dir = getDir(store.data, lineId, dirIdx);
   const wp = dir?.waypoints?.[wpIdx];
@@ -541,6 +561,7 @@ export function setTangent(lineId: string, dirIdx: number, name: string, dLon: n
   if (!silent) touch();
 }
 
+/** 清除站点处的切线覆盖。 */
 export function clearTangent(lineId: string, dirIdx: number, name: string) {
   const dir = getDir(store.data, lineId, dirIdx);
   if (dir?.tangents) {
@@ -566,6 +587,7 @@ export function recomputeNextAllDirs(lineId: string, dirIdx: number, name: strin
 
 // ---------------------------------------------------------------- 全局自动补齐
 
+// 非末站的 next 为空会导致该区间禁行，因此补的是直线距离乘系数，仅作兜底。
 /** 一键补齐所有方向缺失的 next（直线 × next 系数，与插站/重算同口径）。
  *  pending 站间距同样按坐标计算；两端点站（末站）不补。 */
 export function fixNullNextAll(): number {

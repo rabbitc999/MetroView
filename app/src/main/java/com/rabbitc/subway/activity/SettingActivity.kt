@@ -43,6 +43,11 @@ class SettingActivity : AppCompatActivity() {
     private lateinit var walkInflateInput: EditText
     private lateinit var homeStatus: TextView
 
+    /**
+     * Activity/组件生命周期回调：创建时初始化视图、数据绑定与监听器。
+     *
+     * @param savedInstanceState 保存的实例状态
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         title = "设置"
@@ -84,10 +89,16 @@ class SettingActivity : AppCompatActivity() {
 
     // ==================== 更新检查 ====================
 
+    /**
+     * 配置更新检查。
+     */
     private fun setupUpdateCheck() {
         val switch = findViewById<SwitchCompat>(R.id.settingUpdateSwitch)
         val status = findViewById<TextView>(R.id.settingUpdateStatus)
         switch.isChecked = UpdateChecker.isEnabled(this)
+        /**
+         * 刷新页面展示。
+         */
         fun render() {
             status.text = if (switch.isChecked) {
                 "开启 · 启动时一天最多查一次，只读版本号"
@@ -104,6 +115,9 @@ class SettingActivity : AppCompatActivity() {
 
     // ==================== 住处设置 ====================
 
+    /**
+     * 配置住处设置。
+     */
     private fun setupHomeSettings() {
         homeAddressInput = findViewById(R.id.settingHomeAddress)
         homeStationInput = findViewById(R.id.settingHomeStation)
@@ -126,6 +140,9 @@ class SettingActivity : AppCompatActivity() {
         findViewById<View>(R.id.settingHomeAddressBtn).setOnClickListener { resolveHomeByAddress() }
     }
 
+    /**
+     * 请求住处定位。
+     */
     private fun requestHomeGps() {
         if (!LocationHelper.hasLocationPermission(this)) {
             ActivityCompat.requestPermissions(this,
@@ -137,6 +154,12 @@ class SettingActivity : AppCompatActivity() {
         homeStatus.text = "正在获取 GPS..."
         LocationHelper.getCurrentLocation(this, LocationHelper.LOCATION_TIMEOUT_MS,
             object : LocationHelper.OnLocationResult {
+                /**
+                 * 定位成功回调：经纬度为 WGS-84 坐标。
+                 *
+                 * @param longitude 经度（WGS-84）
+                 * @param latitude 纬度（WGS-84）
+                 */
                 override fun onLocation(longitude: Double, latitude: Double) {
                     // 统一 GCJ-02：和地址解析 / 站点坐标同口径
                     val gcj = CoordinateUtils.toGcj02IfInChina(longitude, latitude)
@@ -160,6 +183,11 @@ class SettingActivity : AppCompatActivity() {
                     }
                 }
 
+                /**
+                 * 错误回调：记录原因并向用户提示。
+                 *
+                 * @param reason 原因
+                 */
                 override fun onError(reason: String) {
                     runOnUiThread { homeStatus.text = "定位失败：$reason" }
                 }
@@ -205,6 +233,9 @@ class SettingActivity : AppCompatActivity() {
         }.start()
     }
 
+    /**
+     * 保存住处。
+     */
     private fun saveHome() {
         homePrefs().edit()
             .putString("home_address", homeAddressInput.text.toString().trim())
@@ -216,6 +247,9 @@ class SettingActivity : AppCompatActivity() {
         refreshHomeStatus()
     }
 
+    /**
+     * 刷新住处状态。
+     */
     private fun refreshHomeStatus() {
         val station = homePrefs().getString("home_station", "").orEmpty()
         homeStatus.text = if (station.isBlank()) {
@@ -225,8 +259,14 @@ class SettingActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 返回住处配置的 SharedPreferences。
+     */
     private fun homePrefs() = getSharedPreferences("commute_settings", MODE_PRIVATE)
 
+    /**
+     * 权限申请结果回调：授权后继续对应操作，拒绝时给出提示。
+     */
     override fun onRequestPermissionsResult(
         requestCode: Int,
         permissions: Array<out String>,
@@ -242,6 +282,9 @@ class SettingActivity : AppCompatActivity() {
 
     // ==================== Key / 未来模式 ====================
 
+    /**
+     * 配置未来模式。
+     */
     private fun setupFutureMode() {
         futureSwitch.isChecked = FutureMode.isEnabled()
         refreshFutureStatus()
@@ -256,6 +299,9 @@ class SettingActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 配置配置card。
+     */
     private fun setupConfigCard() {
         val pathView = findViewById<TextView>(R.id.configFilePath)
         val file = ConfigStore.file(this)
@@ -267,6 +313,9 @@ class SettingActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 配置antiaddiction。
+     */
     private fun setupAntiAddiction() {
         antiSwitch.isChecked = AntiAddictionMode.isEnabled()
         refreshAntiStatus()
@@ -281,6 +330,9 @@ class SettingActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 刷新anti状态。
+     */
     private fun refreshAntiStatus() {
         antiStatus.text = if (AntiAddictionMode.isEnabled()) {
             "已开启 · 随机 / 最长路线最长 4 小时"
@@ -289,6 +341,9 @@ class SettingActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 配置虚拟换乘。
+     */
     private fun setupVirtualTransfer() {
         virtualSwitch.isChecked = VirtualTransferMode.isEnabled()
         refreshVirtualTransferStatus()
@@ -303,6 +358,9 @@ class SettingActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 刷新虚拟换乘状态。
+     */
     private fun refreshVirtualTransferStatus() {
         virtualStatus.text = if (VirtualTransferMode.isEnabled()) {
             "已开启 · 规划时允许异名站之间的站外步行换乘"
@@ -311,6 +369,9 @@ class SettingActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 刷新未来状态。
+     */
     private fun refreshFutureStatus() {
         futureStatus.text = if (FutureMode.isEnabled()) {
             "已开启 · 规划时包含未开通线路与远期站点"
@@ -319,10 +380,19 @@ class SettingActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * preferences。
+     */
     private fun preferences() = getSharedPreferences("amap_settings", MODE_PRIVATE)
 
+    /**
+     * 当前键。
+     */
     private fun currentKey(): String = preferences().getString("amap_api_key", "").orEmpty()
 
+    /**
+     * 保存键。
+     */
     private fun saveKey() {
         val key = keyInput.text.toString().trim()
         preferences().edit().putString("amap_api_key", key).apply()
@@ -332,6 +402,9 @@ class SettingActivity : AppCompatActivity() {
         Toast.makeText(this, if (key.isEmpty()) "已清空 API Key" else "API Key 已保存", Toast.LENGTH_SHORT).show()
     }
 
+    /**
+     * 清空键。
+     */
     private fun clearKey() {
         preferences().edit().remove("amap_api_key").apply()
         keyInput.setText("")
@@ -339,6 +412,9 @@ class SettingActivity : AppCompatActivity() {
         Toast.makeText(this, "已清空 API Key", Toast.LENGTH_SHORT).show()
     }
 
+    /**
+     * 刷新状态。
+     */
     private fun refreshStatus() {
         val key = currentKey()
         statusView.text = if (key.isBlank()) {
@@ -348,6 +424,11 @@ class SettingActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * mask键。
+     *
+     * @param key 键
+     */
     private fun maskKey(key: String): String {
         return if (key.length <= 10) "${key.length} 位" else "${key.take(6)}***${key.takeLast(4)}"
     }

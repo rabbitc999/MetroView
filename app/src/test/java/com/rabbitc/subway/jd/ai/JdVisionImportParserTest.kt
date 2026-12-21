@@ -7,6 +7,9 @@ import org.junit.Test
 /** 图片导入的结构化字段解析：公司、地址、薪资、标签都要从模型 JSON 落进 JdFields。 */
 class JdVisionImportParserTest {
 
+    /**
+     * parses。
+     */
     @Test
     fun `parses company address and structured fields from model json`() {
         val output = """
@@ -72,6 +75,9 @@ class JdVisionImportParserTest {
         assertTrue(result.rawText.contains("安克创新"))
     }
 
+    /**
+     * 把原始数据解析为内部模型。
+     */
     @Test
     fun `missing raw text is rebuilt from structured fields`() {
         val result = JdVisionImportParser.parse(
@@ -83,6 +89,9 @@ class JdVisionImportParserTest {
         assertTrue(result.rawText.contains("南山区科技园"))
     }
 
+    /**
+     * local。
+     */
     @Test
     fun `local address extraction fills a null model address`() {
         val output = """
@@ -92,6 +101,9 @@ class JdVisionImportParserTest {
         assertEquals("深圳市南山区科技园 1 栋", result.fields.address)
     }
 
+    /**
+     * address。
+     */
     @Test
     fun `address fills missing city district and area`() {
         val output = """
@@ -103,6 +115,9 @@ class JdVisionImportParserTest {
         assertEquals("雪花科创城", result.fields.area)
     }
 
+    /**
+     * 把原始数据解析为内部模型。
+     */
     @Test
     fun `non json output falls back to local text parser`() {
         val text = "Android 开发工程师\n公司：某某科技\n薪资：20-30K\n深圳·南山区"

@@ -22,6 +22,7 @@ OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "osm_j
 
 
 def dump(rel_id):
+    """把关系数据按指定格式写出，便于人工检查。"""
     q = ('[out:json][timeout:90];rel(%d);out body;>;out skel qt;' % rel_id)
     els = ov.query(q, tries=2)
     rel = None

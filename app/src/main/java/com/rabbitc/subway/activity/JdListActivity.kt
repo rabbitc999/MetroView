@@ -29,6 +29,11 @@ class JdListActivity : AppCompatActivity() {
 
     private var records: List<JdRecord> = emptyList()
 
+    /**
+     * Activity/组件生命周期回调：创建时初始化视图、数据绑定与监听器。
+     *
+     * @param savedInstanceState 保存的实例状态
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_jd_list)
@@ -65,12 +70,18 @@ class JdListActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 生命周期回调：界面回到前台时恢复状态或刷新数据。
+     */
     override fun onResume() {
         super.onResume()
         reload()
         refreshHomeHint()
     }
 
+    /**
+     * reload。
+     */
     private fun reload() {
         JdUi.bg {
             val list = JdStores.records(this).all()
@@ -83,6 +94,9 @@ class JdListActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 刷新住处提示。
+     */
     private fun refreshHomeHint() {
         val p = getSharedPreferences("commute_settings", MODE_PRIVATE)
         val station = p.getString("home_station", "").orEmpty().trim()
@@ -94,6 +108,11 @@ class JdListActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 显示状态对话框。
+     *
+     * @param record 记录 参数
+     */
     private fun showStatusDialog(record: JdRecord) {
         val items = JdRecord.ALL_STATUS.toTypedArray()
         AlertDialog.Builder(this)

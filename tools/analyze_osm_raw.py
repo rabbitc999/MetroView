@@ -38,10 +38,12 @@ MOJIBAKE = re.compile(r"[ÂÃÎÐÑ][\u0080-\u00ff]|å[\u0080-\u00ff]{3}|æ[\u00
 
 
 def is_mojibake(s: str) -> bool:
+    """检测字符串是否出现 UTF-8 被误解码的乱码。"""
     return bool(s) and bool(MOJIBAKE.search(s))
 
 
 def haversine(a, b):
+    """两点球面直线距离，单位 km。"""
     import math
     lon1, lat1 = a
     lon2, lat2 = b
@@ -54,6 +56,7 @@ def haversine(a, b):
 
 
 def analyze(name: str, path: str) -> dict:
+    """分析 OSM 原始数据质量，输出乱码、站点与关系统计。"""
     with open(path, "rb") as fp:
         raw = fp.read()
     mojibake_bytes = raw.count(b"\xc3\xaf\xc2\xbc\xc2\x9a") + raw.count(b"\xc3\xa3\xc2\xa2")
@@ -124,6 +127,7 @@ def analyze(name: str, path: str) -> dict:
         return out
 
     def route_geometry(rel):
+        """把 relation 的 way 几何拼成折线。"""
         pts = []
         for seg in rel_members(rel):
             if pts and seg[0] == pts[-1]:
@@ -284,6 +288,7 @@ def analyze(name: str, path: str) -> dict:
 
 
 def main():
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     out_path = None
     args = sys.argv[1:]
     if "--out" in args:

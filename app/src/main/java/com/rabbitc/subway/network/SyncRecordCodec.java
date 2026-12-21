@@ -24,11 +24,20 @@ public final class SyncRecordCodec {
             this.message = message;
         }
 
+        /**
+         * fail。
+         *
+         * @param message 消息
+         * @return Result 实例
+         */
         static Result fail(String message) {
             return new Result(false, message);
         }
     }
 
+    /**
+     * 创建 SyncRecordCodec 实例，初始化内部状态。
+     */
     private SyncRecordCodec() {
     }
 

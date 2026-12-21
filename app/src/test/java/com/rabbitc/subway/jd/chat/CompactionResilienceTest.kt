@@ -19,9 +19,18 @@ import java.io.File
  */
 class CompactionResilienceTest {
 
+    /**
+     * temp日志。
+     */
     private fun tempLog(): EventLog =
         EventLog(File.createTempFile("jdresilience", ".jsonl").also { it.delete() })
 
+    /**
+     * 历史日志。
+     *
+     * @param pairs pairs 参数
+     * @param chars chars 参数
+     */
     private fun historyLog(pairs: Int = 4, chars: Int = 100): EventLog {
         val log = tempLog()
         log.append(SessionEvent.SYSTEM, ChatMsg("system", "系统"), SurfaceOp.append())
@@ -32,22 +41,40 @@ class CompactionResilienceTest {
         return log
     }
 
+    /**
+     * compactpolicy。
+     */
     private fun compactPolicy() = CompactPolicy(
         windowTokens = 1000, outputReserve = 100, headroomTokens = 0,
         thresholdRatio = 1.0, retainRatio = 0.02,
     )
 
+    /**
+     * enginepolicy。
+     */
     private fun enginePolicy() = CompactPolicy(
         windowTokens = 10_000, outputReserve = 100, headroomTokens = 0,
         thresholdRatio = 1.0, retainRatio = 0.02,
     )
 
+    /**
+     * fake客户端。
+     */
     private class FakeClient(
         private val onComplete: (List<AiClient.Message>) -> String = { "短摘要" },
         private val onStream: (Int, List<AiClient.Message>) -> String,
     ) : AiClient() {
         var streamCalls = 0
+        /**
+         * 标记任务完成并收尾。
+         *
+         * @param endpoint endpoint 参数
+         * @param messages messages 参数
+         */
         override fun complete(endpoint: AiConfig, messages: List<Message>): String = onComplete(messages)
+        /**
+         * 流式调用聊天接口并回调增量文本。
+         */
         override fun streamChat(
             endpoint: AiConfig,
             messages: List<Message>,
@@ -58,14 +85,26 @@ class CompactionResilienceTest {
         }
     }
 
+    /**
+     * 图片store。
+     */
     private fun imageStore(): ChatImageStore =
         ChatImageStore(File.createTempFile("jdimg", "").also { it.delete(); it.mkdirs() })
 
+    /**
+     * jd。
+     */
     @Test
     fun `JD-CHAT-001 summary failure releases lock and leaves surface untouched`() {
         val log = historyLog()
         val before = foldSurface(log.events)
         val client = object : AiClient() {
+            /**
+             * 标记任务完成并收尾。
+             *
+             * @param endpoint endpoint 参数
+             * @param messages messages 参数
+             */
             override fun complete(endpoint: AiConfig, messages: List<Message>): String =
                 throw IllegalStateException("summarizer down")
         }
@@ -81,10 +120,19 @@ class CompactionResilienceTest {
         assertEquals("失败不能改可见视图", before, foldSurface(log.events))
     }
 
+    /**
+     * jd。
+     */
     @Test
     fun `JD-CHAT-002 summary not shorter is rejected without checkpoint`() {
         val log = historyLog()
         val client = object : AiClient() {
+            /**
+             * 标记任务完成并收尾。
+             *
+             * @param endpoint endpoint 参数
+             * @param messages messages 参数
+             */
             override fun complete(endpoint: AiConfig, messages: List<Message>): String = "x".repeat(50_000)
         }
 
@@ -97,11 +145,20 @@ class CompactionResilienceTest {
         assertFalse(log.events.any { it.surfaceOp?.op == "replace" })
     }
 
+    /**
+     * jd。
+     */
     @Test
     fun `JD-CHAT-003 crash leaves start lock and blocks a second compaction`() {
         val log = historyLog()
         val crashed = log.append(SessionEvent.COMPACT_START, turn = 9)
         val client = object : AiClient() {
+            /**
+             * 标记任务完成并收尾。
+             *
+             * @param endpoint endpoint 参数
+             * @param messages messages 参数
+             */
             override fun complete(endpoint: AiConfig, messages: List<Message>): String = "短摘要"
         }
         val engine = CompactionEngine(log, client, AiConfig(provider = "deepseek", model = "deepseek-chat"), compactPolicy())
@@ -119,6 +176,9 @@ class CompactionResilienceTest {
         assertEquals("deepseek-chat", summary.model)
     }
 
+    /**
+     * jd。
+     */
     @Test
     fun `JD-CHAT-004 repeated overflow retries once then propagates`() = runBlocking {
         val log = historyLog()
@@ -138,6 +198,9 @@ class CompactionResilienceTest {
         assertEquals("失败不能新增 assistant", assistantsBefore, log.events.count { it.type == SessionEvent.ASSISTANT })
     }
 
+    /**
+     * jd。
+     */
     @Test
     fun `JD-CHAT-005 transient error after overflow is not swallowed by retry`() = runBlocking {
         val log = historyLog()
@@ -156,6 +219,9 @@ class CompactionResilienceTest {
         assertNull(log.activeLock())
     }
 
+    /**
+     * jd。
+     */
     @Test
     fun `JD-CHAT-006 blank answer still produces one assistant event`() = runBlocking {
         val log = tempLog()
@@ -169,6 +235,9 @@ class CompactionResilienceTest {
         assertEquals(answer, log.events.last().message!!.text)
     }
 
+    /**
+     * jd。
+     */
     @Test
     fun `JD-CHAT-007 compaction never cuts through an open tool pair`() {
         val log = tempLog()
@@ -187,6 +256,12 @@ class CompactionResilienceTest {
             thresholdRatio = 1.0, retainRatio = 0.022,
         )
         val client = object : AiClient() {
+            /**
+             * 标记任务完成并收尾。
+             *
+             * @param endpoint endpoint 参数
+             * @param messages messages 参数
+             */
             override fun complete(endpoint: AiConfig, messages: List<Message>): String = "短摘要"
         }
 

@@ -34,14 +34,30 @@ public class DragTipView extends FrameLayout {
     private float startY;
     private final int touchSlop;
 
+    /**
+     * 创建 DragTipView 实例，初始化内部状态。
+     *
+     * @param context 上下文
+     */
     public DragTipView(Context context) {
         this(context, null);
     }
 
+    /**
+     * 创建 DragTipView 实例，初始化内部状态。
+     *
+     * @param context 上下文
+     */
     public DragTipView(Context context, @Nullable AttributeSet attrs) {
         this(context, attrs, 0);
     }
 
+    /**
+     * 创建 DragTipView 实例，初始化内部状态。
+     *
+     * @param context 上下文
+     * @param defStyleAttr defstyleattr 参数
+     */
     public DragTipView(Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
         touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
@@ -52,6 +68,9 @@ public class DragTipView extends FrameLayout {
         this.listener = listener;
     }
 
+    /**
+     * 响应attached转为window。
+     */
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
@@ -59,6 +78,12 @@ public class DragTipView extends FrameLayout {
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
     }
 
+    /**
+     * 响应触摸event。
+     *
+     * @param event event 参数
+     * @return 是否满足条件
+     */
     @SuppressLint("ClickableViewAccessibility")
     @Override
     public boolean onTouchEvent(MotionEvent event) {
@@ -96,16 +121,34 @@ public class DragTipView extends FrameLayout {
         }
     }
 
+    /**
+     * parentwidth。
+     *
+     * @return 计算得到的浮点数值
+     */
     private float parentWidth() {
         ViewGroup parent = (ViewGroup) getParent();
         return parent != null ? parent.getWidth() : getWidth();
     }
 
+    /**
+     * parentheight。
+     *
+     * @return 计算得到的浮点数值
+     */
     private float parentHeight() {
         ViewGroup parent = (ViewGroup) getParent();
         return parent != null ? parent.getHeight() : getHeight();
     }
 
+    /**
+     * clamp。
+     *
+     * @param value 值
+     * @param min min 参数
+     * @param max max 参数
+     * @return 计算得到的浮点数值
+     */
     private static float clamp(float value, float min, float max) {
         if (max < min) return min;
         return Math.max(min, Math.min(max, value));

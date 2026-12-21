@@ -87,6 +87,7 @@ def base(s: str) -> str:
 
 
 def fetch_station_lists() -> dict:
+    """抓取高德线路页的站序，失败时读取本地缓存。"""
     try:
         import requests
         text = requests.get(AMAP_URL, timeout=25,
@@ -128,6 +129,7 @@ def fetch_station_lists() -> dict:
 
 
 def hav_km(lon1, lat1, lon2, lat2) -> float:
+    """两点球面距离（km），按 WGS-84 经纬度近似。"""
     r = 6371008.8
     p1, p2 = math.radians(lat1), math.radians(lat2)
     dp, dl = p2 - p1, math.radians(lon2 - lon1)
@@ -164,12 +166,14 @@ def load_osm():
 
 
 def rel_stops(rel):
+    """提取 relation 的 stop 成员坐标。"""
     return [(m["lat"], m["lon"]) for m in rel.get("members", [])
             if m.get("type") == "node" and str(m.get("role") or "").startswith("stop")
             and m.get("lat") is not None]
 
 
 def pick_relation(ref, count, name_hint, rels):
+    """按参考值、站数和坐标重合度挑选最合适的 OSM relation。"""
     cands = []
     for r in rels:
         t = r.get("tags") or {}
@@ -221,6 +225,7 @@ def build_sequence(names, coord, stops, use_override=True):
 
 
 def make_direction(lid, idx, seq, city, loop=False):
+    """根据站序与坐标生成方向对象（含里程与几何）。"""
     names = [n for n, _ in seq]
     pts = [p for _, p in seq]
     st = []
@@ -244,12 +249,15 @@ def make_direction(lid, idx, seq, city, loop=False):
 
 
 def build():
+    """读取站点清单与 OSM 数据，构建并写出城市地图 JSON。"""
+    # 郑州与许昌站混在同一线网，需按站名清单给每站标注所属城市。
     lists = fetch_station_lists()
     coord, rels = load_osm()
     with open(os.path.join(MAP_DIR, "上海地铁.json"), encoding="utf-8") as f:
         template = json.load(f)
 
     def city_of(nm):
+        """按站名清单判断站点所属城市。"""
         return "许昌" if nm in XUCHANG_STATIONS else "郑州"
 
     station_coords = collections.defaultdict(list)
@@ -321,6 +329,7 @@ def build():
     price["segments"] = [{"rangeStart": a, "rangeEnd": b, "fare": f}
                          for a, b, f in FARE_SEGMENTS]
     price["specialLines"] = []
+    # 计价系统写进地图后，App 按 fare_system 分段结算票价。
     price["systems"] = [{"id": "metro", "name": "轨道交通", "mode": "ladder",
                          "combine": True,
                          "note": "郑州地铁线网统一按里程分段计价，起步 2 元含 6 公里，"

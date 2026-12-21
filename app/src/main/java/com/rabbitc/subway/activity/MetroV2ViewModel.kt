@@ -11,6 +11,9 @@ import com.rabbitc.subway.utils.CoordinateUtils
 import com.rabbitc.subway.utils.LocationHelper
 import com.rabbitc.subway.utils.TextMatchUtils
 
+/**
+ * 地铁v2视图model。
+ */
 class MetroV2ViewModel : ViewModel() {
     private var root: JsonObject? = null
     val mapName = MutableLiveData<String>()
@@ -19,12 +22,24 @@ class MetroV2ViewModel : ViewModel() {
     val laps = MutableLiveData<List<Lap>>(emptyList())
     private var lastLapMillis = 0L
 
+    /**
+     * 圈/段。
+     */
     data class Lap(val target: Target, val seconds: Double, val cumulativeMillis: Long)
 
+    /**
+     * timing。
+     */
     data class Timing(val started: Long? = null, val elapsed: Long? = null, val offset: Long = 0)
+    /**
+     * measurement。
+     */
     enum class Measurement(val field: String) {
         RUN("run_time_seconds"), TRANSFER("time")
     }
+    /**
+     * 目标。
+     */
     data class Target(
         val kind: Measurement,
         val group: String,
@@ -43,6 +58,12 @@ class MetroV2ViewModel : ViewModel() {
             .takeIf { it != group && it.isNotBlank() } ?: group
     }
 
+    /**
+     * 打开并载入指定数据。
+     *
+     * @param name 名称
+     * @param json  JSON 文本
+     */
     fun open(name: String, json: String) {
         root = MetroV2.parse(json).deepCopy()
         mapName.value = name
@@ -52,14 +73,29 @@ class MetroV2ViewModel : ViewModel() {
         lastLapMillis = 0
     }
 
+    /**
+     * 地图。
+     */
     private fun map() = requireNotNull(root) { "请先选择内置地图" }
     private val gson = GsonBuilder().setPrettyPrinting().create()
 
     // kind 可为空：旧会话中的“停站”类型已移除，Gson 会把它反序列化为 null。
+    /**
+     * 目标键。
+     */
     data class TargetKey(val kind: Measurement?, val group: String, val label: String, val index: Int)
+    /**
+     * 样本。
+     */
     data class Sample(val target: TargetKey, val seconds: Double, val cumulativeMillis: Long)
+    /**
+     * session。
+     */
     data class Session(val asset: String, val target: TargetKey?, val samples: List<Sample>,
                        val elapsed: Long, val lastMark: Long)
+    /**
+     * change。
+     */
     data class Change(val target: Target, val samples: List<Double>) {
         val median: Double get() {
             val sorted = samples.sorted()
@@ -67,14 +103,27 @@ class MetroV2ViewModel : ViewModel() {
         }
     }
 
+    /**
+     * 键。
+     */
     private fun Target.key() = TargetKey(kind, group, label, index)
 
+    /**
+     * snapshot。
+     *
+     * @param asset asset 参数
+     */
     fun snapshot(asset: String): String = gson.toJson(Session(asset, target.value?.key(),
         laps.value.orEmpty().map { Sample(it.target.key(), it.seconds, it.cumulativeMillis) },
         timing.value?.let { clock ->
             clock.started?.let { SystemClock.elapsedRealtime() - it + clock.offset } ?: clock.elapsed
         } ?: 0L, lastLapMillis))
 
+    /**
+     * 恢复。
+     *
+     * @param session session 参数
+     */
     fun restore(session: Session) {
         val index = Measurement.entries.flatMap(::targets).associateBy { it.key() }
         target.value = index[session.target]
@@ -85,10 +134,18 @@ class MetroV2ViewModel : ViewModel() {
         }
     }
 
+    /**
+     * 变更。
+     */
     fun changes(): List<Change> = laps.value.orEmpty().groupBy { it.target.key() }.values.map {
         Change(it.first().target, it.map(Lap::seconds))
     }
 
+    /**
+     * 导出数据。
+     *
+     * @param changes 变更 参数
+     */
     fun export(changes: List<Pair<Change, Double>>): String {
         val previous = changes.map { (change, _) -> change.target.data.get(change.target.kind.field) }
         try {
@@ -103,11 +160,23 @@ class MetroV2ViewModel : ViewModel() {
         }
     }
 
+    /**
+     * 地图城市。
+     */
     fun mapCity(): String? = map().string("key_city")
 
+    /**
+     * coverage。
+     */
     data class Coverage(val points: Map<String, Pair<Double, Double>>, val edges: List<CoverageEdge>)
+    /**
+     * coverage边。
+     */
     data class CoverageEdge(val start: String, val end: String, val samples: Int)
 
+    /**
+     * coverage。
+     */
     fun coverage(): Coverage {
         val counts = laps.value.orEmpty().groupingBy { it.target.key() }.eachCount()
         val edges = targets(Measurement.RUN).mapNotNull { target ->
@@ -125,6 +194,11 @@ class MetroV2ViewModel : ViewModel() {
         return Coverage(points, edges)
     }
 
+    /**
+     * 删除圈/段。
+     *
+     * @param index 索引
+     */
     fun removeLap(index: Int) {
         laps.value = laps.value.orEmpty().toMutableList().apply { removeAt(index) }
     }
@@ -138,6 +212,11 @@ class MetroV2ViewModel : ViewModel() {
         target.value = target.value
     }
 
+    /**
+     * 选择。
+     *
+     * @param selected 选中 参数
+     */
     fun select(selected: Target) {
         target.value = selected
     }
@@ -179,6 +258,9 @@ class MetroV2ViewModel : ViewModel() {
         return saved
     }
 
+    /**
+     * toggle计时器。
+     */
     fun toggleTimer() {
         check(target.value != null) { "请先选择测量对象" }
         val now = SystemClock.elapsedRealtime()
@@ -205,11 +287,17 @@ class MetroV2ViewModel : ViewModel() {
         return (total - lastLapMillis).coerceAtLeast(0L)
     }
 
+    /**
+     * 判断mark是否成立。
+     */
     fun canMark(): Boolean {
         val clock = timing.value ?: return false
         return target.value != null && (clock.started != null || (clock.elapsed ?: 0) > lastLapMillis)
     }
 
+    /**
+     * mark圈/段。
+     */
     fun markLap() {
         val selected = requireNotNull(target.value) { "请先选择测量对象" }
         val clock = requireNotNull(timing.value)
@@ -224,6 +312,12 @@ class MetroV2ViewModel : ViewModel() {
         clearTiming()
     }
 
+    /**
+     * 编辑圈/段。
+     *
+     * @param index 索引
+     * @param seconds 秒数
+     */
     fun editLap(index: Int, seconds: Double) {
         require(seconds.isFinite() && seconds > 0) { "请输入大于零的秒数" }
         val list = laps.value.orEmpty().toMutableList()
@@ -233,6 +327,9 @@ class MetroV2ViewModel : ViewModel() {
         target.value = target.value
     }
 
+    /**
+     * nexttargets。
+     */
     fun nextTargets(): List<Target> {
         val current = target.value ?: return emptyList()
         if (current.kind == Measurement.TRANSFER) {
@@ -257,9 +354,19 @@ class MetroV2ViewModel : ViewModel() {
         return suggestions.ifEmpty { allRuns.take(1) }
     }
 
+    /**
+     * targets。
+     *
+     * @param kind kind 参数
+     */
     fun targets(kind: Measurement): List<Target> = buildList {
         val document = map()
         val lines = document.getAsJsonObject("lines")
+        /**
+         * 线路名称。
+         *
+         * @param id 标识符
+         */
         fun lineName(id: String?): String {
             if (id == null) return "未知线路"
             val line = lines?.get(id)?.takeIf { it.isJsonObject }?.asJsonObject
@@ -346,6 +453,13 @@ class MetroV2ViewModel : ViewModel() {
         }
     }
 
+    /**
+     * 附近。
+     *
+     * @param longitude 经度（WGS-84）
+     * @param latitude 纬度（WGS-84）
+     * @param radius 半径
+     */
     fun nearby(longitude: Double, latitude: Double, radius: Double): List<LocationHelper.NearbyStation> {
         val center = CoordinateUtils.toGcj02IfInChina(longitude, latitude)
         return map().getAsJsonArray("stations").asList().mapNotNull { item ->

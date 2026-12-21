@@ -24,6 +24,9 @@ public final class ImageUtils {
     /** JPEG 压缩质量（0-100） */
     private static final int JPEG_QUALITY = 75;
 
+    /**
+     * 创建 ImageUtils 实例，初始化内部状态。
+     */
     private ImageUtils() {}
 
     /**

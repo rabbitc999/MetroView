@@ -14,6 +14,7 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "osm_deep.
 
 
 def load_city(path):
+    """读取城市 OSM JSON 并按节点/关系分类。"""
     data = json.load(open(path, encoding="utf-8"))
     els = data["elements"]
     nodes = {}
@@ -29,6 +30,7 @@ def load_city(path):
 
 
 def main():
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     out = {}
     all_names = defaultdict(list)   # 站名 -> [(城市, lat, lon)]
 
@@ -54,6 +56,7 @@ def main():
         import math
 
         def dist(a, b):
+            """计算两点距离（米），经纬度按局部平面近似。"""
             if None in (a[0], b[0]):
                 return 1e9
             return math.hypot((a[0] - b[0]) * 111.0, (a[1] - b[1]) * 95.0)

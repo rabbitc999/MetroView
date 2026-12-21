@@ -32,6 +32,9 @@ import java.io.File
  */
 class ResumePdfExporter {
 
+    /**
+     * 结果。
+     */
     data class Result(val file: File, val pages: Int)
 
     private val pageW = 595
@@ -57,6 +60,13 @@ class ResumePdfExporter {
         var canvas: Canvas = page.canvas
         var y = margin
 
+        /**
+         * 文本paint。
+         *
+         * @param size 大小 参数
+         * @param bold bold 参数
+         * @param color 颜色
+         */
         fun textPaint(size: Float, bold: Boolean = false, color: Int = Color.rgb(34, 34, 34)) =
             android.text.TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
                 textSize = size
@@ -76,6 +86,11 @@ class ResumePdfExporter {
             style = Paint.Style.FILL
         }
 
+        /**
+         * new分页ifneeded。
+         *
+         * @param height height 参数
+         */
         fun newPageIfNeeded(height: Float) {
             if (y + height > pageH - margin) {
                 doc.finishPage(page)
@@ -86,6 +101,11 @@ class ResumePdfExporter {
             }
         }
 
+        /**
+         * 绘制。
+         *
+         * @param layout 布局 参数
+         */
         fun draw(layout: StaticLayout) {
             newPageIfNeeded(layout.height.toFloat())
             canvas.save()
@@ -95,6 +115,9 @@ class ResumePdfExporter {
             y += layout.height + 2f
         }
 
+        /**
+         * 布局。
+         */
         fun layout(
             text: CharSequence,
             paint: android.text.TextPaint,
@@ -303,6 +326,11 @@ class ResumePdfExporter {
         else -> key
     }
 
+    /**
+     * 分页信息。
+     *
+     * @param no no 参数
+     */
     private fun pageInfo(no: Int) = PdfDocument.PageInfo.Builder(pageW, pageH, no).create()
 
     /** 先按绝对路径找，再按素材目录 + 文件名找。 */

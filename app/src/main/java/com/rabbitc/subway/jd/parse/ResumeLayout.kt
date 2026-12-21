@@ -14,7 +14,13 @@ package com.rabbitc.subway.jd.parse
  */
 object ResumeLayout {
 
+    /**
+     * block。
+     */
     sealed class Block {
+        /**
+         * 名称。
+         */
         data class Name(val text: String) : Block()
 
         /** 单字段头部（旧写法）。 */
@@ -23,15 +29,30 @@ object ResumeLayout {
         /** 多字段头部：一行放 2~3 个信息。 */
         data class MetaRow(val fields: List<MetaField>) : Block()
 
+        /**
+         * sectiontitle。
+         */
         data class SectionTitle(val text: String) : Block()
+        /**
+         * 条目title。
+         */
         data class ItemTitle(val title: String, val start: String?, val end: String?) : Block()
+        /**
+         * bullet。
+         */
         data class Bullet(val bold: String?, val text: String) : Block()
+        /**
+         * 标签行。
+         */
         data class TagRow(val tags: List<String>) : Block()
 
         /** 图片块：[ref] 为文件名或路径，[widthPercent] 为占正文宽度的百分比（默认 100）。 */
         data class Image(val ref: String, val alt: String?, val widthPercent: Int = 100) : Block()
     }
 
+    /**
+     * 元信息field。
+     */
     data class MetaField(val key: String, val value: String)
 
     /** 允许出现在头部的键（`theme` 等内部字段直接丢弃，不渲染）。 */
@@ -47,6 +68,11 @@ object ResumeLayout {
     /** 行内字段分隔符：`|` / `｜` / 两个以上空格。 */
     private val SEGMENT_SPLIT = Regex("""\s*[|｜]\s*""")
 
+    /**
+     * 把原始数据解析为内部模型。
+     *
+     * @param md md 参数
+     */
     fun parse(md: String): List<Block> {
         val out = ArrayList<Block>()
         val lines = md.lines().map { it.trimEnd() }

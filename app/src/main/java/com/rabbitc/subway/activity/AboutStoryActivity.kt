@@ -33,6 +33,11 @@ class AboutStoryActivity : AppCompatActivity() {
 
     private val prefs by lazy { getSharedPreferences("about_story", MODE_PRIVATE) }
 
+    /**
+     * Activity/组件生命周期回调：创建时初始化视图、数据绑定与监听器。
+     *
+     * @param savedInstanceState 保存的实例状态
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_about_story)
@@ -57,6 +62,9 @@ class AboutStoryActivity : AppCompatActivity() {
         if (saved > 0) scroll.post { scroll.scrollTo(0, saved) }
     }
 
+    /**
+     * 生命周期回调：界面让出前台时暂停耗时任务。
+     */
     override fun onPause() {
         super.onPause()
         prefs.edit().putInt(KEY_SCROLL, scroll.scrollY).apply()
@@ -64,6 +72,11 @@ class AboutStoryActivity : AppCompatActivity() {
 
     // ==================== 渲染 ====================
 
+    /**
+     * 刷新页面展示。
+     *
+     * @param blocks blocks 参数
+     */
     private fun render(blocks: List<AboutStory.Block>) {
         val box = findViewById<LinearLayout>(R.id.storyBox)
         box.removeAllViews()
@@ -156,6 +169,9 @@ class AboutStoryActivity : AppCompatActivity() {
         return (12f * avail / widest).coerceAtLeast(9f)
     }
 
+    /**
+     * 规则条目数据模型。
+     */
     private fun rule() = View(this).apply {
         setBackgroundColor(color(R.color.qq_line))
         layoutParams = LinearLayout.LayoutParams(MATCH, dp(1)).apply {
@@ -211,6 +227,9 @@ class AboutStoryActivity : AppCompatActivity() {
         return sb
     }
 
+    /**
+     * 返回展示用的文本。
+     */
     private fun text(
         content: CharSequence,
         size: Float,
@@ -234,7 +253,17 @@ class AboutStoryActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 颜色。
+     *
+     * @param res res 参数
+     */
     private fun color(res: Int): Int = getColor(res)
+    /**
+     * 把 dp 密度无关尺寸换算为屏幕像素。
+     *
+     * @param v v 参数
+     */
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 
     companion object {

@@ -2,6 +2,7 @@
 import { reactive } from "vue";
 import { scheduleRefresh } from "./editor/mapHost";
 
+/** 编辑器当前的选中对象类型（站点/站台/线路/控制点/切线）。 */
 export type Selection =
   | { kind: "station"; name: string }
   | { kind: "platform"; name: string; lineId: string }
@@ -10,11 +11,13 @@ export type Selection =
   | { kind: "tangent"; lineId: string; dirIdx: number; name: string }
   | null;
 
+/** 编辑器当前的地图点选模式（区间/新增控制点）。 */
 export type PickMode =
   | { kind: "segment"; lineId: string; dirIdx: number; from: string | null; segType: string }
   | { kind: "wp-add"; lineId: string; dirIdx: number; after: string }
   | null;
 
+/** 编辑器全局响应式状态的类型定义。 */
 export interface Store {
   filePath: string | null; // 后端绝对路径（正斜杠）
   fileName: string | null;
@@ -64,6 +67,7 @@ export function detectIndent(text: string): number {
 }
 
 let toastTimer: number | undefined;
+/** 显示短暂提示消息，并自动清除。 */
 export function showToast(msg: string, ms = 2600) {
   store.toast = msg;
   clearTimeout(toastTimer);
@@ -76,6 +80,7 @@ export function touch() {
   scheduleRefresh();
 }
 
+/** 保存成功后清除脏标记。 */
 export function markSaved() {
   store.dirty = false;
 }

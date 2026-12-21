@@ -41,14 +41,40 @@ public class TcpSyncServer {
 
     /** 回调都在主线程。 */
     public interface Callback {
+        /**
+         * 监听启动成功。
+         *
+         * @param port 实际绑定的端口
+         */
         void onStarted(int port);
 
+        /**
+         * 错误回调：记录原因并向用户提示。
+         *
+         * @param message 消息
+         */
         void onError(String message);
 
+        /**
+         * 对端连接建立回调。
+         *
+         * @param peerName 对端名称 参数
+         * @param peerIp 对端ip 参数
+         */
         void onPeerConnected(String peerName, String peerIp);
 
+        /**
+         * 对端连接断开回调。
+         *
+         * @param reason 原因
+         */
         void onPeerDisconnected(String reason);
 
+        /**
+         * 日志回调：追加一条运行日志。
+         *
+         * @param message 消息
+         */
         void onLog(String message);
     }
 
@@ -61,6 +87,12 @@ public class TcpSyncServer {
     private volatile Socket peerSocket;
     private Thread acceptThread;
 
+    /**
+     * 创建 TcpSyncServer 实例，初始化内部状态。
+     *
+     * @param context 上下文
+     * @param callback 回调
+     */
     public TcpSyncServer(Context context, Callback callback) {
         this.context = context.getApplicationContext();
         this.callback = callback;
@@ -104,6 +136,11 @@ public class TcpSyncServer {
         serverSocket = null;
     }
 
+    /**
+     * 判断running是否成立。
+     *
+     * @return 是否满足条件
+     */
     public boolean isRunning() {
         return running.get();
     }
@@ -116,6 +153,11 @@ public class TcpSyncServer {
 
     // ======================== 监听与握手 ========================
 
+    /**
+     * 监听线程主循环：接受对端连接并独占处理，断开后再回到等待状态。
+     *
+     * @param port 实际监听端口，仅用于日志提示
+     */
     private void acceptLoop(int port) {
         notifyLog("正在监听 " + port + "，等另一台设备连过来");
         while (running.get()) {
@@ -126,6 +168,7 @@ public class TcpSyncServer {
                 if (running.get()) notifyLog("等待连接中断: " + e.getMessage());
                 break;
             }
+            // 同一时刻只服务一个对端：并发合并会破坏「先推后拉」的对称性
             if (hasPeer()) {
                 notifyLog("已有设备连接，拒绝新的连接");
                 closeQuietly(socket);
@@ -144,7 +187,14 @@ public class TcpSyncServer {
         }
     }
 
+    /**
+     * 完成一次同步会话：握手 → 推送本机记录 → 请求对端记录 → 收发循环。
+     *
+     * @param socket 已建立的连接
+     * @throws IOException 连接中断或读写失败时抛出，由调用方清理资源
+     */
     private void serve(Socket socket) throws IOException {
+        // 关掉 Nagle：同步帧较小，攒包会明显拖慢握手与记录推送
         socket.setTcpNoDelay(true);
         DataInputStream input = new DataInputStream(socket.getInputStream());
         DataOutputStream output = new DataOutputStream(socket.getOutputStream());
@@ -187,6 +237,13 @@ public class TcpSyncServer {
         }
     }
 
+    /**
+     * 按协议类型分发一帧消息：ping/pong、记录推送、同步结果与断连通知。
+     *
+     * @param payload 已去掉长度头的完整帧
+     * @param output 用于回包的输出流
+     * @throws IOException 回包写入失败时抛出
+     */
     private void handle(byte[] payload, DataOutputStream output) throws IOException {
         byte type = payload[0];
         switch (type) {
@@ -248,6 +305,11 @@ public class TcpSyncServer {
         return null;
     }
 
+    /**
+     * 取本机设备型号作为握手时广播的昵称，空值回落到 "Android"。
+     *
+     * @return 对端日志里显示的本机名称
+     */
     private String localName() {
         String model = Build.MODEL == null ? "Android" : Build.MODEL.trim();
         return model.isEmpty() ? "Android" : model;
@@ -255,30 +317,56 @@ public class TcpSyncServer {
 
     // ======================== 回调封装 ========================
 
+    /**
+     * 通知started。
+     *
+     * @param port port 参数
+     */
     private void notifyStarted(int port) {
         mainHandler.post(() -> {
             if (callback != null) callback.onStarted(port);
         });
     }
 
+    /**
+     * 通知错误。
+     *
+     * @param message 消息
+     */
     private void notifyError(String message) {
         mainHandler.post(() -> {
             if (callback != null) callback.onError(message);
         });
     }
 
+    /**
+     * 通知对端已连接。
+     *
+     * @param name 名称
+     * @param ip ip 参数
+     */
     private void notifyPeerConnected(String name, String ip) {
         mainHandler.post(() -> {
             if (callback != null) callback.onPeerConnected(name, ip);
         });
     }
 
+    /**
+     * 通知对端已断开。
+     *
+     * @param reason 原因
+     */
     private void notifyPeerDisconnected(String reason) {
         mainHandler.post(() -> {
             if (callback != null) callback.onPeerDisconnected(reason);
         });
     }
 
+    /**
+     * 追加运行日志（切主线程回调 UI）。
+     *
+     * @param message 消息
+     */
     private void notifyLog(String message) {
         Log.i(TAG, message);
         mainHandler.post(() -> {
@@ -286,6 +374,11 @@ public class TcpSyncServer {
         });
     }
 
+    /**
+     * 关闭quietly。
+     *
+     * @param closeable closeable 参数
+     */
     private static void closeQuietly(java.io.Closeable closeable) {
         if (closeable == null) return;
         try {

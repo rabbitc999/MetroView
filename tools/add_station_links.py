@@ -42,11 +42,13 @@ CACHED_ONLY = False
 
 
 def load_json(path: str):
+    """读取 JSON 或 gzip 压缩的地图文件。"""
     with io.open(path, encoding="utf-8") as handle:
         return json.load(handle)
 
 
 def dump_json(path: str, data) -> None:
+    """以 UTF-8、保留中文的缩进格式写出 JSON。"""
     os.makedirs(os.path.dirname(path), exist_ok=True)
     text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
     with io.open(path, "w", encoding="utf-8", newline="\n") as handle:
@@ -54,6 +56,7 @@ def dump_json(path: str, data) -> None:
 
 
 def load_cache() -> dict:
+    """读取站点链接缓存，不存在时返回空字典。"""
     if not os.path.exists(CACHE_PATH):
         return {}
     try:
@@ -63,6 +66,7 @@ def load_cache() -> dict:
 
 
 def save_cache(cache: dict) -> None:
+    """持久化站点链接缓存。"""
     dump_json(CACHE_PATH, cache)
 
 
@@ -128,6 +132,7 @@ def query_wiki(word: str, cache: dict) -> dict | None:
 
 
 def is_station_lemma(name: str, city: str, lemma: dict | None) -> bool:
+    """判断百科词条名是否确实对应目标站点。"""
     if not lemma:
         return False
     title = lemma["title"]
@@ -138,6 +143,7 @@ def is_station_lemma(name: str, city: str, lemma: dict | None) -> bool:
 
 
 def candidates_for(name: str, city: str) -> list[str]:
+    """生成站名对应的百科词条候选标题。"""
     base = name if name.endswith("站") else name + "站"
     words = [f"{city}地铁{base}"] if city else []
     words += [base]
@@ -202,6 +208,7 @@ def check_existing(link: str, cache: dict) -> bool:
 
 
 def collect_stations(doc: dict) -> list[tuple[str, str]]:
+    """从地图文档中收集站点名称与所属城市。"""
     city = doc.get("key_city") or ""
     result = []
     for station in doc.get("stations") or []:
@@ -212,6 +219,7 @@ def collect_stations(doc: dict) -> list[tuple[str, str]]:
 
 
 def main() -> int:
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true", help="写入 stations[].link")
     parser.add_argument("--force", action="store_true", help="覆盖已有 link")

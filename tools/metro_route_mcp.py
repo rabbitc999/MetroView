@@ -97,6 +97,7 @@ def json_safe(value: Any) -> Any:
 
 
 def parse_departure_time(value: Optional[str]) -> Optional[datetime]:
+    """解析可选的出发时间字符串，缺省时返回 None。"""
     if not value or not value.strip():
         return None
     raw = value.strip()
@@ -109,6 +110,7 @@ def parse_departure_time(value: Optional[str]) -> Optional[datetime]:
 
 
 def error_result(operation: str, exc: Exception) -> dict[str, Any]:
+    """把异常转成结构化的错误结果，便于 MCP 调用方展示。"""
     return {
         "ok": False,
         "operation": operation,
@@ -117,6 +119,7 @@ def error_result(operation: str, exc: Exception) -> dict[str, Any]:
 
 
 def make_route_summary(result: dict[str, Any], router: MetroRouter) -> str:
+    """把路线结果压缩成一行可读摘要。"""
     start = result.get("start", "")
     end = result.get("end", "")
     if not result.get("reachable"):
@@ -183,6 +186,7 @@ def search_stations(
     limit: int = 8,
     map_path: Optional[str] = None,
 ) -> dict[str, Any]:
+    """按关键字搜索地图中的站点。"""
     try:
         router = get_router(map_path)
         stations = router.suggest_stations(query, limit=max(1, min(int(limit), 50)))
@@ -209,6 +213,7 @@ def search_stations(
     description="列出所有内置权重方案、中文别名和默认方案。",
 )
 def list_weight_presets() -> dict[str, Any]:
+    """列出可用的路线权重方案及其说明。"""
     descriptions = {
         "shortest_distance": "最短距离；money 权重为 inf，只走普通线路",
         "balanced": "均衡方案，对应 Android 端默认值",
@@ -237,6 +242,7 @@ def list_weight_presets() -> dict[str, Any]:
     description="查看当前地图的线路、方向、站点、实测区间和运营规则概况。",
 )
 def describe_map(map_path: Optional[str] = None) -> dict[str, Any]:
+    """输出地图的基本信息与可用站点统计。"""
     try:
         router = get_router(map_path)
         directions = []
@@ -293,6 +299,7 @@ def find_nearest_station(
     limit: int = 3,
     geocode_timeout: float = 10.0,
 ) -> dict[str, Any]:
+    """查询地址附近最近的地铁站。"""
     try:
         router = get_router(map_path)
         result = find_nearest_station_impl(
@@ -309,6 +316,7 @@ def find_nearest_station(
 
 
 def main(argv: Optional[list[str]] = None) -> None:
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     global DEFAULT_MAP_PATH
 
     parser = argparse.ArgumentParser(description="地铁路径规划 MCP 服务")

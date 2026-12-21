@@ -149,6 +149,11 @@ public class MetroGraph {
     }
 
     // ==================== 第一阶段：解析线路方向 ====================
+    /**
+     * 解析线路。
+     *
+     * @param linesMap 线路地图 参数
+     */
     private void parseLines(Map<String, Line> linesMap) {
         for (Map.Entry<String, Line> entry : linesMap.entrySet()) {
             String lineId = entry.getKey();
@@ -292,6 +297,11 @@ public class MetroGraph {
     }
 
     // ==================== 第二阶段：解析站点，建立换乘边 ====================
+    /**
+     * 解析站点。
+     *
+     * @param stations 站点 参数
+     */
     private void parseStations(List<Station> stations) {
         for (Station stInfo : stations) {
             if (stInfo == null || stInfo.name == null) continue;
@@ -344,6 +354,9 @@ public class MetroGraph {
     }
 
     // ==================== 后处理：构建方向显示名称 ====================
+    /**
+     * 构建方向展示names。
+     */
     private void buildDirDisplayNames() {
         for (String dirKey : dirStations.keySet()) {
             String lineId = GraphKeyUtils.getLineIdFromDirKey(dirKey);
@@ -353,6 +366,13 @@ public class MetroGraph {
         }
     }
 
+    /**
+     * 构建展示名称。
+     *
+     * @param city 城市
+     * @param lineName 线路名称 参数
+     * @return 结果字符串
+     */
     private String buildDisplayName(String city, String lineName) {
         if (city.equals(keyCity)) {
             return lineName;
@@ -362,6 +382,13 @@ public class MetroGraph {
     }
 
     // ==================== 图边添加辅助方法 ====================
+    /**
+     * 添加边。
+     *
+     * @param dirKey 方向键 参数
+     * @param from 从 参数
+     * @param to 转为 参数
+     */
     private void addEdge(String dirKey, String from, String to) {
         String n1 = GraphKeyUtils.makeNode(dirKey, from);
         String n2 = GraphKeyUtils.makeNode(dirKey, to);
@@ -452,11 +479,29 @@ public class MetroGraph {
      * 若排除特殊线路（如机场线）失败，则自动重试允许特殊线路。
      */
     public PathResult findTransferPath(String start, String end, SearchWeight weight) {
+        /**
+         * 获取换乘路径。
+         *
+         * @param start 起点站
+         * @param end 终点站
+         * @param weight 查询权重
+         * @return 处理结果
+         */
         return findTransferPath(start, end, weight, System.currentTimeMillis());
     }
 
 
     // ==================== 内部 Dijkstra 实现 ====================
+    /**
+     * 获取换乘路径internal。
+     *
+     * @param start 起点站
+     * @param end 终点站
+     * @param weight 查询权重
+     * @param excludeSpecial exclude特殊 参数
+     * @param travelTimeMillis travel时间millis 参数
+     * @return PathResult 实例
+     */
     PathResult findTransferPathInternal(String start, String end, SearchWeight weight, boolean excludeSpecial, long travelTimeMillis) {
         if (start.equals(end)) {
             Set<String> dirs = stationLines.get(start);
@@ -662,6 +707,12 @@ public class MetroGraph {
         return cost;
     }
 
+    /**
+     * 统计transfers。
+     *
+     * @param path 路径
+     * @return 计算得到的整数值
+     */
     private int countTransfers(List<String> path) {
         int transfers = 0;
         for (int i = 0; i < path.size() - 1; i++) {
@@ -723,12 +774,28 @@ public class MetroGraph {
                 : TimeCalculator.computeSegmentTime(distance, maxSpeed, lineId, direction, from, to);
     }
 
+    /**
+     * 记录run时间。
+     *
+     * @param direction 方向 参数
+     * @param from 从 参数
+     * @param to 转为 参数
+     * @param seconds 秒数
+     */
     private void recordRunTime(String direction, String from, String to, Double seconds) {
         if (from != null && to != null && seconds != null && Double.isFinite(seconds) && seconds > 0) {
             measuredRunTimes.put(List.of(direction, from, to), seconds);
         }
     }
 
+    /**
+     * 获取距离在方向。
+     *
+     * @param dirKey 方向键 参数
+     * @param from 从 参数
+     * @param to 转为 参数
+     * @return 计算得到的浮点数值
+     */
     public double getDistanceInDirection(String dirKey, String from, String to) {
         Map<String, Map<String, Double>> adj = lineAdjDist.get(dirKey);
         if (adj == null) return -1;
@@ -965,6 +1032,13 @@ public class MetroGraph {
         return String.join("；", descParts);
     }
 
+    /**
+     * 构建路线description。
+     *
+     * @param seg seg 参数
+     * @param idx idx 参数
+     * @return 结果字符串
+     */
     @NonNull
     private String buildRouteDescription(RouteSegment seg, int idx) {
         String lineDisplay = seg.lineName;
@@ -1289,6 +1363,11 @@ public class MetroGraph {
     }
 
     // ==================== 访问器 ====================
+    /**
+     * 获取all站点。
+     *
+     * @return 结果集合
+     */
     public Set<String> getAllStations() {
         return stationLines.keySet();
     }

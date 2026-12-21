@@ -13,21 +13,44 @@ public class FlowLayout extends ViewGroup {
     private int lineSpacing = 8; // 行间距（dp），默认 8dp
     private int horizontalSpacing = 8; // 水平间距（dp），默认 8dp
 
+    /**
+     * 创建 FlowLayout 实例，初始化内部状态。
+     *
+     * @param context 上下文
+     */
     public FlowLayout(Context context) {
         super(context);
         init(context);
     }
 
+    /**
+     * 创建 FlowLayout 实例，初始化内部状态。
+     *
+     * @param context 上下文
+     * @param attrs attrs 参数
+     */
     public FlowLayout(Context context, AttributeSet attrs) {
         super(context, attrs);
         init(context);
     }
 
+    /**
+     * 创建 FlowLayout 实例，初始化内部状态。
+     *
+     * @param context 上下文
+     * @param attrs attrs 参数
+     * @param defStyleAttr defstyleattr 参数
+     */
     public FlowLayout(Context context, AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
         init(context);
     }
 
+    /**
+     * 初始化组件内部状态。
+     *
+     * @param context 上下文
+     */
     private void init(Context context) {
         float density = context.getResources().getDisplayMetrics().density;
         lineSpacing = (int) (lineSpacing * density + 0.5f);

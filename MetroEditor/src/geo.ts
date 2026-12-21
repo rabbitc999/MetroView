@@ -15,6 +15,7 @@ export function havKm(lon1: number, lat1: number, lon2: number, lat2: number): n
   return 6371 * 2 * Math.asin(Math.sqrt(s));
 }
 
+/** GCJ-02 偏移算法的纬度修正项。 */
 function transformLat(x: number, y: number): number {
   let ret =
     -100 + 2 * x + 3 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x));
@@ -24,6 +25,7 @@ function transformLat(x: number, y: number): number {
   return ret;
 }
 
+/** GCJ-02 偏移算法的经度修正项。 */
 function transformLon(x: number, y: number): number {
   let ret =
     300 + x + 2 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x));
@@ -33,6 +35,7 @@ function transformLon(x: number, y: number): number {
   return ret;
 }
 
+/** 计算 GCJ-02 相对 WGS-84 的经纬度偏移量。 */
 function delta(lon: number, lat: number): [number, number] {
   let dLat = transformLat(lon - 105, lat - 35);
   let dLon = transformLon(lon - 105, lat - 35);

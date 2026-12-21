@@ -57,6 +57,11 @@ class JdTextActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Activity/组件生命周期回调：创建时初始化视图、数据绑定与监听器。
+     *
+     * @param savedInstanceState 保存的实例状态
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_jd_text)
@@ -97,6 +102,9 @@ class JdTextActivity : AppCompatActivity() {
         load()
     }
 
+    /**
+     * 从本地存储读取数据。
+     */
     private fun load() {
         JdUi.bg {
             val text = when (kind) {
@@ -118,6 +126,9 @@ class JdTextActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 把数据持久化到本地存储。
+     */
     private fun save() {
         val text = content.text.toString()
         if (kind == KIND_RAW) {
@@ -189,6 +200,9 @@ class JdTextActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * copy。
+     */
     private fun copy() {
         val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         cm.setPrimaryClip(ClipData.newPlainText(titleView.text, content.text.toString()))
@@ -233,6 +247,11 @@ class JdTextActivity : AppCompatActivity() {
         content.setSelection((minOf(start, end) + text.length).coerceAtMost(sb.length))
     }
 
+    /**
+     * 打开PDF。
+     *
+     * @param file 文件
+     */
     private fun openPdf(file: File) {
         runCatching {
             val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)

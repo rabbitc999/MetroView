@@ -16,6 +16,7 @@ await page.evaluate(async () => {
 await new Promise((r) => setTimeout(r, 2200));
 
 // 取某个站：map.js 圆位置 vs overlay 手柄位置
+/** 测量当前视图变换，供平移诊断使用。 */
 const measure = () => page.evaluate(() => {
   const w = window;
   const sd = w.__stationData.find((s) => s.name === "西单");

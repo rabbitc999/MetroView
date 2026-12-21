@@ -21,11 +21,17 @@ import java.io.File
  */
 class PromptTemplateTest {
 
+    /**
+     * engine。
+     */
     private fun engine(vararg snippets: Pair<String, String>): TemplateEngine {
         val map = snippets.toMap()
         return TemplateEngine { map[it] ?: error("没有这个片段：$it") }
     }
 
+    /**
+     * prompts方向。
+     */
     private fun promptsDir(): File =
         listOf(File("src/main/resources/prompts"), File("app/src/main/resources/prompts"))
             .firstOrNull { it.isDirectory }
@@ -33,6 +39,9 @@ class PromptTemplateTest {
 
     // ==================== 引擎语法 ====================
 
+    /**
+     * 变量替换支持嵌套路径且缺失时为空串。
+     */
     @Test
     fun `变量替换支持嵌套路径且缺失时为空串`() {
         val e = engine()
@@ -41,6 +50,9 @@ class PromptTemplateTest {
         assertEquals("", e.renderText("{{a.b.c}}", mapOf("a" to mapOf("b" to emptyMap<String, Any?>()))))
     }
 
+    /**
+     * if。
+     */
     @Test
     fun `if else 按真值判断`() {
         val tpl = "{% if x %}有{% else %}无{% endif %}"
@@ -51,6 +63,9 @@ class PromptTemplateTest {
         assertEquals("有", e.renderText(tpl, mapOf("x" to listOf(1))))
     }
 
+    /**
+     * 为。
+     */
     @Test
     fun `for 循环带 loop 变量且空数组不产出`() {
         val e = engine()
@@ -59,23 +74,35 @@ class PromptTemplateTest {
         assertEquals("", e.renderText(tpl, mapOf("facts" to emptyList<String>())))
     }
 
+    /**
+     * include。
+     */
     @Test
     fun `include 把片段插进来`() {
         val e = engine("snippet" to "公共规则")
         assertEquals("A公共规则B", e.renderText("A{% include \"snippet\" %}B", emptyMap()))
     }
 
+    /**
+     * 注释在渲染时丢掉。
+     */
     @Test
     fun `注释在渲染时丢掉`() {
         assertEquals("正文", engine().renderText("{# 注释 {{x}} 也一起丢 #}正文", emptyMap()))
     }
 
+    /**
+     * 坏模板报错能看懂是缺了什么。
+     */
     @Test
     fun `坏模板报错能看懂是缺了什么`() {
         val err = runCatching { engine().renderText("{% if x %}没闭合", emptyMap()) }.exceptionOrNull()
         assertTrue(err?.message.orEmpty().contains("endif"))
     }
 
+    /**
+     * 刷新页面展示。
+     */
     @Test
     fun `模板文件缺失时报错指向目录`() {
         val err = runCatching { PromptTemplates.render("not_exists_template") }.exceptionOrNull()
@@ -84,6 +111,9 @@ class PromptTemplateTest {
 
     // ==================== 内置模板 ====================
 
+    /**
+     * 所有内置模板都能加载并渲染干净。
+     */
     @Test
     fun `所有内置模板都能加载并渲染干净`() {
         val dir = promptsDir()
@@ -97,6 +127,9 @@ class PromptTemplateTest {
         }
     }
 
+    /**
+     * 默认文案从资源读且仍是用户可编辑的原文。
+     */
     @Test
     fun `默认文案从资源读且仍是用户可编辑的原文`() {
         val dir = promptsDir()
@@ -111,6 +144,9 @@ class PromptTemplateTest {
         )
     }
 
+    /**
+     * 视觉抽取模板字段名与解析器一致。
+     */
     @Test
     fun `视觉抽取模板字段名与解析器一致`() {
         val text = Prompts.jdVision()
@@ -123,6 +159,9 @@ class PromptTemplateTest {
 
     // ==================== 场景渲染 ====================
 
+    /**
+     * 招呼语。
+     */
     @Test
     fun `招呼语 user 段带上岗位事实与素材`() {
         val jd = JdFields(
@@ -150,6 +189,9 @@ class PromptTemplateTest {
         ).forEach { assertTrue("招呼语提示词缺「$it」", text.contains(it)) }
     }
 
+    /**
+     * 招呼语提示词空字段不留空洞。
+     */
     @Test
     fun `招呼语提示词空字段不留空洞`() {
         val profile = UserProfile().copy(directionFacts = emptyMap(), directionClosing = emptyMap())
@@ -160,6 +202,9 @@ class PromptTemplateTest {
         assertFalse("留下了空行洞", text.contains("\n\n\n"))
     }
 
+    /**
+     * 简历。
+     */
     @Test
     fun `简历 user 段原文整段在前面`() {
         val jd = JdFields(title = "嵌入式软件工程师", company = "安克创新", salary = "15-30K·16薪", skills = listOf("C/C++"))
@@ -176,6 +221,9 @@ class PromptTemplateTest {
         assertTrue(text.indexOf("===== 原文开始 =====") < text.indexOf("【主简历 md】"))
     }
 
+    /**
+     * 简历提示词没有原文或补充要求时不出现这些块。
+     */
     @Test
     fun `简历提示词没有原文或补充要求时不出现这些块`() {
         val text = Prompts.resumeUser(JdFields(), UserProfile(), "general", null, null, "主稿")
@@ -184,6 +232,9 @@ class PromptTemplateTest {
         assertTrue(text.contains("主稿"))
     }
 
+    /**
+     * 聊天页快捷指令仍守着事实边界。
+     */
     @Test
     fun `聊天页快捷指令仍守着事实边界`() {
         val greeting = Prompts.quickGreeting()
@@ -194,6 +245,9 @@ class PromptTemplateTest {
         assertTrue("简历最多 4 个项目的老口径不能丢", resume.contains("最多 4 个"))
     }
 
+    /**
+     * 压缩提示词逐轮带上角色和正文。
+     */
     @Test
     fun `压缩提示词逐轮带上角色和正文`() {
         val text = Prompts.compaction(listOf("user" to "我想投后端", "assistant" to "好的"))
@@ -202,6 +256,9 @@ class PromptTemplateTest {
         assertTrue("摘要口径丢了", text.contains("摘要"))
     }
 
+    /**
+     * 聊天上下文注入带评分与条件行。
+     */
     @Test
     fun `聊天上下文注入带评分与条件行`() {
         val record = JdRecord(
@@ -229,6 +286,9 @@ class PromptTemplateTest {
         assertFalse(bare.contains("薪资："))
     }
 
+    /**
+     * 个人背景上下文列项目集。
+     */
     @Test
     fun `个人背景上下文列项目集`() {
         val text = Prompts.chatProfileContext(
@@ -238,6 +298,9 @@ class PromptTemplateTest {
         assertTrue(text.contains("- STM32H7"))
     }
 
+    /**
+     * 聊天。
+     */
     @Test
     fun `聊天 system 段只讲口径不夹私货`() {
         val text = Prompts.chatSystem()
@@ -247,6 +310,9 @@ class PromptTemplateTest {
 
     // ==================== 用户可编辑模板 ====================
 
+    /**
+     * 用户模板也能写控制块。
+     */
     @Test
     fun `用户模板也能写控制块`() {
         val jd = JdFields(title = "测试岗")
@@ -259,6 +325,9 @@ class PromptTemplateTest {
         assertEquals("第一段小兔\n结尾", out)
     }
 
+    /**
+     * 纯占位符模板仍保留未知占位符。
+     */
     @Test
     fun `纯占位符模板仍保留未知占位符`() {
         assertEquals("保留 {{nope}} 原样", JdTemplateRender.fill("保留 {{nope}} 原样", emptyMap()))

@@ -116,6 +116,7 @@ SELECTORS = [
 
 # 分块模式用同一套选择器，只是把 (area.searchArea) 换成 bbox
 def _bbox_selectors(s, w, n, e):
+    """为 bbox 生成 Overpass 分块查询子句，避免单次请求过大。"""
     box = "(%f,%f,%f,%f)" % (s, w, n, e)
     out = []
     for sel in SELECTORS:
@@ -141,6 +142,7 @@ def build_area_query(areas, timeout: int) -> str:
 
 
 def build_tile_query(s, w, n, e, timeout: int) -> str:
+    """生成按 bbox 分块抓取 OSM 数据的 Overpass 查询。"""
     body = "\n".join("  " + s for s in _bbox_selectors(s, w, n, e))
     return (
         "[out:json][timeout:%d];\n(\n%s\n);\n"
@@ -149,7 +151,9 @@ def build_tile_query(s, w, n, e, timeout: int) -> str:
 
 
 def build_ids_query(node_ids, way_ids, rel_ids, timeout: int) -> str:
+    """按节点/way/relation id 批量取完整几何的 Overpass 查询。"""
     def block(tag, ids):
+        """把 id 列表组织成 Overpass 查询块。"""
         if not ids:
             return ""
         return "%s(id:%s);\n" % (tag, ",".join(str(i) for i in ids))
@@ -271,6 +275,7 @@ def resolve_area(area_re: str, timeout: int = 120) -> dict:
 
 
 def _bbox_of_relation(doc: dict):
+    """从 relation 成员坐标计算其外包矩形（南, 西, 北, 东）。"""
     xs, ys = [], []
     for e in doc.get("elements", []):
         if e.get("type") == "relation":
@@ -317,6 +322,8 @@ def auto_step(bbox, target_tiles: int = 60, lo: float = 0.03, hi: float = 0.6) -
 
 # ---------------------------------------------------------------- 抓取
 def fetch_by_area(area_info: dict, timeout: int, label: str) -> dict:
+    """按 Overpass area 抓取城市 OSM 数据。"""
+    # 先按 area 取完整关系几何，避免按 bbox 分块时跨块关系被截断。
     q = build_area_query(area_info["areas"], timeout)
     return overpass(q, tries=3, timeout=timeout, label=label)
 
@@ -392,6 +399,7 @@ def _fetch_geom_by_ids(tag: str, ids, timeout: int, depth: int = 0):
 
 # ---------------------------------------------------------------- 统计
 def summarize(doc: dict) -> dict:
+    """统计 OSM 文档中各类型要素的数量。"""
     els = doc.get("elements", [])
     types = Counter(e.get("type") for e in els)
     modes = Counter()
@@ -423,6 +431,7 @@ def summarize(doc: dict) -> dict:
 
 
 def print_summary(name: str, path: str, doc: dict) -> None:
+    """打印抓取结果的要素统计摘要。"""
     s = summarize(doc)
     print("\n=== %s ===" % name)
     print("  文件        %s (%.1f MB)" % (path, os.path.getsize(path) / 1048576.0))
@@ -439,6 +448,7 @@ def print_summary(name: str, path: str, doc: dict) -> None:
 
 # ---------------------------------------------------------------- CLI
 def main() -> int:
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     ap = argparse.ArgumentParser(description="按 area 抓取 OSM 地铁线网原始数据")
     ap.add_argument("city", nargs="?", help="城市名（内置预设）或配合 --area 使用")
     ap.add_argument("--area", help="area 名称正则，覆盖预设；多个用 | 分隔")

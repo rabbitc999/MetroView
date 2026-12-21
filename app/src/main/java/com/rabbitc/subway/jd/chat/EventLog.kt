@@ -76,7 +76,16 @@ data class ChatMsg(
 @Serializable
 data class SurfaceOp(val op: String, val startSeq: Long = -1, val endSeq: Long = -1) {
     companion object {
+        /**
+         * 追加内容。
+         */
         fun append() = SurfaceOp("append")
+        /**
+         * 替换。
+         *
+         * @param start 起点站
+         * @param end 终点站
+         */
         fun replace(start: Long, end: Long) = SurfaceOp("replace", start, end)
     }
 }
@@ -100,6 +109,9 @@ class EventLog(private val file: java.io.File) {
     val events: List<SessionEvent> get() = cache.toList()
     val lastSeq: Long get() = cache.lastOrNull()?.seq ?: 0L
 
+    /**
+     * 追加内容。
+     */
     @Synchronized
     fun append(
         type: String,

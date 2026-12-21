@@ -27,6 +27,9 @@ public final class AmapGeo {
     /** 默认步行距离膨胀系数：直线距离 × 1.3 ≈ 实际走路里程。 */
     public static final float DEFAULT_WALK_INFLATE = 1.3f;
 
+    /**
+     * 创建 AmapGeo 实例，初始化内部状态。
+     */
     private AmapGeo() {
     }
 
@@ -34,11 +37,23 @@ public final class AmapGeo {
 
     /** 步行速度（米/分钟），clamp 到 [20, 200]。 */
     public static float walkSpeed(android.content.SharedPreferences prefs) {
+        /**
+         * 解析float。
+         *
+         * @param DEFAULT_WALK_SPEED default_walk_speed 参数
+         * @return 处理结果
+         */
         return parseFloat(prefs.getString("walk_speed", ""), DEFAULT_WALK_SPEED, 20f, 200f);
     }
 
     /** 步行距离膨胀系数（直线 → 实际步行里程），clamp 到 [1.0, 3.0]。 */
     public static float walkInflate(android.content.SharedPreferences prefs) {
+        /**
+         * 解析float。
+         *
+         * @param DEFAULT_WALK_INFLATE default_walk_inflate 参数
+         * @return 处理结果
+         */
         return parseFloat(prefs.getString("walk_inflate", ""), DEFAULT_WALK_INFLATE, 1.0f, 3.0f);
     }
 
@@ -53,6 +68,15 @@ public final class AmapGeo {
         return Math.round(walkMeters / speedMPerMin * 10) / 10.0;
     }
 
+    /**
+     * 解析float。
+     *
+     * @param raw raw 参数
+     * @param def def 参数
+     * @param min min 参数
+     * @param max max 参数
+     * @return 计算得到的浮点数值
+     */
     private static float parseFloat(String raw, float def, float min, float max) {
         if (raw == null || raw.trim().isEmpty()) return def;
         try {
@@ -80,6 +104,11 @@ public final class AmapGeo {
                 .append("&keywords=").append(urlEncode(keywords))
                 .append("&output=JSON&offset=5");
         appendCity(url, city);
+        /**
+         * 读取定位。
+         *
+         * @return 处理结果
+         */
         return readLocation(url.toString(), "pois");
     }
 
@@ -90,6 +119,11 @@ public final class AmapGeo {
                 .append("&address=").append(urlEncode(address))
                 .append("&output=JSON");
         appendCity(url, city);
+        /**
+         * 读取定位。
+         *
+         * @return 处理结果
+         */
         return readLocation(url.toString(), "geocodes");
     }
 
@@ -134,10 +168,22 @@ public final class AmapGeo {
         }
     }
 
+    /**
+     * 追加城市。
+     *
+     * @param url 链接 参数
+     * @param city 城市
+     */
     private static void appendCity(StringBuilder url, String city) {
         if (!TextUtils.isEmpty(city)) url.append("&city=").append(urlEncode(city));
     }
 
+    /**
+     * 链接encode。
+     *
+     * @param s s 参数
+     * @return 结果字符串
+     */
     private static String urlEncode(String s) {
         try {
             return URLEncoder.encode(s, "UTF-8");
@@ -146,6 +192,12 @@ public final class AmapGeo {
         }
     }
 
+    /**
+     * 打开并载入指定数据。
+     *
+     * @param url 链接 参数
+     * @return HttpURLConnection 实例
+     */
     private static HttpURLConnection open(URL url) throws Exception {
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
         conn.setConnectTimeout(10000);
@@ -153,8 +205,19 @@ public final class AmapGeo {
         return conn;
     }
 
+    /**
+     * 读取all。
+     *
+     * @param conn conn 参数
+     * @return 结果字符串
+     */
     private static String readAll(HttpURLConnection conn) throws Exception {
         BufferedReader reader = new BufferedReader(
+                /**
+                 * 输入流reader。
+                 *
+                 * @return 处理结果
+                 */
                 new InputStreamReader(conn.getInputStream(), "UTF-8"));
         StringBuilder response = new StringBuilder();
         String line;
@@ -162,6 +225,11 @@ public final class AmapGeo {
         return response.toString();
     }
 
+    /**
+     * 断开。
+     *
+     * @param conn conn 参数
+     */
     private static void disconnect(HttpURLConnection conn) {
         if (conn != null) conn.disconnect();
     }

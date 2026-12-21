@@ -58,6 +58,12 @@ public class FuzzyStationAdapter extends ArrayAdapter<String> {
     public Filter getFilter() {
         return new Filter() {
 
+            /**
+             * 执行filtering。
+             *
+             * @param constraint constraint 参数
+             * @return FilterResults 实例
+             */
             @Override
             protected FilterResults performFiltering(CharSequence constraint) {
                 FilterResults results = new FilterResults();
@@ -88,6 +94,12 @@ public class FuzzyStationAdapter extends ArrayAdapter<String> {
                 return results;
             }
 
+            /**
+             * 发布过滤后的结果。
+             *
+             * @param constraint constraint 参数
+             * @param results results 参数
+             */
             @Override
             protected void publishResults(CharSequence constraint, FilterResults results) {
                 clear();

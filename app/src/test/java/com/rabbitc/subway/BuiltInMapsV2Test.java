@@ -19,11 +19,17 @@ import static org.junit.Assert.assertNotNull;
 public class BuiltInMapsV2Test {
     private final DataCache cache = DataCache.getInstance();
 
+    /**
+     * 清空内存与磁盘缓存。
+     */
     @After
     public void clearCache() {
         cache.clear();
     }
 
+    /**
+     * everybuilt在地图parses作为v2。
+     */
     @Test
     public void everyBuiltInMapParsesAsV2() throws Exception {
         File dir = new File("src/main/assets/map");

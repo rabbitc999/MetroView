@@ -48,6 +48,9 @@ import java.util.Locale
  */
 class JdTemplateActivity : AppCompatActivity() {
 
+    /**
+     * 条目。
+     */
     private enum class Item(val label: String) {
         RULES("解析规则"),
         GREETING("招呼语正文"),
@@ -91,6 +94,11 @@ class JdTemplateActivity : AppCompatActivity() {
 
     private var current = Item.RULES
 
+    /**
+     * Activity/组件生命周期回调：创建时初始化视图、数据绑定与监听器。
+     *
+     * @param savedInstanceState 保存的实例状态
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_jd_template)
@@ -283,6 +291,12 @@ class JdTemplateActivity : AppCompatActivity() {
         return out
     }
 
+    /**
+     * 添加group。
+     *
+     * @param title 标题
+     * @param desc desc 参数
+     */
     private fun addGroup(title: String, desc: String) {
         formBox.addView(
             TextView(this).apply {
@@ -303,6 +317,11 @@ class JdTemplateActivity : AppCompatActivity() {
         )
     }
 
+    /**
+     * 列表block。
+     *
+     * @param d d 参数
+     */
     private fun listBlock(d: ListDef): View {
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -324,6 +343,11 @@ class JdTemplateActivity : AppCompatActivity() {
         return box
     }
 
+    /**
+     * rxblock。
+     *
+     * @param d d 参数
+     */
     private fun rxBlock(d: RxDef): View {
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -371,6 +395,11 @@ class JdTemplateActivity : AppCompatActivity() {
         return row
     }
 
+    /**
+     * desc文本。
+     *
+     * @param text 文本
+     */
     private fun descText(text: String): TextView = TextView(this).apply {
         this.text = text
         textSize = 11f
@@ -378,6 +407,11 @@ class JdTemplateActivity : AppCompatActivity() {
         setPadding(0, dp(2), 0, 0)
     }
 
+    /**
+     * new编辑。
+     *
+     * @param mono mono 参数
+     */
     private fun newEdit(mono: Boolean): EditText = EditText(this).apply {
         background = getDrawable(R.drawable.bg_block_text)
         setPadding(dp(10), dp(8), dp(10), dp(8))
@@ -390,12 +424,18 @@ class JdTemplateActivity : AppCompatActivity() {
             InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
     }
 
+    /**
+     * blocklp。
+     */
     private fun blockLp(): LinearLayout.LayoutParams =
         LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
             .apply { topMargin = dp(6) }
 
     // ==================== 选择器 ====================
 
+    /**
+     * 构建chips。
+     */
     private fun buildChips() {
         chipRow.removeAllViews()
         Item.entries.forEach { item ->
@@ -449,6 +489,11 @@ class JdTemplateActivity : AppCompatActivity() {
         hintView.text = hintOf(item)
     }
 
+    /**
+     * 提示的。
+     *
+     * @param item 列表项
+     */
     private fun hintOf(item: Item): String = when (item) {
         Item.RULES -> "改词表就够了。每行一个词，改完点右上角保存；正则写坏会当场提示是哪一条。"
         Item.GREETING -> "招呼语正文。可用：" + placeholders() + "；{{short}} 会被短版替换。" +
@@ -458,11 +503,17 @@ class JdTemplateActivity : AppCompatActivity() {
         Item.RESUME_PROMPT -> "AI 定制简历的 system 提示词。改这里等于改「怎么裁剪简历」的规则。"
     }
 
+    /**
+     * placeholders。
+     */
     private fun placeholders(): String =
         JdTemplates.PLACEHOLDERS.joinToString("、") { "{{${it.first}}}" }
 
     // ==================== 动作 ====================
 
+    /**
+     * 把数据持久化到本地存储。
+     */
     private fun save() {
         if (current != Item.RULES) drafts[current] = editor.text.toString()
         val parsed = collectRules() ?: return
@@ -486,6 +537,9 @@ class JdTemplateActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 重置当前。
+     */
     private fun resetCurrent() {
         if (current == Item.RULES) {
             fillForm(JdRules.DEFAULT)
@@ -593,6 +647,11 @@ class JdTemplateActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * share。
+     *
+     * @param file 文件
+     */
     private fun share(file: File) {
         runCatching {
             val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
@@ -610,5 +669,10 @@ class JdTemplateActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 把 dp 密度无关尺寸换算为屏幕像素。
+     *
+     * @param v v 参数
+     */
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 }

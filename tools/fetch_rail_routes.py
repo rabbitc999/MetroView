@@ -29,6 +29,7 @@ REGIONS = {
 
 
 def fetch(region, match=None):
+    """从远端数据源抓取数据并写入本地缓存文件。"""
     s, w, n, e = REGIONS[region]
     bb = "%.4f,%.4f,%.4f,%.4f" % (s, w, n, e)
     name_filter = '["name"~"%s"]' % match if match else ""

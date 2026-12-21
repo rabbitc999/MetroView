@@ -13,11 +13,17 @@ import java.io.File
  */
 class EventLogReplayTest {
 
+    /**
+     * 返回解析后的根数据节点。
+     */
     private fun root(): File = File.createTempFile("jdreplay", "").also {
         it.delete()
         it.mkdirs()
     }
 
+    /**
+     * events。
+     */
     @Test
     fun `events replay from jsonl with monotonic seq`() {
         val file = File(root(), "jd1.jsonl")
@@ -41,6 +47,9 @@ class EventLogReplayTest {
         assertEquals(4, file.readLines().size)
     }
 
+    /**
+     * compaction。
+     */
     @Test
     fun `compaction lock survives reopen and clears on end`() {
         val file = File(root(), "jd1.jsonl")
@@ -56,6 +65,9 @@ class EventLogReplayTest {
         assertNull(reopened.activeLock())
     }
 
+    /**
+     * 摘要。
+     */
     @Test
     fun `summary metadata and corrupt lines survive replay rules`() {
         val file = File(root(), "jd1.jsonl")
@@ -83,6 +95,9 @@ class EventLogReplayTest {
         assertEquals(1, foldSurface(reopened.events).size())
     }
 
+    /**
+     * 返回解析后的根数据节点。
+     */
     @Test
     fun `session store keeps one safe filename per jd`() {
         val dir = root()

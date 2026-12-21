@@ -12,6 +12,11 @@ import com.google.gson.JsonParser
  * 的解析/转换代码已删除，旧结构会在这里被直接拒绝。
  */
 object MetroV2 {
+    /**
+     * 把原始数据解析为内部模型。
+     *
+     * @param json  JSON 文本
+     */
     fun parse(json: String): JsonObject {
         val root = JsonParser.parseString(json)
         if (!root.isJsonObject || root.asJsonObject.get("stations")?.isJsonArray != true) {
@@ -38,6 +43,11 @@ object MetroV2 {
         return result
     }
 
+    /**
+     * string。
+     *
+     * @param field field 参数
+     */
     internal fun JsonObject.string(field: String): String? =
         get(field)?.takeUnless { it.isJsonNull }?.asString
 }

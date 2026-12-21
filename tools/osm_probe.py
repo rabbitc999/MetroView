@@ -15,6 +15,7 @@ rels = [e for e in els if e.get("type") == "relation" and (e.get("tags") or {}).
 print("route rels", len(rels), Counter((r["tags"].get("route"), r["tags"].get("network")) for r in rels).most_common(12))
 
 def hav(a, b):
+    """两点球面大圆距离，单位 km。"""
     lon1, lat1, lon2, lat2 = map(math.radians, [a[0], a[1], b[0], b[1]])
     return 6371 * 2 * math.asin(math.sqrt(math.sin((lat2-lat1)/2)**2 + math.cos(lat1)*math.cos(lat2)*math.sin((lon2-lon1)/2)**2))
 

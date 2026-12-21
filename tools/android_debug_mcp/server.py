@@ -18,6 +18,7 @@ mcp = FastMCP("android-closed-loop-debug")
 
 
 def run(cmd: list[str], timeout: int = 120, check: bool = True) -> dict[str, Any]:
+    """执行命令并返回输出，失败时按需抛出异常。"""
     proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=timeout)
     result = {"command": cmd, "returncode": proc.returncode, "stdout": proc.stdout[-20000:], "stderr": proc.stderr[-20000:]}
     if check and proc.returncode:
@@ -26,6 +27,7 @@ def run(cmd: list[str], timeout: int = 120, check: bool = True) -> dict[str, Any
 
 
 def adb(serial: str | None, *args: str, timeout: int = 60, check: bool = True) -> dict[str, Any]:
+    """在指定设备上执行 adb 子命令并返回结构化结果。"""
     cmd = ["adb"]
     if serial:
         cmd += ["-s", serial]
@@ -33,6 +35,7 @@ def adb(serial: str | None, *args: str, timeout: int = 60, check: bool = True) -
 
 
 def choose_serial(serial: str | None) -> str:
+    """选择目标 adb 设备序列号，未指定时自动挑选唯一设备。"""
     if serial:
         return serial
     out = adb(None, "devices", check=True)["stdout"]
@@ -43,10 +46,12 @@ def choose_serial(serial: str | None) -> str:
 
 
 def stamp() -> str:
+    """生成用于产物目录的时间戳。"""
     return time.strftime("%Y%m%d-%H%M%S")
 
 
 def save(serial: str, name: str, content: str | bytes) -> str:
+    """把调试产物保存到带时间戳的目录。"""
     folder = ARTIFACTS / stamp()
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / name
@@ -123,6 +128,7 @@ def android_ui_dump(serial: str | None = None) -> dict[str, Any]:
 
 
 def target_bounds(serial: str, resource_id: str | None, text: str | None, content_desc: str | None) -> tuple[int, int]:
+    """从 UI 层级中按资源 ID、文本或描述定位控件的屏幕边界。"""
     raw = clean_ui(adb(serial, "exec-out", "uiautomator", "dump", "/dev/tty", timeout=30)["stdout"])
     for match in re.finditer(r'<node[^>]+>', raw):
         tag = match.group(0)

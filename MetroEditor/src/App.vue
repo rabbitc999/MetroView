@@ -44,6 +44,7 @@ function loadContent(content: string, path: string | null, token: string | null,
   refreshNow();
 }
 
+/** 工具栏「打开」：调用后端对话框并把结果载入编辑器。 */
 async function onOpen() {
   if (store.dirty && !confirm("当前有未保存修改，确定丢弃？")) return;
   try {
@@ -72,6 +73,8 @@ function onNew() {
   showToast("已新建：保存（Ctrl+S）或「另存为」落盘");
 }
 
+// 序列化时沿用原文件的缩进宽度，否则一次保存就会产生整文件 diff。
+/** 按当前缩进设置把内存中的地图对象序列化成文本。 */
 function buildContent(): string {
   return JSON.stringify(store.data, null, store.indent > 0 ? store.indent : undefined);
 }
@@ -96,6 +99,7 @@ async function onSave() {
   }
 }
 
+/** 另存为：选择新路径后写入并更新会话信息。 */
 async function onSaveAs() {
   if (!store.data) return;
   const errors = validateData(store.data).filter((i) => i.level === "error");
@@ -114,6 +118,7 @@ async function onSaveAs() {
   }
 }
 
+/** 分发顶栏动作到对应的处理函数。 */
 function onTopbarAction(action: string) {
   if (action === "open") onOpen();
   else if (action === "new") onNew();

@@ -34,6 +34,7 @@ MAP_DIR = os.path.join(ROOT, "app", "src", "main", "assets", "map")
 
 
 def h(a, b):
+    """两点近似距离（km），经纬度按局部平面处理。"""
     return math.hypot((b[0] - a[0]) * 111.0,
                       (b[1] - a[1]) * 111.0 * math.cos(math.radians((a[0] + b[0]) / 2)))
 
@@ -142,6 +143,7 @@ SPEC = {
 
 
 def rebuild(city, lid):
+    """按规格重建城际线路的站序与里程。"""
     spec = SPEC[(city, lid)]
     path = os.path.join(MAP_DIR, "%s地铁.json" % city)
     data = json.load(open(path, encoding="utf-8"))
@@ -194,6 +196,7 @@ def rebuild(city, lid):
 
     # ---- 3. 方向 ----
     def dir_list(order_idx):
+        """按给定顺序列表生成方向对象。"""
         out = []
         for j, i in enumerate(order_idx):
             nm = rows[i][0]

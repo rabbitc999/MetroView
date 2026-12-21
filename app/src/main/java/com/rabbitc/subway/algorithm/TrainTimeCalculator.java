@@ -48,21 +48,39 @@ public final class TrainTimeCalculator {
     private static final Map<String, Double> DELTA_CACHE = new HashMap<>();
     private static final Map<String, Double> SHORT_TIME_CACHE = new HashMap<>();
 
+    /**
+     * 创建 TrainTimeCalculator 实例，初始化内部状态。
+     */
     private TrainTimeCalculator() {
         // 工具类禁止实例化
     }
 
     // -------------------- 编组解析 --------------------
+    /**
+     * consist信息。
+     */
     public static class ConsistInfo {
         public char carType;
         public int carCount;
 
+        /**
+         * 创建 ConsistInfo 实例，初始化内部状态。
+         *
+         * @param carType car类型 参数
+         * @param carCount car统计 参数
+         */
         public ConsistInfo(char carType, int carCount) {
             this.carType = carType;
             this.carCount = carCount;
         }
     }
 
+    /**
+     * 解析consist。
+     *
+     * @param consist consist 参数
+     * @return ConsistInfo 实例
+     */
     private static ConsistInfo parseConsist(String consist) {
         if (consist == null || consist.isEmpty()) {
             return new ConsistInfo('B', 6);
@@ -92,6 +110,13 @@ public final class TrainTimeCalculator {
     }
 
     // -------------------- 阻力函数 --------------------
+    /**
+     * 获取resistancefunc。
+     *
+     * @param carType car类型 参数
+     * @param massTon masston 参数
+     * @return FuncDouble 实例
+     */
     private static FuncDouble getResistanceFunc(char carType, double massTon) {
         double[] coeff = DAVIS_COEFF_RAW.get(carType);
         double a = coeff[0] * DAVIS_SCALE;
@@ -103,6 +128,13 @@ public final class TrainTimeCalculator {
     }
 
     // -------------------- 功率限制速度求解 --------------------
+    /**
+     * 获取powerlimitspeed。
+     *
+     * @param powerW powerw 参数
+     * @param R r 参数
+     * @return 计算得到的浮点数值
+     */
     private static double findPowerLimitSpeed(double powerW, FuncDouble R) {
         // 牵引功率等于阻力功率时达到功率上限，离散扫描结果作为后续积分的速度上界。
         // 在 0.1 ~ 100 m/s 内寻找使 v*R(v) > powerW 的第一个点
@@ -127,6 +159,20 @@ public final class TrainTimeCalculator {
         double fb = f.eval(b);
         double whole = (b - a) * (fa + 4 * fm + fb) / 6.0;
 
+        /**
+         * adaptivesimpsonrecursive。
+         *
+         * @param f f 参数
+         * @param a a 参数
+         * @param b b 参数
+         * @param fa fa 参数
+         * @param fm fm 参数
+         * @param fb fb 参数
+         * @param whole whole 参数
+         * @param eps eps 参数
+         * @param maxDepth maxdepth 参数
+         * @return 处理结果
+         */
         return adaptiveSimpsonRecursive(f, a, b, fa, fm, fb, whole, eps, maxDepth, 0);
     }
 
@@ -300,7 +346,16 @@ public final class TrainTimeCalculator {
     }
 
     // -------------------- 函数接口（辅助） --------------------
+    /**
+     * funcdouble。
+     */
     private interface FuncDouble {
+        /**
+         * eval。
+         *
+         * @param x x 参数
+         * @return 计算得到的浮点数值
+         */
         double eval(double x);
     }
 }

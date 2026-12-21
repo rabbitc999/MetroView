@@ -45,6 +45,7 @@ MAX_BLD_PTS = 24
 
 # ---------------------------------------------------------------- 几何解析
 def _read_ring(buf, off, endian, dim):
+    """从 GPKG 几何缓冲区读取一个环的坐标点。"""
     n = struct.unpack_from(endian + "I", buf, off)[0]
     off += 4
     pts = []
@@ -55,7 +56,9 @@ def _read_ring(buf, off, endian, dim):
     return pts, off
 
 
+# GPKG 的 geometry 是 WKB 字节流，必须自己解字节序与维数。
 def _parse_wkb(buf, off):
+    """解析 WKB 几何字节流，返回类型与坐标点列。"""
     endian = "<" if buf[off] == 1 else ">"
     typ = struct.unpack_from(endian + "I", buf, off + 1)[0]
     off += 5
@@ -120,10 +123,12 @@ def header_bbox(blob):
 
 # ---------------------------------------------------------------- 几何工具
 def rdp(pts, eps):
+    """Douglas-Peucker 抽稀，在误差允许范围内减少顶点。"""
     if len(pts) < 3:
         return pts
 
     def dist(p, a, b):
+        """计算两点距离（米），经纬度按局部平面近似。"""
         ax, ay = a
         bx, by = b
         px, py = p
@@ -152,6 +157,7 @@ def rdp(pts, eps):
 
 
 def area_m2(pts):
+    """按经纬度近似计算多边形面积（平方米）。"""
     if len(pts) < 3:
         return 0.0
     lat0 = sum(p[1] for p in pts) / len(pts)
@@ -166,6 +172,7 @@ def area_m2(pts):
 
 
 def thin(pts, limit):
+    """按点数上限抽稀折线，保持首尾点。"""
     if len(pts) <= limit:
         return pts
     step = len(pts) / float(limit)
@@ -174,6 +181,7 @@ def thin(pts, limit):
 
 # ---------------------------------------------------------------- 主流程
 def main():
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     ap = argparse.ArgumentParser()
     ap.add_argument("city")
     ap.add_argument("gpkg")
@@ -199,6 +207,7 @@ def main():
     print("城市 %s，范围 %.4f–%.4f / %.4f–%.4f" % (args.city, x0, x1, y0, y1))
 
     def in_bbox(pts):
+        """判断几何是否有任一点落在指定范围内。"""
         return any(x0 <= p[0] <= x1 and y0 <= p[1] <= y1 for p in pts)
 
     # 站点网格：用于 --near 的距离过滤
@@ -209,6 +218,7 @@ def main():
             grid.setdefault((int(lon / cell), int(lat / cell)), []).append((lon, lat))
 
     def near_station(pts):
+        """判断几何附近是否有目标站点。"""
         if args.near <= 0:
             return True
         lim = args.near * 1000.0
@@ -229,6 +239,7 @@ def main():
     out = {"water": [], "river": [], "green": [], "building": []}
 
     def collect_areas(table, key, min_area, max_pts, eps, where=""):
+        """从 GPKG 表中筛选符合条件的面要素。"""
         sql = "SELECT geom FROM %s%s" % (table, (" WHERE " + where) if where else "")
         rows = kept = 0
         for (blob,) in cur.execute(sql):

@@ -62,6 +62,13 @@ public class TimeCalculator {
     }
 
     // ---------- 子方法：行驶时间 ----------
+    /**
+     * 计算train时间。
+     *
+     * @param path 路径
+     * @param metroGraph 地铁图 参数
+     * @return 计算得到的浮点数值
+     */
     private static double computeTrainTime(List<String> path, MetroGraph metroGraph) {
         double trainTime = 0.0;
         String currentDirKey = null;
@@ -96,6 +103,12 @@ public class TimeCalculator {
         return trainTime;
     }
 
+    /**
+     * 获取线路maxspeed。
+     *
+     * @param lineId 线路id 参数
+     * @return 计算得到的整数值
+     */
     private static int getLineMaxSpeed(String lineId) {
         DataCache cache = DataCache.getInstance();
         if (cache.getLineMaxSpeedMap() != null) {
@@ -105,6 +118,13 @@ public class TimeCalculator {
     }
 
     // ---------- 子方法：换乘时间 ----------
+    /**
+     * 计算total换乘时间。
+     *
+     * @param path 路径
+     * @param travelTimeMillis travel时间millis 参数
+     * @return 计算得到的浮点数值
+     */
     public static double computeTotalTransferTime(List<String> path, long travelTimeMillis) {
         DataCache cache = DataCache.getInstance();
         double total = 0.0;
@@ -140,6 +160,13 @@ public class TimeCalculator {
     }
 
     // ---------- 子方法：停站时间 ----------
+    /**
+     * 计算停止时间。
+     *
+     * @param path 路径
+     * @param metroGraph 地铁图 参数
+     * @return 计算得到的浮点数值
+     */
     private static double computeStopTime(List<String> path, MetroGraph metroGraph) {
         if (path == null || path.size() < 2) return 0;
 
@@ -211,6 +238,12 @@ public class TimeCalculator {
     }
 
     // ---------- 辅助：加速度插值 ----------
+    /**
+     * 获取autoacceleration。
+     *
+     * @param maxSpeedKmh maxspeedkmh 参数
+     * @return 计算得到的浮点数值
+     */
     public static double getAutoAcceleration(int maxSpeedKmh) {
         if (maxSpeedKmh <= 80) return 0.55;
         if (maxSpeedKmh >= 160) return 0.38;
@@ -257,6 +290,12 @@ public class TimeCalculator {
         return 1.0;
     }
 
+    /**
+     * 解析时间转为minutes。
+     *
+     * @param time 时间 参数
+     * @return 计算得到的整数值
+     */
     private static int parseTimeToMinutes(String time) {
         String[] parts = time.split(":");
         return Integer.parseInt(parts[0]) * 60 + Integer.parseInt(parts[1]);
@@ -299,7 +338,21 @@ public class TimeCalculator {
     }
 
 
+    /**
+     * 获取crowdfactor。
+     *
+     * @param dirKey 方向键 参数
+     * @param travelTimeMillis travel时间millis 参数
+     * @return 计算得到的浮点数值
+     */
     public static double findCrowdFactor(String dirKey, long travelTimeMillis) {
+        /**
+         * 获取crowdfactor。
+         *
+         * @param dirKey 方向键 参数
+         * @param travelTimeMillis travel时间millis 参数
+         * @return 处理结果
+         */
         return findCrowdFactor(dirKey, travelTimeMillis, DataCache.getInstance());
     }
 }

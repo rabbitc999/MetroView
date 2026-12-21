@@ -82,6 +82,7 @@ def fetch_station_lists() -> dict:
 
 
 def hav_km(lon1, lat1, lon2, lat2) -> float:
+    """两点球面距离（km），按 WGS-84 经纬度近似。"""
     r = 6371008.8
     p1, p2 = math.radians(lat1), math.radians(lat2)
     dp = p2 - p1
@@ -91,6 +92,7 @@ def hav_km(lon1, lat1, lon2, lat2) -> float:
 
 
 def load_osm():
+    """读取 OSM 数据并建立站点与关系索引。"""
     with open(OSM_FILE, encoding="utf-8") as f:
         d = json.load(f)
     nodes = collections.defaultdict(list)      # 站名 -> [(lon,lat)]
@@ -112,6 +114,7 @@ def load_osm():
 
 
 def snap_name(m, grid):
+    """把无名称的 OSM stop 吸附到最近的带名车站。"""
     if m.get("lat") is None:
         return None
     lat, lon = m["lat"], m["lon"]
@@ -126,6 +129,7 @@ def snap_name(m, grid):
 
 
 def pick_relation(ref, count, rels, grid):
+    """按参考值、站数和坐标重合度挑选最合适的 OSM relation。"""
     cands = []
     for r in rels:
         tags = r.get("tags", {})
@@ -141,6 +145,8 @@ def pick_relation(ref, count, rels, grid):
 
 
 def build():
+    """读取站点清单与 OSM 数据，构建并写出城市地图 JSON。"""
+    # 高德站序 + OSM relation 几何；同编号线路要按站名集合挑对 relation。
     lists = fetch_station_lists()
     grid, rels = load_osm()
     with open(os.path.join(HERE, "..", "app", "src", "main", "assets", "map", "上海地铁.json"),
@@ -172,6 +178,7 @@ def build():
             station_coords[nm].append((lo, la))
 
         def direction(idx, seq, pts):
+            """根据站点序列与坐标生成方向对象。"""
             st = []
             for i, nm in enumerate(seq):
                 nxt = None
@@ -225,6 +232,7 @@ def build():
     price["segments"] = [{"rangeStart": a, "rangeEnd": b, "fare": f}
                          for a, b, f in FARE_SEGMENTS]
     price["specialLines"] = []
+    # 计价系统写进地图后，App 按 fare_system 分段结算票价。
     price["systems"] = [{"id": "metro", "name": "地铁", "mode": "ladder",
                          "combine": True, "note": "南京地铁线网统一按里程分段计费"}]
 

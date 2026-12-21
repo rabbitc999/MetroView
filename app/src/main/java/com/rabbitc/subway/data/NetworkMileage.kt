@@ -13,6 +13,12 @@ object NetworkMileage {
         return if (futureTimeline) !direction.isFutureRemoved else !direction.isFuture
     }
 
+    /**
+     * total。
+     *
+     * @param data 数据
+     * @param futureTimeline 未来timeline 参数
+     */
     @JvmStatic
     fun total(data: MetroData?, futureTimeline: Boolean): Double {
         val lines = data?.lines.orEmpty()
@@ -70,6 +76,12 @@ object NetworkMileage {
         }
     }
 
+    /**
+     * ordered。
+     *
+     * @param a a 参数
+     * @param b b 参数
+     */
     private fun ordered(a: String, b: String) = if (a <= b) a to b else b to a
 
     private val shanghaiShared = listOf(

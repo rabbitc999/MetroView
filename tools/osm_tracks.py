@@ -140,6 +140,7 @@ MIN_SIM = 0.30        # 站名相似度下限
 
 # ------------------------------------------------------------------ 几何
 def hav_m(lon1, lat1, lon2, lat2):
+    """两点球面距离（米），按 WGS-84 经纬度近似。"""
     R = 6371008.8
     p1, p2 = math.radians(lat1), math.radians(lat2)
     dp = p2 - p1
@@ -149,10 +150,12 @@ def hav_m(lon1, lat1, lon2, lat2):
 
 
 def hav_km(lon1, lat1, lon2, lat2):
+    """两点球面距离（km），按 WGS-84 经纬度近似。"""
     return hav_m(lon1, lat1, lon2, lat2) / 1000.0
 
 
 def cumdist(pts):
+    """计算折线各顶点的累计里程（km）。"""
     out = [0.0]
     for i in range(1, len(pts)):
         out.append(out[-1] + hav_km(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]))
@@ -255,6 +258,7 @@ def project(chain, cd, lon, lat):
 
 
 def dedupe_pts(pts):
+    """删除相邻过近的点，保持折线顺序。"""
     out = [pts[0]]
     for p in pts[1:]:
         if hav_km(out[-1][0], out[-1][1], p[0], p[1]) > 1e-6:
@@ -418,6 +422,7 @@ def _same_corridor(a, ea, b, eb, tol_m=120.0, within_km=5.0, min_shared_km=1.5):
 
 
 def _chain_km(chain):
+    """计算折线链的总长度（km）。"""
     return sum(hav_km(chain[i][0], chain[i][1], chain[i + 1][0], chain[i + 1][1])
                for i in range(len(chain) - 1))
 
@@ -587,7 +592,9 @@ def unique_km(a_pts, b_pts, kx, ky, tol_m=150.0):
 
 
 # ------------------------------------------------------------------ OSM 载入
+# OSM 数据解析入口：节点、way、relation 分开索引，供后续几何缝合与站序对齐。
 def load_osm(path):
+    """读取 OSM 数据并建立站点与关系索引。"""
     d = json.load(open(path, encoding="utf-8"))
     ways = {}          # 合成 id -> [(lon,lat)]（way 成员的内联几何）
     way_by_id = {}     # 真实 way id -> [(lon,lat)]
@@ -977,7 +984,9 @@ def align_both(app_names, osm_names):
 
 
 def color_dist(c1, c2):
+    """计算 OSM 线路颜色与 App 颜色的差异，用于线路匹配。"""
     def parse(c):
+        """解析 OSM 颜色字符串为 RGB 三元组。"""
         if not c:
             return None
         c = c.strip().lstrip("#")
@@ -1388,6 +1397,7 @@ def apply_platform_coords(app, platform_all, station_lines, stations_old):
 
 
 def main():
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     ap = argparse.ArgumentParser(description="从 OSM 生成 App 的线级轨道图")
     ap.add_argument("--city", required=True)
     ap.add_argument("--lines", nargs="*", help="只处理这些线 id")

@@ -22,6 +22,9 @@ class AiClientProtocolTest {
 
     private val client = AiClient()
 
+    /**
+     * 文本。
+     */
     @Test
     fun `text only message serializes content as string`() {
         val obj = AiClient.Message("user", "你好").toJsonObject() as JsonObject
@@ -29,6 +32,9 @@ class AiClientProtocolTest {
         assertEquals("你好", (obj["content"] as JsonPrimitive).content)
     }
 
+    /**
+     * vision。
+     */
     @Test
     fun `vision message serializes content as text then image parts`() {
         val obj = AiClient.Message(
@@ -52,6 +58,9 @@ class AiClientProtocolTest {
         )
     }
 
+    /**
+     * 请求。
+     */
     @Test
     fun `request body carries model stream flag and capped temperature`() {
         val body = client.buildBody(
@@ -66,6 +75,9 @@ class AiClientProtocolTest {
         assertEquals(2, (body["messages"] as JsonArray).size)
     }
 
+    /**
+     * 错误。
+     */
     @Test
     fun `error classification separates overflow from rate limit auth and server`() {
         assertEquals(
@@ -83,6 +95,9 @@ class AiClientProtocolTest {
         assertEquals(AiClient.AiException.CODE_UNKNOWN, client.classify(422, "bad request").code)
     }
 
+    /**
+     * sse。
+     */
     @Test
     fun `sse lines distinguish delta skip and done`() {
         val chunk = """data: {"choices":[{"delta":{"content":"你好"}}]}"""
@@ -100,6 +115,9 @@ class AiClientProtocolTest {
         )
     }
 
+    /**
+     * endpoint。
+     */
     @Test
     fun `endpoint url is normalized exactly once`() {
         assertEquals("https://api.example.com/v1/chat/completions", AiClient.normalizeUrl("https://api.example.com/v1///"))

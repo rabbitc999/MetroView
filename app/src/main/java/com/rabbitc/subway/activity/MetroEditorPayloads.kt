@@ -9,11 +9,17 @@ data class LapRow(
     val title: String,
 )
 
+/**
+ * 圈/段结果。
+ */
 data class LapResult(
     val index: Int,
     val seconds: Double,
 )
 
+/**
+ * review行。
+ */
 data class ReviewRow(
     val index: Int,
     val title: String,
@@ -23,6 +29,9 @@ data class ReviewRow(
     var selected: Boolean = true,
 )
 
+/**
+ * review结果。
+ */
 data class ReviewResult(
     val index: Int,
     val value: Double,

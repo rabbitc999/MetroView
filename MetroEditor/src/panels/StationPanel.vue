@@ -29,16 +29,19 @@ watch(() => store.sel, () => { newName.value = ""; }, { immediate: true });
 /** 该站 lines[] 条目（含 id/start/end/status），换乘站按线路单独编辑 platform_coord */
 const lineEntries = computed(() => station.value?.lines || []);
 
+/** 取站点在某线路上的分线站台坐标。 */
 function platOf(entry: any): { lon: number; lat: number } | null {
   return entry.platform_coord || null;
 }
 
+/** 把当前位置应用为分线站台坐标。 */
 function applyPlat(entry: any) {
   const c = platOf(entry);
   if (!c) return;
   setPlatformCoord(name.value, entry.id, { lon: c.lon, lat: c.lat });
 }
 
+/** 清除分线站台坐标。 */
 function clearPlat(entry: any) {
   setPlatformCoord(name.value, entry.id, null);
 }
@@ -48,6 +51,7 @@ const kw = ref("");
 const pois = ref<any[]>([]);
 const searching = ref(false);
 
+/** 按站名检索高德 POI。 */
 async function doSearch() {
   const keyword = kw.value.trim() || nameBase(name.value);
   if (!keyword) return;
@@ -64,6 +68,7 @@ async function doSearch() {
   }
 }
 
+/** 把选中的 POI 应用到站点坐标。 */
 function applyPoi(p: any) {
   const [gLon, gLat] = p.location.split(",").map(Number);
   if (!isFinite(gLon) || !isFinite(gLat)) return;
@@ -83,11 +88,13 @@ function applyPoiToPlatform(p: any, entry: any) {
 }
 
 // ---------------------------------------------------------------- 其他操作
+/** 应用手动输入的经纬度。 */
 function applyCoord() {
   if (!isFinite(lon.value) || !isFinite(lat.value)) return;
   setStationCoord(name.value, lon.value, lat.value);
 }
 
+/** 重命名当前站点。 */
 function doRename() {
   const nn = newName.value.trim();
   if (!nn || nn === name.value) return;
@@ -113,6 +120,7 @@ function recomputeNext() {
   showToast(`已在 ${n} 个方向上重算相邻站间距`);
 }
 
+/** 删除当前站点。 */
 function doDelete() {
   if (!confirm(`确定删除站点「${name.value}」？会同时从所有方向/换乘/关键点中移除。`)) return;
   deleteStationEverywhere(name.value);

@@ -19,6 +19,7 @@ OSM_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "osm")
 
 
 def load():
+    """读取本地 OSM 文件，建立节点与 way 索引。"""
     nodes, ways = {}, []
     for path in sorted(glob.glob(os.path.join(OSM_DIR, "*.osm"))):
         root = ET.parse(path).getroot()
@@ -32,6 +33,7 @@ def load():
 
 
 def show_names(nodes, ways, keys):
+    """打印命中指定名称键的节点与道路。"""
     print("=== 节点/道路命中 ===")
     hit_nodes = []
     for nid, (lat, lon) in nodes.items():
@@ -68,6 +70,7 @@ def show_names(nodes, ways, keys):
 
 
 def lines_of(ways, nodes, key):
+    """按名称键筛选线路要素并返回坐标序列。"""
     out = []
     for tags, refs in ways:
         if key not in tags.get("name", ""):
@@ -93,6 +96,7 @@ def seg_cross(p1, p2, p3, p4):
 
 
 def cross(ways, nodes, key_a, key_b):
+    """输出两组线路要素的交叉点，用于发现共线或错配。"""
     A, B = lines_of(ways, nodes, key_a), lines_of(ways, nodes, key_b)
     print("=== %s × %s ===  A 段数 %d / B 段数 %d" % (key_a, key_b, len(A), len(B)))
     hits = []

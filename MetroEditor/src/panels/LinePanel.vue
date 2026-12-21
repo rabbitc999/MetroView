@@ -28,24 +28,28 @@ const dir = computed(() => dirs.value[dirIdx.value]);
 const wpAfter = ref("");
 const tangentStation = ref("");
 
+/** 生成方向的显示标签。 */
 function dirLabel(d: any, i: number) {
   if (d.start && d.end) return `${i + 1}. ${d.start}↔${d.end}`;
   return `${i + 1}. 方向 ${i + 1}`;
 }
 
 // ---------------------------------------------------------------- 站序
+/** 在方向内上移或下移站点。 */
 function moveStation(i: number, delta: number) {
   const j = i + delta;
   if (j < 0 || j >= dir.value.station.length) return;
   moveStationInDir(lineId.value, dirIdx.value, i, j);
 }
 
+/** 从当前方向移除站点。 */
 function removeStation(i: number) {
   const nm = dir.value.station[i].name;
   if (!confirm(`从「${line.value.name}」方向 ${dirIdx.value + 1} 移除站点「${nm}」？（站本体保留，自动镜像对向）`)) return;
   removeStationFromDir(lineId.value, dirIdx.value, nm);
 }
 
+/** 在指定站后插入新站，优先用高德 POI 定位。 */
 async function insertAfter(i: number) {
   const afterName = dir.value.station[i].name;
   const nm = prompt("新站名：");
@@ -73,12 +77,14 @@ async function insertAfter(i: number) {
 // ---------------------------------------------------------------- 区间类型
 const SEG_TYPES = ["elevated", "ground", "underground", "fare_zone"];
 
+/** 进入区间分段类型的点选模式。 */
 function pickSegment(type: string) {
   store.pick = { kind: "segment", lineId: lineId.value, dirIdx: dirIdx.value, from: null, segType: type };
   showToast("在地图上依次点击起点站、相邻终点站");
 }
 
 // ---------------------------------------------------------------- 关键点
+/** 进入几何控制点新增模式。 */
 function pickWpPoint(after: string) {
   store.pick = { kind: "wp-add", lineId: lineId.value, dirIdx: dirIdx.value, after };
   showToast(`在地图上点击「${after}」之后要经过的位置（可连点，Esc 结束）`);
@@ -87,10 +93,12 @@ function pickWpPoint(after: string) {
 const WPTYPE_HINT: Record<string, string> = { elevated: "高架", ground: "地面", underground: "地下", fare_zone: "计费区" };
 
 // ---------------------------------------------------------------- 切线
+/** 读取站点切线覆盖值。 */
 function tangentOf(nm: string) {
   return dir.value.tangents?.[nm] || null;
 }
 
+/** 编辑站点切线。 */
 function editTangent(nm: string) {
   const cur = tangentOf(nm);
   const s = prompt(`「${nm}」切线偏移（经度,纬度，如 0.002,-0.001）：`, cur ? cur.join(",") : "0.002,0");
@@ -100,21 +108,25 @@ function editTangent(nm: string) {
   setTangent(lineId.value, dirIdx.value, nm, dl, da);
 }
 
+/** 删除站点切线覆盖。 */
 function delTangent(nm: string) {
   clearTangent(lineId.value, dirIdx.value, nm);
 }
 
+/** 为当前线路新增方向。 */
 function onAddDirection() {
   addDirection(lineId.value);
   dirIdx.value = dirs.value.length - 1;
 }
 
+/** 删除当前方向。 */
 function onDeleteDirection() {
   if (!confirm(`删除方向 ${dirIdx.value + 1}？`)) return;
   deleteDirection(lineId.value, dirIdx.value);
   dirIdx.value = 0;
 }
 
+/** 在地图上选中站点并打开其面板。 */
 function selectStation(nm: string) {
   store.sel = { kind: "station", name: nm };
 }

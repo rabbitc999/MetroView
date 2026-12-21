@@ -57,11 +57,22 @@ class JdChatActivity : Activity() {
         private const val PICK_IMAGES = 2001
         const val EXTRA_JD_ID = "jdId"
 
+        /**
+         * 打开并载入指定数据。
+         *
+         * @param activity 宿主 Activity
+         * @param jdId jdid 参数
+         */
         fun open(activity: Activity, jdId: String) {
             activity.startActivity(Intent(activity, JdChatActivity::class.java).putExtra(EXTRA_JD_ID, jdId))
         }
     }
 
+    /**
+     * Activity/组件生命周期回调：创建时初始化视图、数据绑定与监听器。
+     *
+     * @param savedInstanceState 保存的实例状态
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_jd_chat)
@@ -101,6 +112,11 @@ class JdChatActivity : Activity() {
         bindButtons()
     }
 
+    /**
+     * 为返回、发送、选图、招呼语与简历按钮绑定点击监听。
+     *
+     * <p>快捷指令只预填输入框文案，真正提示词取自 [Prompts]，避免把提示词模板硬编码在 Activity 里。</p>
+     */
     private fun bindButtons() {
         findViewById<Button>(R.id.chatBack).setOnClickListener { finish() }
         findViewById<View>(R.id.chatSend).setOnClickListener { send() }
@@ -119,6 +135,13 @@ class JdChatActivity : Activity() {
         }
     }
 
+    /**
+     * 处理子页面或系统选择器返回的结果。
+     *
+     * @param requestCode 请求码
+     * @param resultCode 结果码
+     * @param data 数据
+     */
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode != PICK_IMAGES || resultCode != RESULT_OK || data == null) return
@@ -127,6 +150,7 @@ class JdChatActivity : Activity() {
             ?: data.data?.let { uris.add(it) }
         JdUi.bg {
             val names = uris.mapIndexedNotNull { i, uri ->
+                // content:// 只在此处读一次并落盘，消息里仅存本地文件名（AGENTS.md 硬规则 6）
                 runCatching {
                     contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
                         ?.let { bmp -> imageStore.save(jdId, System.currentTimeMillis(), i, bmp) }
@@ -146,6 +170,12 @@ class JdChatActivity : Activity() {
         }
     }
 
+    /**
+     * 发送消息并流式展示回复；纯图片消息复用已落库的用户事件。
+     *
+     * @param quick 快捷指令追加的提示词（招呼语/简历），为空表示普通对话
+     * @param quickKind 快捷指令类别，决定回复回填到档案的哪个字段
+     */
     private fun send(quick: String? = null, quickKind: String? = null) {
         if (busy) { JdUi.toast(this, "正在回复，请稍候"); return }
         val text = input.text.toString().trim()
@@ -233,6 +263,13 @@ class JdChatActivity : Activity() {
         scroll.post { scroll.fullScroll(ScrollView.FOCUS_DOWN) }
     }
 
+    /**
+     * 为一条消息创建气泡视图（错误回复走红色错误布局）。
+     *
+     * @param msg 要展示的消息
+     * @param error 是否按错误样式展示
+     * @return 气泡内可更新的视图句柄
+     */
     private fun addBubble(msg: ChatMsg, error: Boolean = false): Bubble {
         val layout = when {
             error -> R.layout.item_chat_bubble_error
@@ -282,6 +319,11 @@ class JdChatActivity : Activity() {
         }
     }
 
+    /**
+     * 移除一条气泡：先销毁其中的 WebView，再把它从列表里摘掉。
+     *
+     * @param bubble 待移除的气泡句柄
+     */
     private fun removeBubble(bubble: Bubble) {
         HtmlPreview.destroyChildren(bubble.codeGrid)
         list.removeView(bubble.row)

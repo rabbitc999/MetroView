@@ -22,12 +22,14 @@ END = (22.722058, 114.213283)             # 黄阁坑
 
 
 def dist(p, q):
+    """计算两点距离（米），经纬度按局部平面近似。"""
     dx = (p[1] - q[1]) * 111320.0 * math.cos(math.radians((p[0] + q[0]) / 2))
     dy = (p[0] - q[0]) * 110574.0
     return math.hypot(dx, dy)
 
 
 def build(nodes, ways):
+    """读取站点清单与 OSM 数据，构建并写出城市地图 JSON。"""
     graph = {}
     for tags, refs in ways:
         if tags.get("name") not in CORRIDOR:
@@ -39,6 +41,7 @@ def build(nodes, ways):
             graph.setdefault(b, []).append((a, w))
 
     def nearest(pt):
+        """在网格索引中查找离给定坐标最近的站点。"""
         return min(graph, key=lambda n: dist(nodes[n], pt))
 
     src, dst = nearest(ORIGIN), nearest(END)
@@ -68,6 +71,7 @@ def build(nodes, ways):
 
 
 def main():
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     nodes, ways = G.load()
     line = build(nodes, ways)
     cum = [0.0]
@@ -78,6 +82,7 @@ def main():
           % (line[0][0], line[0][1], line[-1][0], line[-1][1], dist(line[-1], END)))
 
     def km_of(pt):
+        """把点投影到折线上，返回里程、垂距与最近顶点。"""
         i = min(range(len(line)), key=lambda k: dist(line[k], pt))
         return cum[i], dist(line[i], pt), line[i]
 

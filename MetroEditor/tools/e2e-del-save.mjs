@@ -32,6 +32,7 @@ const unload = await page.evaluate(() => {
   const d = window.__edDebug;
   d.store.dirty = true;
   let fired = false;
+  /** 拦截事件并记录触发情况，供端到端测试断言。 */
   const handler = (e) => { fired = true; e.preventDefault(); };
   window.addEventListener("beforeunload", handler);
   window.dispatchEvent(new Event("beforeunload"));

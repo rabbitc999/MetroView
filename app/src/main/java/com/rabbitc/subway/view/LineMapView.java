@@ -153,6 +153,9 @@ public class LineMapView extends View {
     }
 
     // ==================== 初始化 Paint ====================
+    /**
+     * 初始化paints。
+     */
     private void initPaints() {
         // 主线画笔（粗线）
         mainLinePaint.setColor(lineColor);
@@ -280,6 +283,9 @@ public class LineMapView extends View {
     }
 
     // ==================== 边界计算 ====================
+    /**
+     * 计算bounds。
+     */
     private void computeBounds() {
         // 仅统计有坐标的站点；缺失坐标不会影响其他方向的边界计算。
         double minLon = Double.MAX_VALUE, maxLon = -Double.MAX_VALUE;
@@ -311,6 +317,9 @@ public class LineMapView extends View {
     }
 
     // ==================== 变换参数计算 ====================
+    /**
+     * 计算transformparams。
+     */
     private void computeTransformParams() {
         // 经度和纬度分别计算缩放比例，取较小值以完整容纳线路并保持居中。
         int width = getWidth();
@@ -414,6 +423,13 @@ public class LineMapView extends View {
         }
     }
 
+    /**
+     * 判断换乘站点是否成立。
+     *
+     * @param station 站点名
+     * @param stationLines 站点线路 参数
+     * @return 是否满足条件
+     */
     private boolean isTransferStation(String station, Map<String, Map<String, String>> stationLines) {
         if (stationLines == null) return false;
         Map<String, String> lines = stationLines.get(station);
@@ -427,6 +443,11 @@ public class LineMapView extends View {
     }
 
     // ==================== 绘制其他线路 ====================
+    /**
+     * 绘制context线路。
+     *
+     * @param canvas 是否canvas
+     */
     private void drawContextLines(Canvas canvas) {
         for (int i = 0; i < contextPaths.size(); i++) {
             // 注意：setColor 会把颜色里的 alpha 一起写进去，
@@ -439,6 +460,11 @@ public class LineMapView extends View {
     }
 
     // ==================== 绘制当前线路 ====================
+    /**
+     * 绘制线路。
+     *
+     * @param canvas 是否canvas
+     */
     private void drawLines(Canvas canvas) {
         // 正反两个方向站序互为镜像时只画一个，避免同一走廊双线重影。
         Set<String> drawnShapes = new HashSet<>();
@@ -492,6 +518,12 @@ public class LineMapView extends View {
         /** 轨道 id → 每个顶点的累计里程（km），首次取用时才计算。 */
         final Map<String, double[]> cumKm = new HashMap<>();
 
+        /**
+         * 构建。
+         *
+         * @param geometry geometry 参数
+         * @return TrackIndex 实例
+         */
         static TrackIndex build(LineGeometry geometry) {
             TrackIndex idx = new TrackIndex();
             if (geometry == null) return idx;
@@ -711,6 +743,12 @@ public class LineMapView extends View {
             a.addAll(b.subList(1, b.size()));
             return a;
         }
+        /**
+         * slicelinearscreen。
+         *
+         * @param cd cd 参数
+         * @return 处理结果
+         */
         return sliceLinearScreen(tk.path, cd, sp.fromKm, sp.toKm);
     }
 
@@ -741,6 +779,14 @@ public class LineMapView extends View {
         return cd;
     }
 
+    /**
+     * trackpointat。
+     *
+     * @param path 路径
+     * @param cd cd 参数
+     * @param km km 参数
+     * @return PointF 实例
+     */
     private PointF trackPointAt(double[][] path, double[] cd, double km) {
         int last = path.length - 1;
         if (km <= 0) return toScreen(path[0][0], path[0][1]);
@@ -754,6 +800,13 @@ public class LineMapView extends View {
         double t = seg > 0 ? (km - cd[lo]) / seg : 0;
         double lon = path[lo][0] + (path[hi][0] - path[lo][0]) * t;
         double lat = path[lo][1] + (path[hi][1] - path[lo][1]) * t;
+        /**
+         * 转为screen。
+         *
+         * @param lon 经度（WGS-84）
+         * @param lat 纬度（WGS-84）
+         * @return 处理结果
+         */
         return toScreen(lon, lat);
     }
 
@@ -793,6 +846,12 @@ public class LineMapView extends View {
         }
     }
 
+    /**
+     * 路径从samples。
+     *
+     * @param samples samples 参数
+     * @return Path 实例
+     */
     private static Path pathFromSamples(List<PointF> samples) {
         Path path = new Path();
         if (samples == null || samples.size() < 2) return path;
@@ -959,6 +1018,17 @@ public class LineMapView extends View {
      */
     private Path smoothSubPath(List<PointF> samples, List<PointF> points, int pairIdx,
                                float r0, float r1) {
+        /**
+         * smoothrun路径。
+         *
+         * @param samples samples 参数
+         * @param points 站点坐标 参数
+         * @param pairIdx pairidx 参数
+         * @param pairIdx pairidx 参数
+         * @param r0 r0 参数
+         * @param r1 r1 参数
+         * @return 处理结果
+         */
         return smoothRunPath(samples, points, pairIdx, pairIdx, r0, r1);
     }
 
@@ -1016,6 +1086,11 @@ public class LineMapView extends View {
     }
 
     // ==================== 绘制换乘站 ====================
+    /**
+     * 绘制换乘dots。
+     *
+     * @param canvas 是否canvas
+     */
     private void drawTransferDots(Canvas canvas) {
         for (PointF dot : transferDots) {
             canvas.drawCircle(dot.x, dot.y, TRANSFER_DOT_RADIUS + TRANSFER_DOT_RING, transferRingPaint);
@@ -1024,6 +1099,11 @@ public class LineMapView extends View {
     }
 
     // ==================== 绘制高亮站点 ====================
+    /**
+     * 绘制highlight。
+     *
+     * @param canvas 是否canvas
+     */
     private void drawHighlight(Canvas canvas) {
         if (highlightedStation == null || !coords.containsKey(highlightedStation)) return;
 
@@ -1140,6 +1220,17 @@ public class LineMapView extends View {
                 && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
     }
 
+    /**
+     * cross。
+     *
+     * @param ax ax 参数
+     * @param ay ay 参数
+     * @param bx bx 参数
+     * @param by by 参数
+     * @param cx cx 参数
+     * @param cy cy 参数
+     * @return 计算得到的浮点数值
+     */
     private static float cross(float ax, float ay, float bx, float by, float cx, float cy) {
         return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
     }
@@ -1151,6 +1242,11 @@ public class LineMapView extends View {
         try {
             return Color.parseColor(text);
         } catch (IllegalArgumentException error) {
+            /**
+             * 获取resources。
+             *
+             * @return 处理结果
+             */
             return getResources().getColor(R.color.qq_muted);
         }
     }

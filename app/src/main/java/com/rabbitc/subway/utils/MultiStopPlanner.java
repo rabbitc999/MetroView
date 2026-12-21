@@ -13,6 +13,9 @@ import java.util.Set;
  */
 public final class MultiStopPlanner {
 
+    /**
+     * 创建 MultiStopPlanner 实例，初始化内部状态。
+     */
     private MultiStopPlanner() {}
 
     /** 使用贪心排序和 2-opt 优化生成多站点访问顺序。 */
@@ -51,6 +54,12 @@ public final class MultiStopPlanner {
         return ordered;
     }
 
+    /**
+     * optimize2opt。
+     *
+     * @param order order 参数
+     * @param coords coords 参数
+     */
     private static void optimize2Opt(List<String> order, Map<String, double[]> coords) {
         // 持续扫描直到一轮没有改进，保证每次交换都不会增加当前两条边的直线距离。
         boolean improved = true;
@@ -71,10 +80,33 @@ public final class MultiStopPlanner {
         }
     }
 
+    /**
+     * 区间距离。
+     *
+     * @param order order 参数
+     * @param a a 参数
+     * @param b b 参数
+     * @param coords coords 参数
+     * @return 计算得到的浮点数值
+     */
     private static double segmentDistance(List<String> order, int a, int b, Map<String, double[]> coords) {
+        /**
+         * 距离。
+         *
+         * @param coords coords 参数
+         * @return 处理结果
+         */
         return distance(coords, order.get(a), order.get(b));
     }
 
+    /**
+     * 距离。
+     *
+     * @param coords coords 参数
+     * @param a a 参数
+     * @param b b 参数
+     * @return 计算得到的浮点数值
+     */
     private static double distance(Map<String, double[]> coords, String a, String b) {
         // 任一站点缺少坐标时返回最大值，使其不会被贪心阶段优先选中。
         if (a == null || b == null || coords == null) return Double.MAX_VALUE;
@@ -84,6 +116,13 @@ public final class MultiStopPlanner {
         return CoordinateUtils.haversineDistance(ca[0], ca[1], cb[0], cb[1]);
     }
 
+    /**
+     * swap。
+     *
+     * @param list 列表
+     * @param a a 参数
+     * @param b b 参数
+     */
     private static void swap(List<String> list, int a, int b) {
         String tmp = list.get(a);
         list.set(a, list.get(b));

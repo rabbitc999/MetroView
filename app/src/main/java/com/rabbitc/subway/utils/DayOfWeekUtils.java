@@ -14,6 +14,9 @@ import java.util.Locale;
  */
 public final class DayOfWeekUtils {
 
+    /**
+     * 创建 DayOfWeekUtils 实例，初始化内部状态。
+     */
     private DayOfWeekUtils() {
     }
 

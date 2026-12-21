@@ -48,6 +48,11 @@ public final class StatusBarBackdrop implements Application.ActivityLifecycleCal
 
     private static final String TAG = "status_bar_backdrop";
 
+    /**
+     * 响应组件resumed。
+     *
+     * @param activity 宿主 Activity
+     */
     @Override
     public void onActivityResumed(Activity activity) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
@@ -92,6 +97,12 @@ public final class StatusBarBackdrop implements Application.ActivityLifecycleCal
         });
     }
 
+    /**
+     * 判断backdrop是否成立。
+     *
+     * @param content content 参数
+     * @return 是否满足条件
+     */
     private static boolean hasBackdrop(ViewGroup content) {
         for (int i = 0; i < content.getChildCount(); i++) {
             if (TAG.equals(content.getChildAt(i).getTag())) {
@@ -111,26 +122,58 @@ public final class StatusBarBackdrop implements Application.ActivityLifecycleCal
 
     // ---------- 其余生命周期回调无需处理 ----------
 
+    /**
+     * 响应组件created。
+     *
+     * @param activity 宿主 Activity
+     * @param savedInstanceState 保存的实例状态
+     */
     @Override
     public void onActivityCreated(Activity activity, Bundle savedInstanceState) {
     }
 
+    /**
+     * 响应组件started。
+     *
+     * @param activity 宿主 Activity
+     */
     @Override
     public void onActivityStarted(Activity activity) {
     }
 
+    /**
+     * 响应组件paused。
+     *
+     * @param activity 宿主 Activity
+     */
     @Override
     public void onActivityPaused(Activity activity) {
     }
 
+    /**
+     * 响应组件stopped。
+     *
+     * @param activity 宿主 Activity
+     */
     @Override
     public void onActivityStopped(Activity activity) {
     }
 
+    /**
+     * 响应组件保存instance状态。
+     *
+     * @param activity 宿主 Activity
+     * @param outState 待保存状态
+     */
     @Override
     public void onActivitySaveInstanceState(Activity activity, Bundle outState) {
     }
 
+    /**
+     * 响应组件destroyed。
+     *
+     * @param activity 宿主 Activity
+     */
     @Override
     public void onActivityDestroyed(Activity activity) {
     }

@@ -4,12 +4,14 @@ import { overlayAfterDraw } from "./overlay";
 
 let refreshTimer: number | undefined;
 
+/** 安装 map.js 的渲染后钩子，供覆盖层在每次重绘后同步。 */
 export function initMapHost() {
   (window as any).__edHooks = {
     afterDraw: () => overlayAfterDraw(),
   };
 }
 
+/** 节流刷新：合并短时间内的多次修改，避免拖拽时反复重绘。 */
 export function scheduleRefresh() {
   clearTimeout(refreshTimer);
   refreshTimer = setTimeout(() => refreshNow(), 120);
@@ -42,6 +44,7 @@ export function refreshNow() {
   // loadDataFromAndroid 内部调 drawMap → __edHooks.afterDraw → overlayAfterDraw
 }
 
+/** 判断底图渲染器是否已初始化完成。 */
 export function mapReady(): boolean {
   return !!(window as any).__proj;
 }

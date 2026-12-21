@@ -19,20 +19,24 @@ from collections import defaultdict
 
 
 def clean(s):
+    """规范化站名：去掉括号补充说明与首尾空白。"""
     return re.sub(r"[（(].*?[）)]", "", s or "").strip()
 
 
 def base(s):
+    """返回站名匹配基名：去括号补充说明与后缀。"""
     return clean(s).split("·")[0].strip()
 
 
 def hav(p, q):
+    """两点球面大圆距离，单位 km。"""
     lon1, lat1, lon2, lat2 = map(math.radians, [p[0], p[1], q[0], q[1]])
     h = math.sin((lat2 - lat1) / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2
     return 2 * 6371008.8 * math.asin(min(1.0, math.sqrt(h)))
 
 
 def off_poly(path, lon, lat):
+    """计算站点到折线的最短距离（km）。"""
     best = 1e18
     kx = 111320.0 * math.cos(math.radians(lat))
     ky = 110540.0
@@ -50,6 +54,7 @@ def off_poly(path, lon, lat):
 
 
 def rel_path(rel):
+    """提取 relation 成员的坐标折线。"""
     pts = []
     for m in rel.get("members", []):
         if m.get("type") == "way" and m.get("geometry"):
@@ -59,6 +64,7 @@ def rel_path(rel):
 
 
 def main():
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     city, cache, osm = sys.argv[1], sys.argv[2], sys.argv[3]
     refs = sys.argv[4].split(",") if len(sys.argv) > 4 else None
 

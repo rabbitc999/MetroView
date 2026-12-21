@@ -64,6 +64,7 @@ def query(body: str, tries: int = 2):
 
 
 def main():
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     ap = argparse.ArgumentParser()
     ap.add_argument("src")
     ap.add_argument("dest")

@@ -75,8 +75,16 @@ public class TripHistoryActivity extends AppCompatActivity {
 
     // ---------- 时间格式化 ----------
     private static final SimpleDateFormat DATE_FORMAT =
+            /**
+             * simpledate格式化。
+             *
+             * @return 处理结果
+             */
             new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault());
 
+    /**
+     * Activity/组件生命周期回调：创建时初始化视图、数据绑定与监听器。
+     */
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -94,6 +102,9 @@ public class TripHistoryActivity extends AppCompatActivity {
 
     // ======================== 视图初始化 ========================
 
+    /**
+     * 按 XML 布局 ID 查找并缓存视图引用。
+     */
     private void initViews() {
         Button btnClearAll = findViewById(R.id.btnClearAll);
         tvHistoryTitle = findViewById(R.id.tvHistoryTitle);

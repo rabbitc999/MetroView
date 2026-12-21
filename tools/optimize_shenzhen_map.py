@@ -53,26 +53,31 @@ SOURCES = [
 
 
 def write_text(path: Path, text: str) -> None:
+    """创建父目录并写出文本文件。"""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
 
 
 def write_json(path: Path, doc: dict[str, Any]) -> None:
+    """以 UTF-8 缩进格式写出 JSON 文件。"""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def write_bmetro(path: Path, doc: dict[str, Any]) -> None:
+    """以 gzip 压缩的紧凑 JSON 写出地图文件。"""
     raw = json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(gzip.compress(raw, compresslevel=9, mtime=0))
 
 
 def is_number(value: Any) -> bool:
+    """判断值是否为可参与计算的有限数值。"""
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(float(value))
 
 
 def direction_key(line_id: str, direction: dict[str, Any], stations: list[dict[str, Any]]) -> str:
+    """由线路与方向起终点生成唯一方向键。"""
     start = direction.get("start") or (stations[0].get("name") if stations else "")
     end = direction.get("end") or (stations[-1].get("name") if stations else "")
     return make_dir_key(line_id, start, end)
@@ -100,6 +105,7 @@ def build_pair_index(doc: dict[str, Any]) -> dict[tuple[str, str, str], tuple[st
 
 
 def build_direction_to_line(doc: dict[str, Any]) -> dict[str, str]:
+    """建立方向键到线路 ID 的映射，便于规则索引。"""
     result: dict[str, str] = {}
     for line_id, line in (doc.get("lines") or {}).items():
         for direction in line.get("direction") or []:
@@ -110,11 +116,13 @@ def build_direction_to_line(doc: dict[str, Any]) -> dict[str, str]:
 
 
 def normalize_line(token: str, dir_to_line: dict[str, str]) -> str:
+    """把线路/方向标识归一到线路 ID。"""
     token = (token or "").strip()
     return dir_to_line.get(token, token)
 
 
 def clear_run_times(doc: dict[str, Any]) -> None:
+    """清除线路方向上已有的运行时间，便于重新写入。"""
     for line in (doc.get("lines") or {}).values():
         for direction in line.get("direction") or []:
             for station in direction.get("station") or []:
@@ -125,6 +133,7 @@ def clear_run_times(doc: dict[str, Any]) -> None:
 
 
 def apply_speed_updates(doc: dict[str, Any]) -> list[str]:
+    """按线路更新限速配置，避免重复条目。"""
     changes: list[str] = []
     expected = {
         "SZ1": 80, "SZ2_8": 80, "SZ3": 100, "SZ4": 80, "SZ5": 80,
@@ -144,6 +153,7 @@ def apply_speed_updates(doc: dict[str, Any]) -> list[str]:
 
 
 def apply_operation_and_price(doc: dict[str, Any]) -> list[str]:
+    """把运营参数与票价配置写入地图文档。"""
     changes: list[str] = []
     params = doc.setdefault("operation_params", {})
     old_transfer = params.get("inner_transfer_time")
@@ -200,6 +210,7 @@ def apply_operation_and_price(doc: dict[str, Any]) -> list[str]:
 
 
 def make_headway(line_id: str, start: str, end: str, seconds: int, days: list[str]) -> dict[str, Any]:
+    """构造一条发车间隔时段规则。"""
     return {
         "line_id": line_id,
         "start_time": start,
@@ -210,10 +221,12 @@ def make_headway(line_id: str, start: str, end: str, seconds: int, days: list[st
 
 
 def apply_headway_updates(doc: dict[str, Any]) -> list[str]:
+    """将发车间隔规则写回线路文档并去重。"""
     rules = list(doc.get("headway_rules") or [])
     updates: dict[str, list[dict[str, Any]]] = {}
 
     def existing(line_id: str) -> list[dict[str, Any]]:
+        """返回指定线路已有的发车间隔规则。"""
         return [r for r in rules if r.get("line_id") == line_id]
 
     # 1 号线：官方披露工作日早高峰最小间隔 1′55″。
@@ -273,6 +286,7 @@ def apply_headway_updates(doc: dict[str, Any]) -> list[str]:
 def aggregate_run_samples(
     doc: dict[str, Any], samples: list[dict[str, Any]]
 ) -> tuple[dict[tuple[str, str, str], float], dict[tuple[str, str, str], int], int]:
+    """按方向键聚合运行时间样本，用于标定同一区间的多份观测。"""
     group_to_dir = build_group_to_dir_key(doc)
     model_keys = {
         (r.direction_key, r.from_station, r.to_station)
@@ -304,6 +318,7 @@ def aggregate_run_samples(
 def aggregate_transfer_samples(
     doc: dict[str, Any], samples: list[dict[str, Any]]
 ) -> dict[tuple[str, str, str], float]:
+    """按换乘站与线路对聚合换乘时间样本。"""
     dir_to_line = build_direction_to_line(doc)
     buckets: dict[tuple[str, str, str], list[float]] = defaultdict(list)
     for sample in samples:
@@ -323,6 +338,7 @@ def aggregate_transfer_samples(
 def apply_transfer_updates(
     doc: dict[str, Any], measured_transfers: dict[tuple[str, str, str], float]
 ) -> list[str]:
+    """把校准后的换乘时间写回 transfers 配置。"""
     updated = 0
     for rule in doc.get("transfers") or []:
         station = rule.get("station") or ""
@@ -343,6 +359,7 @@ def apply_transfer_updates(
 def calibrate(
     doc: dict[str, Any], measured: dict[tuple[str, str, str], float]
 ) -> tuple[dict[tuple[str, str, str], float], dict[str, float], float, list[dict[str, Any]], dict[str, Any]]:
+    """对整份地图执行运行时间/换乘时间校准，返回统计信息。"""
     rows = [r for r in extract_rows(doc) if r.source == "model"]
     model = {(r.direction_key, r.from_station, r.to_station): r for r in rows}
     ratios: dict[tuple[str, str, str], float] = {}
@@ -398,6 +415,7 @@ def calibrate(
 
 
 def effective_k(line_id: str, line_k: dict[str, float], global_k: float) -> float:
+    """取线路专属校准系数，未配置时回落到全局系数。"""
     return line_k.get(line_id, global_k)
 
 
@@ -411,6 +429,7 @@ def write_run_times(
     anomalies: list[dict[str, Any]],
     fill_unmeasured: bool,
 ) -> tuple[list[dict[str, Any]], dict[str, int]]:
+    """把校准后的运行时间写回地图文档。"""
     clear_run_times(doc)
     pair_index = build_pair_index(doc)
     model = {
@@ -506,6 +525,7 @@ def write_run_times(
 
 
 def old_measured_map(doc: dict[str, Any]) -> dict[tuple[str, str, str], float]:
+    """读取优化前地图的实测运行时间索引。"""
     return {
         (r.direction_key, r.from_station, r.to_station): r.seconds
         for r in extract_rows(doc)
@@ -514,6 +534,7 @@ def old_measured_map(doc: dict[str, Any]) -> dict[tuple[str, str, str], float]:
 
 
 def fare_for_distance(distance: float) -> int:
+    """按里程计算城市基础票价。"""
     if distance <= 0:
         return 0
     if distance <= 4:
@@ -538,6 +559,7 @@ def build_report(
     change_rows: list[dict[str, Any]],
     output_dir: Path,
 ) -> str:
+    """汇总优化前后的路线、票价与运行时间差异，生成报告。"""
     raw_opt_rows = extract_rows(opt_doc)
     opt_sources = Counter(r.source for r in raw_opt_rows)
     median_transfer = statistics.median(
@@ -606,6 +628,7 @@ def build_report(
 
 
 def write_change_csv(path: Path, rows: list[dict[str, Any]]) -> None:
+    """把变更明细写出为 CSV 文件。"""
     if not rows:
         return
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -649,6 +672,7 @@ def validate_outputs(
     ]
 
     def route_brief(result: dict[str, Any]) -> str:
+        """生成路线的一行简要描述。"""
         if not result.get("reachable"):
             return "不可达"
         return (
@@ -692,6 +716,7 @@ def validate_outputs(
 
 
 def main() -> int:
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     parser = argparse.ArgumentParser(description="生成优化版深圳地铁地图")
     parser.add_argument("--export-dir", type=Path, default=DEFAULT_EXPORT)
     parser.add_argument("--map", type=Path, help="默认：<export-dir>/深圳地铁.bmetro")

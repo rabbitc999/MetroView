@@ -24,6 +24,9 @@ class AiGenerateTest {
     private val apiKey: String? =
         System.getenv("DEEPSEEK_API_KEY") ?: System.getProperty("DEEPSEEK_API_KEY")
 
+    /**
+     * out方向。
+     */
     private fun outDir(): File {
         // 兼容从仓库根或 app/ 目录起跑
         val cwd = File("").absoluteFile
@@ -32,6 +35,11 @@ class AiGenerateTest {
         val dir = candidates.firstOrNull { it.parentFile?.exists() == true } ?: cwd.resolve("tools/out")
         return dir.apply { mkdirs() }    }
 
+    /**
+     * 返回当前接口配置。
+     *
+     * @param apiKey api键 参数
+     */
     private fun endpoint(apiKey: String) = AiConfig(
         baseUrl = "https://api.deepseek.com",
         model = "deepseek-flash",
@@ -65,6 +73,9 @@ class AiGenerateTest {
         jdText = "嵌入式软件工程师\n岗位职责：\n- 负责嵌入式软件方案设计与开发，对整机功能、稳定性与性能负责\n- 安防方向：负责驱动、中间件与应用层开发，涵盖音视频采集处理、无线连接（Wi-Fi/Mesh/BLE）与本地智能分析等核心模块\n- 母婴方向：负责 MCU 控制逻辑、状态机与外设驱动开发；参与 RTOS 实时系统方案设计与移植开发\n任职要求：\n- 2024—2026 届本科及以上学历，计算机、软件工程、电子、通信相关专业\n- 熟悉 C/C++ 基础、操作系统、数据结构等软知识；有 Linux/RTOS 开发经验优先",
     )
 
+    /**
+     * ai。
+     */
     @Test
     fun `ai greeting with personal profile`() {
         val key = apiKey
@@ -90,6 +101,9 @@ class AiGenerateTest {
         assertTrue(tpl.contains(profile.name))
     }
 
+    /**
+     * ai。
+     */
     @Test
     fun `ai resume tailor to structured md`() {
         val key = apiKey
@@ -124,5 +138,11 @@ class AiGenerateTest {
         assertTrue(store.loadProfile().projects.isNotEmpty())
     }
 
+    /**
+     * assertequals。
+     *
+     * @param a a 参数
+     * @param b b 参数
+     */
     private fun assertEquals(a: Any?, b: Any?) = org.junit.Assert.assertEquals(a, b)
 }

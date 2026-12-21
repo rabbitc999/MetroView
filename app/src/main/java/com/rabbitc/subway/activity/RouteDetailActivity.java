@@ -63,6 +63,9 @@ public class RouteDetailActivity extends BaseActivity {
     long timeMillis;
 
     // ---------- 内部数据类 ----------
+    /**
+     * 头部条目。
+     */
     private static class HeaderItem {
         String title;
         int color;
@@ -79,6 +82,9 @@ public class RouteDetailActivity extends BaseActivity {
         }
     }
 
+    /**
+     * 路线站点条目。
+     */
     private static class RouteStationItem {
         int index;
         String stationName;
@@ -170,6 +176,9 @@ public class RouteDetailActivity extends BaseActivity {
         WidgetUtils.setListViewHeightBasedOnChildren(listView);
     }
 
+    /**
+     * 更新开始end展示。
+     */
     @SuppressLint("SetTextI18n")
     private void updateStartEndDisplay() {
         // 起终点改由悬浮 Tip 承载：两端都没拿到时球不显示（理论进不到这个分支）
@@ -193,6 +202,12 @@ public class RouteDetailActivity extends BaseActivity {
     }
 
     // ---------- 辅助：从节点中提取站名 ----------
+    /**
+     * 获取站点从node。
+     *
+     * @param node node 参数
+     * @return 结果字符串
+     */
     private String getStationFromNode(String node) {
         String[] parts = node.split("\\|");
         if (parts.length >= 4) {
@@ -374,6 +389,13 @@ public class RouteDetailActivity extends BaseActivity {
     }
 
     // ========== 修改了参数类型 (Map<String, Object> -> Map<String, Line>) ==========
+    /**
+     * 获取区间title颜色。
+     *
+     * @param seg seg 参数
+     * @param linesObj 线路obj 参数
+     * @return 计算得到的整数值
+     */
     private int getSegmentTitleColor(RouteSegment seg, Map<String, Line> linesObj) {
         Line line = linesObj.get(seg.lineId);
         String colorStr = (line != null && line.color != null) ? line.color : "#999999";
@@ -381,6 +403,14 @@ public class RouteDetailActivity extends BaseActivity {
         return Color.parseColor(colorStr);
     }
 
+    /**
+     * 获取线路显示名（跨城带城市前缀）。
+     *
+     * @param lineId 线路id 参数
+     * @param linesObj 线路obj 参数
+     * @param keyCity 键城市 参数
+     * @return 结果字符串
+     */
     private String getLineDisplayName(String lineId, Map<String, Line> linesObj, String keyCity) {
         Line line = linesObj.get(lineId);
         if (line == null) return lineId;
@@ -391,6 +421,13 @@ public class RouteDetailActivity extends BaseActivity {
         return display;
     }
 
+    /**
+     * 获取线路颜色（引用 QQ 色板资源）。
+     *
+     * @param lineId 线路id 参数
+     * @param linesObj 线路obj 参数
+     * @return 计算得到的整数值
+     */
     private int getLineColor(String lineId, Map<String, Line> linesObj) {
         Line line = linesObj.get(lineId);
         String colorStr = line != null && line.color != null ? line.color : "#999999";
@@ -398,6 +435,15 @@ public class RouteDetailActivity extends BaseActivity {
         return Color.parseColor(colorStr);
     }
 
+    /**
+     * 构建换乘时间str。
+     *
+     * @param segIdx segidx 参数
+     * @param lastMinute last分钟 参数
+     * @param seg seg 参数
+     * @param lastSeg lastseg 参数
+     * @return 结果字符串
+     */
     private String buildTransferTimeStr(int segIdx, double lastMinute, RouteSegment seg, RouteSegment lastSeg) {
         double avgEntryTime = DataCache.getInstance().getAvgEntryTime() / 60;
         if (segIdx == 0) return String.format("%.1f 分钟", avgEntryTime);
@@ -420,6 +466,13 @@ public class RouteDetailActivity extends BaseActivity {
         return String.format("%.1f 分钟", minute);
     }
 
+    /**
+     * extract区间nodes。
+     *
+     * @param path 路径
+     * @param seg seg 参数
+     * @return 结果列表
+     */
     private List<String> extractSegmentNodes(List<String> path, RouteSegment seg) {
         // 通过方向段的起终点定位原始图节点，保留方向信息供时间计算使用。
         List<String> nodes = new ArrayList<>();
@@ -456,6 +509,9 @@ public class RouteDetailActivity extends BaseActivity {
     }
 
     // ---------- 内部适配器 ----------
+    /**
+     * 列表适配器：RouteAdapter。
+     */
     private static class RouteAdapter extends BaseAdapter {
         private final Context context;
         private final List<Object> data;
@@ -486,17 +542,47 @@ public class RouteDetailActivity extends BaseActivity {
             return 1; // 站点
         }
 
+        /**
+         * Adapter 回调：按位置复用/创建列表项视图。
+         *
+         * @param position 列表位置
+         * @param convertView 可复用的旧视图
+         * @param parent 父容器
+         * @return 视图对象
+         */
         @Override
         public View getView(int position, View convertView, ViewGroup parent) {
             int type = getItemViewType(position);
             if (type == 0 || type == 2) {
+                /**
+                 * 构建分组表头视图。
+                 *
+                 * @param position 列表位置
+                 * @param convertView 可复用的旧视图
+                 * @return 处理结果
+                 */
                 return getHeaderView(position, convertView);
             } else {
+                /**
+                 * 构建站点列表行视图。
+                 *
+                 * @param position 列表位置
+                 * @param convertView 可复用的旧视图
+                 * @param parent 父容器
+                 * @return 处理结果
+                 */
                 return getStationView(position, convertView, parent);
             }
         }
 
         // 标题行（横线 + 居中文字）
+        /**
+         * 构建分组表头视图。
+         *
+         * @param position 列表位置
+         * @param convertView 可复用的旧视图
+         * @return 视图对象
+         */
         private View getHeaderView(int position, View convertView) {
             final HeaderItem header = (HeaderItem) data.get(position);
             FrameLayout container;
@@ -578,6 +664,14 @@ public class RouteDetailActivity extends BaseActivity {
         }
 
         // 站点行（含序号、站名、时间、换乘标签）
+        /**
+         * 获取站点视图。
+         *
+         * @param position 列表位置
+         * @param convertView 可复用的旧视图
+         * @param parent 父容器
+         * @return 视图对象
+         */
         @SuppressLint("SetTextI18n")
         private View getStationView(int position, View convertView, ViewGroup parent) {
             if (convertView == null || convertView instanceof TextView) {
@@ -627,6 +721,13 @@ public class RouteDetailActivity extends BaseActivity {
             return convertView;
         }
 
+        /**
+         * 创建换乘标签。
+         *
+         * @param context 上下文
+         * @param info 信息 参数
+         * @return TextView 实例
+         */
         @SuppressLint("SetTextI18n")
         @NonNull
         private TextView createTransferTag(Context context, TransferLineInfo info) {

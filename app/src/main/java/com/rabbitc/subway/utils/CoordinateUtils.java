@@ -13,6 +13,9 @@ public final class CoordinateUtils {
     private static final double A = 6378245.0;
     private static final double EE = 0.00669342162296594323;
 
+    /**
+     * 创建 CoordinateUtils 实例，初始化内部状态。
+     */
     private CoordinateUtils() {}
 
     /**
@@ -51,10 +54,24 @@ public final class CoordinateUtils {
         return new double[]{lon * 2 - gcj[0], lat * 2 - gcj[1]};
     }
 
+    /**
+     * out的china。
+     *
+     * @param lon 经度（WGS-84）
+     * @param lat 纬度（WGS-84）
+     * @return 是否满足条件
+     */
     private static boolean outOfChina(double lon, double lat) {
         return lon < 72.004 || lon > 137.8347 || lat < 0.8293 || lat > 55.8271;
     }
 
+    /**
+     * transformlat。
+     *
+     * @param x x 参数
+     * @param y y 参数
+     * @return 计算得到的浮点数值
+     */
     private static double transformLat(double x, double y) {
         double ret = -100.0 + 2.0 * x + 3.0 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x));
         ret += (20.0 * Math.sin(6.0 * x * PI) + 20.0 * Math.sin(2.0 * x * PI)) * 2.0 / 3.0;
@@ -63,6 +80,13 @@ public final class CoordinateUtils {
         return ret;
     }
 
+    /**
+     * transformlon。
+     *
+     * @param x x 参数
+     * @param y y 参数
+     * @return 计算得到的浮点数值
+     */
     private static double transformLon(double x, double y) {
         double ret = 300.0 + x + 2.0 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x));
         ret += (20.0 * Math.sin(6.0 * x * PI) + 20.0 * Math.sin(2.0 * x * PI)) * 2.0 / 3.0;
@@ -79,6 +103,13 @@ public final class CoordinateUtils {
             Log.w(TAG, "坐标不在中国境内，不进行转换");
             return new double[]{lon, lat};
         }
+        /**
+         * wgs84转为gcj02。
+         *
+         * @param lon 经度（WGS-84）
+         * @param lat 纬度（WGS-84）
+         * @return 处理结果
+         */
         return wgs84ToGcj02(lon, lat);
     }
 

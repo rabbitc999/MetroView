@@ -24,17 +24,20 @@ use tower_http::cors::CorsLayer;
 use tower_http::services::ServeDir;
 
 #[derive(Clone)]
+/// 全局应用状态：高德 key 与静态会话根目录表。
 struct AppState {
     amap_key: String,
     /// token -> 静态根目录（打开文件时注册其祖父目录，保证 basemap 的 ../ 可解析）
     roots: Arc<Mutex<HashMap<String, PathBuf>>>,
 }
 
+/// 读取高德 API key，允许用环境变量覆盖。
 fn default_key() -> String {
     // 与 MetroAndroid tools/geo_amap.py 保持一致；可用 AMAP_KEY 覆盖
     std::env::var("AMAP_KEY").unwrap_or_else(|_| "e9116d60f87787a53d66b9a79afecf4a".into())
 }
 
+/// 启动本地 HTTP 服务并注册全部 API 路由。
 #[tokio::main]
 async fn main() {
     let state = AppState {
@@ -62,6 +65,7 @@ async fn main() {
 
 #[derive(Serialize)]
 #[allow(non_snake_case)]
+/// 打开文件的响应：内容、路径、会话 token 与 baseUrl。
 struct OpenResult {
     path: String,
     content: String,
@@ -70,6 +74,7 @@ struct OpenResult {
     baseUrl: String,
 }
 
+/// 为打开的文件注册静态会话根，返回 token 与 baseUrl。
 fn register_root(state: &AppState, json_path: &Path) -> (String, String) {
     use std::time::{SystemTime, UNIX_EPOCH};
     let json_dir = json_path.parent().unwrap_or(Path::new("."));
@@ -97,6 +102,7 @@ fn register_root(state: &AppState, json_path: &Path) -> (String, String) {
     (token, base)
 }
 
+/// 在阻塞线程池中弹原生对话框，避免卡住异步运行时。
 async fn with_dialog_blocking<T: Send + 'static>(
     f: impl FnOnce() -> Option<T> + Send + 'static,
 ) -> Option<T> {
@@ -104,6 +110,7 @@ async fn with_dialog_blocking<T: Send + 'static>(
 }
 
 #[derive(Deserialize)]
+/// 打开请求体：可选起始目录与直接打开的路径。
 struct OpenReq {
     #[serde(default)]
     start_dir: Option<String>,
@@ -112,6 +119,7 @@ struct OpenReq {
     path: Option<String>,
 }
 
+/// 处理打开地图请求：选文件、读内容并注册静态会话。
 async fn file_open(
     State(state): State<AppState>,
     Json(req): Json<OpenReq>,
@@ -148,16 +156,19 @@ async fn file_open(
 }
 
 #[derive(Deserialize)]
+/// 保存请求体：目标路径与文件内容。
 struct SaveReq {
     path: String,
     content: String,
 }
 
+/// 处理保存请求：先备份再原子写盘。
 async fn file_save(Json(req): Json<SaveReq>) -> Result<Json<serde_json::Value>, (StatusCode, String)> {
     let p = PathBuf::from(&req.path);
     serde_json::from_str::<serde_json::Value>(&req.content)
         .map_err(|e| (StatusCode::BAD_REQUEST, format!("JSON 不合法: {e}")))?;
     if p.exists() {
+        // 覆盖前留一份备份：地图 JSON 是手工维护的数据，写坏后要能回滚。
         let bak = p.with_extension("json.bak");
         let _ = std::fs::copy(&p, bak);
     }
@@ -170,11 +181,13 @@ async fn file_save(Json(req): Json<SaveReq>) -> Result<Json<serde_json::Value>, 
 }
 
 #[derive(Deserialize)]
+/// 另存为请求体：建议文件名与文件内容。
 struct SaveAsReq {
     suggested_name: String,
     content: String,
 }
 
+/// 处理另存为请求：选路径、写盘并重新注册会话。
 async fn file_save_as(
     State(state): State<AppState>,
     Json(req): Json<SaveAsReq>,
@@ -205,6 +218,7 @@ async fn file_save_as(
 
 // ---------------------------------------------------------------- 会话静态文件
 
+/// 按会话 token 提供静态文件，限制在已注册根目录内。
 async fn localfs(
     State(state): State<AppState>,
     AxumPath((token, rest)): AxumPath<(String, String)>,
@@ -223,6 +237,7 @@ async fn localfs(
     let root_canon = root
         .canonicalize()
         .map_err(|_| (StatusCode::NOT_FOUND, "根目录不存在".into()))?;
+    // 必须比较规范化后的路径：../ 或符号链接都能绕过字符串前缀检查。
     if !canon.starts_with(&root_canon) {
         return Err((StatusCode::FORBIDDEN, "越权路径".into()));
     }
@@ -247,6 +262,7 @@ async fn localfs(
 // ---------------------------------------------------------------- AMap POI 在线代理
 
 #[derive(Deserialize)]
+/// 高德代理请求体：关键字、城市与页码。
 struct AmapReq {
     keyword: String,
     #[serde(default)]
@@ -255,10 +271,12 @@ struct AmapReq {
     page: Option<u32>,
 }
 
+/// 代理高德 POI 查询，避免前端暴露 key 与跨域问题。
 async fn amap_proxy(
     State(state): State<AppState>,
     Json(req): Json<AmapReq>,
 ) -> Result<Json<serde_json::Value>, (StatusCode, String)> {
+    // 高德页码从 1 开始，0 会被接口当成非法参数。
     let page = req.page.unwrap_or(1).max(1);
     let url = format!(
         "https://restapi.amap.com/v3/place/text?key={}&keywords={}&city={}&types=150500&citylimit=true&offset=20&page={}",
@@ -283,6 +301,7 @@ async fn amap_proxy(
 //   {z}/{x}/{y}.{ext}  +  basemap.json（元数据，供人工核对；city JSON 的 basemap.dir 指向解压目录）
 
 #[derive(Deserialize)]
+/// 瓦片下载请求体：范围、缩放级别与样式。
 struct TilesReq {
     name: String,
     /// [lonMin, latMin, lonMax, latMax]（WGS-84 或 GCJ 均可，瓦片网格按 GCJ 计，误差在半瓦片内）
@@ -300,6 +319,7 @@ struct TilesReq {
 
 /// AMap 瓦片 URL 模板（与 App basemap.json 的 url 字段同源）
 fn tile_url(style: &str, z: u32, x: u32, y: u32) -> String {
+    // AMap 用 4 个子域分摊请求，按瓦片列号取模即可稳定命中同一子域。
     let sub = (x % 4) + 1; // 0..3 → webrd01..04 / webst01..04
     match style {
         "satellite" => format!("https://webst0{sub}.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}"),
@@ -318,7 +338,9 @@ fn lonlat2tile(lon: f64, lat: f64, z: u32) -> (u32, u32) {
     (x.clamp(0, (n - 1) as i64) as u32, y.clamp(0, (n - 1) as i64) as u32)
 }
 
+/// 按请求范围统计需要下载的瓦片数量。
 fn tile_count(req: &TilesReq) -> usize {
+    // 每个缩放级别都要单独算瓦片数：跨级别不能共用行列范围。
     let mut total = 0usize;
     for z in req.zmin..=req.zmax {
         let (x0, y0) = lonlat2tile(req.bbox[0], req.bbox[3], z);
@@ -362,6 +384,7 @@ async fn fetch_tile(
     }
 }
 
+/// 批量下载瓦片并打包成 zip，返回写入与失败统计。
 async fn tiles_download(Json(req): Json<TilesReq>) -> Result<Json<serde_json::Value>, (StatusCode, String)> {
     let ext = req.ext.to_ascii_lowercase();
     if !matches!(ext.as_str(), "webp" | "png" | "jpg") {

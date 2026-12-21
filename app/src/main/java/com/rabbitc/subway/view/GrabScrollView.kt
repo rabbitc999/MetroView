@@ -25,6 +25,11 @@ class GrabScrollView @JvmOverloads constructor(
     private var downX = 0f
     private var downY = 0f
 
+    /**
+     * 响应intercept触摸event。
+     *
+     * @param ev ev 参数
+     */
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {

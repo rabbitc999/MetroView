@@ -47,6 +47,11 @@ class JdImportActivity : AppCompatActivity() {
         recognizeAndCreate(uri)
     }
 
+    /**
+     * Activity/组件生命周期回调：创建时初始化视图、数据绑定与监听器。
+     *
+     * @param savedInstanceState 保存的实例状态
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_jd_import)
@@ -63,8 +68,29 @@ class JdImportActivity : AppCompatActivity() {
         }
 
         input.addTextChangedListener(object : TextWatcher {
+            /**
+             * TextWatcher 回调：文本变化前触发。
+             *
+             * @param s s 参数
+             * @param a a 参数
+             * @param b b 参数
+             * @param c c 参数
+             */
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+            /**
+             * TextWatcher 回调：文本正在变化时触发。
+             *
+             * @param s s 参数
+             * @param a a 参数
+             * @param b b 参数
+             * @param c c 参数
+             */
             override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+            /**
+             * TextWatcher 回调：文本变化完成后触发。
+             *
+             * @param s s 参数
+             */
             override fun afterTextChanged(s: Editable?) {
                 schedulePreview()
             }
@@ -77,6 +103,9 @@ class JdImportActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 生命周期回调：销毁时释放资源、注销监听与回调。
+     */
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
         super.onDestroy()
@@ -90,6 +119,9 @@ class JdImportActivity : AppCompatActivity() {
         handler.postDelayed(task, 400)
     }
 
+    /**
+     * 更新预览。
+     */
     private fun updatePreview() {
         val text = input.text.toString()
         if (text.isBlank()) {
@@ -129,6 +161,11 @@ class JdImportActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 创建记录与打开聊天。
+     *
+     * @param recognized recognized 参数
+     */
     private fun createRecordAndOpenChat(recognized: JdVisionImportParser.Result) {
         val record = JdPipeline.recordFromFields(recognized.fields, recognized.rawText, JdRecord.SOURCE_SHOT)
         if (!record.fields.usable) {
@@ -148,6 +185,9 @@ class JdImportActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 把数据持久化到本地存储。
+     */
     private fun save() {
         val text = input.text.toString().trim()
         if (text.isBlank()) {

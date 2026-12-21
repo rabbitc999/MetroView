@@ -168,6 +168,11 @@ object JdPipeline {
         }
     }
 
+    /**
+     * 格式化km。
+     *
+     * @param km km 参数
+     */
     private fun fmtKm(km: Double): String =
         if (km <= 0) "距离未知" else String.format("%.1fkm", km)
 

@@ -17,9 +17,17 @@ public final class AntiAddictionMode {
     private static volatile Boolean cached;
     private static Context appContext;
 
+    /**
+     * 创建 AntiAddictionMode 实例，初始化内部状态。
+     */
     private AntiAddictionMode() {
     }
 
+    /**
+     * 初始化组件内部状态。
+     *
+     * @param context 上下文
+     */
     public static void init(Context context) {
         if (context != null) appContext = context.getApplicationContext();
     }
@@ -40,6 +48,12 @@ public final class AntiAddictionMode {
         return isEnabled() ? 4.0 : 24.0 * 365;
     }
 
+    /**
+     * 设置开关状态并即时生效。
+     *
+     * @param context 上下文
+     * @param enabled 是否启用
+     */
     public static void setEnabled(Context context, boolean enabled) {
         init(context);
         cached = enabled;

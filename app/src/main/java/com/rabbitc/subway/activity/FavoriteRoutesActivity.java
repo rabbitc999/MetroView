@@ -101,6 +101,9 @@ public class FavoriteRoutesActivity extends AppCompatActivity {
         tvEditLabel.setText(route == null || TextUtils.isEmpty(route.label) ? "—" : route.label);
     }
 
+    /**
+     * 刷新列表数据。
+     */
     private void refreshList() {
         routes.clear();
         for (FavoriteRoute route : manager.loadRoutes()) {
@@ -159,6 +162,12 @@ public class FavoriteRoutesActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * 显示路线编辑对话框。
+     *
+     * @param route 路线 参数
+     * @param index 索引
+     */
     private void showRouteDialog(FavoriteRoute route, int index) {
         String[] options = {"修改", "删除", "取消"};
         new AlertDialog.Builder(this)
@@ -170,6 +179,12 @@ public class FavoriteRoutesActivity extends AppCompatActivity {
                 .show();
     }
 
+    /**
+     * 显示管理菜单。
+     *
+     * @param route 路线 参数
+     * @param index 索引
+     */
     private void showManageMenu(FavoriteRoute route, int index) {
         String[] options = {"上移", "下移", "修改", "删除"};
         new AlertDialog.Builder(this)
@@ -183,6 +198,12 @@ public class FavoriteRoutesActivity extends AppCompatActivity {
                 .show();
     }
 
+    /**
+     * 显示编辑对话框。
+     *
+     * @param route 路线 参数
+     * @param index 索引
+     */
     private void showEditDialog(FavoriteRoute route, int index) {
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
@@ -229,6 +250,12 @@ public class FavoriteRoutesActivity extends AppCompatActivity {
                 .show();
     }
 
+    /**
+     * 调整收藏路线顺序。
+     *
+     * @param index 索引
+     * @param delta delta 参数
+     */
     private void moveRoute(int index, int delta) {
         int target = index + delta;
         if (index < 0 || target < 0 || target >= routes.size()) return;
@@ -238,6 +265,11 @@ public class FavoriteRoutesActivity extends AppCompatActivity {
         refreshList();
     }
 
+    /**
+     * 删除收藏路线。
+     *
+     * @param index 索引
+     */
     private void deleteRoute(int index) {
         new AlertDialog.Builder(this)
                 .setTitle("删除收藏路线")
@@ -251,6 +283,9 @@ public class FavoriteRoutesActivity extends AppCompatActivity {
                 .show();
     }
 
+    /**
+     * 保存收藏路线。
+     */
     private void saveRoutes() {
         List<FavoriteRoute> all = manager.loadRoutes();
         // 先移除当前城市的所有记录，再按当前排序写入
@@ -259,6 +294,12 @@ public class FavoriteRoutesActivity extends AppCompatActivity {
         manager.saveRoutes(all);
     }
 
+    /**
+     * 把 dp 密度无关尺寸换算为屏幕像素。
+     *
+     * @param value 值
+     * @return 计算得到的整数值
+     */
     private int dp(int value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }

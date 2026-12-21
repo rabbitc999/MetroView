@@ -92,6 +92,12 @@ public class StartEndBar extends LinearLayout {
         init(context, attrs);
     }
 
+    /**
+     * 初始化组件内部状态。
+     *
+     * @param context 上下文
+     * @param attrs attrs 参数
+     */
     private void init(Context context, AttributeSet attrs) {
         LayoutInflater.from(context).inflate(R.layout.view_start_end_bar, this, true);
 

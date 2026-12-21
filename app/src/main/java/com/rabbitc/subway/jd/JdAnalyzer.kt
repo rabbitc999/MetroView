@@ -43,6 +43,11 @@ object JdAnalyzer {
         "general" to "通用",
     )
 
+    /**
+     * 方向标签。
+     *
+     * @param key 键
+     */
     fun directionLabel(key: String): String = DIRECTION_LABELS[key] ?: key
 
     /** JD 正文（标题 + 职责 + 要求 + 原文），用于方向识别与关键词命中。 */
@@ -174,12 +179,22 @@ object JdAnalyzer {
         )
     }
 
+    /**
+     * 判断weekend是否成立。
+     *
+     * @param fields fields 参数
+     */
     private fun hasWeekend(fields: JdFields): Boolean {
         val text = fields.welfare.joinToString("|") + "|" + fields.jdText.orEmpty()
         if (text.contains("大小周") || text.contains("单休")) return false
         return text.contains("双休")
     }
 
+    /**
+     * 判断fullinsurance是否成立。
+     *
+     * @param fields fields 参数
+     */
     private fun hasFullInsurance(fields: JdFields): Boolean {
         val text = fields.welfare.joinToString("|") + "|" + fields.jdText.orEmpty()
         return text.contains("五险一金") || text.contains("六险一金")

@@ -150,6 +150,9 @@ public class CityInfoActivity extends BaseActivity {
     }
 
     // ---------- 初始化 ----------
+    /**
+     * 按 XML 布局 ID 查找并缓存视图引用。
+     */
     private void initViews() {
         tvCityName = findViewById(R.id.cityName);
         tvVersion = findViewById(R.id.cityVersion);
@@ -182,6 +185,9 @@ public class CityInfoActivity extends BaseActivity {
         }
     }
 
+    /**
+     * 从 Intent 恢复表单状态。
+     */
     private void restoreIntentState() {
         startStation = getIntent().getStringExtra("start_station");
         endStation = getIntent().getStringExtra("end_station");
@@ -189,6 +195,9 @@ public class CityInfoActivity extends BaseActivity {
     }
 
     // ---------- 显示城市基本信息 ----------
+    /**
+     * 展示城市信息。
+     */
     @SuppressLint("SetTextI18n")
     private void displayCityInfo() {
         DataCache cache = DataCache.getInstance();
@@ -480,6 +489,12 @@ public class CityInfoActivity extends BaseActivity {
         priceTable.addView(row);
     }
 
+    /**
+     * 把 dp 密度无关尺寸换算为屏幕像素。
+     *
+     * @param v v 参数
+     * @return 计算得到的整数值
+     */
     private int dp(int v) {
         return Math.round(v * getResources().getDisplayMetrics().density);
     }
@@ -510,6 +525,12 @@ public class CityInfoActivity extends BaseActivity {
         return sb.toString();
     }
 
+    /**
+     * 获取票价信息。
+     *
+     * @param rules 规则 参数
+     * @return 结果字符串
+     */
     @NonNull
     private static String getFareInfo(List<SpecialLineRule> rules) {
         Double wholeLine = null;
@@ -586,6 +607,11 @@ public class CityInfoActivity extends BaseActivity {
         }
     }
 
+    /**
+     * 打开站点线路详情页。
+     *
+     * @param item 列表项
+     */
     private void openStationLineDetailActivity(LineLegendItem item) {
         Intent intent = new Intent(this, DirectionInfoActivity.class);
         intent.putExtra(DirectionInfoActivity.EXTRA_LINE_ID, item.lineId);

@@ -25,22 +25,60 @@ class ChatInvariantPropertyTest {
     // 生成器（只依赖 nextInt(bound) / nextDouble()，避免 JDK 版本差异）
     // ------------------------------------------------------------------
 
+    /**
+     * int。
+     *
+     * @param rnd rnd 参数
+     * @param min min 参数
+     * @param max max 参数
+     */
     private fun int(rnd: Random, min: Int, max: Int): Int = min + rnd.nextInt(max - min)
+    /**
+     * 长按。
+     *
+     * @param rnd rnd 参数
+     * @param min min 参数
+     * @param max max 参数
+     */
     private fun long(rnd: Random, min: Long, max: Long): Long = min + rnd.nextInt((max - min).toInt()).toLong()
+    /**
+     * double。
+     *
+     * @param rnd rnd 参数
+     * @param min min 参数
+     * @param max max 参数
+     */
     private fun double(rnd: Random, min: Double, max: Double): Double = min + rnd.nextDouble() * (max - min)
 
+    /**
+     * 返回展示用的文本。
+     *
+     * @param rnd rnd 参数
+     * @param maxTokens maxtokens 参数
+     */
     private fun text(rnd: Random, maxTokens: Int = 8): String {
         val pool = listOf("一", "二", "三", "kotlin", "JD", " ", "\n", "tool_call", "简历", "。")
         val n = rnd.nextInt(maxTokens + 1)
         return buildString { repeat(n) { append(pool[rnd.nextInt(pool.size)]) } }
     }
 
+    /**
+     * role。
+     *
+     * @param rnd rnd 参数
+     */
     private fun role(rnd: Random): String = when (rnd.nextInt(3)) {
         0 -> "system"
         1 -> "assistant"
         else -> "user"
     }
 
+    /**
+     * source。
+     *
+     * @param rnd rnd 参数
+     * @param role role 参数
+     */
     private fun source(rnd: Random, role: String): String = when {
         role == "system" -> MsgSource.SYSTEM
         rnd.nextInt(5) == 0 -> MsgSource.INJECTED
@@ -84,12 +122,18 @@ class ChatInvariantPropertyTest {
         return log
     }
 
+    /**
+     * temp文件。
+     */
     private fun tempFile(): File = File.createTempFile("jdprop", ".jsonl").also { it.delete() }
 
     // ------------------------------------------------------------------
     // 不变量
     // ------------------------------------------------------------------
 
+    /**
+     * surface。
+     */
     @Test
     fun `surface projection is deterministic ordered and never invents nodes`() {
         for (seed in 1L..200L) {
@@ -124,6 +168,9 @@ class ChatInvariantPropertyTest {
         }
     }
 
+    /**
+     * 替换。
+     */
     @Test
     fun `replace keeps every raw event so replay never loses transcript`() {
         for (seed in 1L..80L) {
@@ -146,6 +193,9 @@ class ChatInvariantPropertyTest {
         }
     }
 
+    /**
+     * event。
+     */
     @Test
     fun `event log replays byte identical events and seq stays monotonic`() {
         for (seed in 1L..60L) {
@@ -164,6 +214,9 @@ class ChatInvariantPropertyTest {
         }
     }
 
+    /**
+     * token。
+     */
     @Test
     fun `token meter is non negative and monotonic in text and images`() {
         for (seed in 1L..200L) {
@@ -190,6 +243,9 @@ class ChatInvariantPropertyTest {
         )
     }
 
+    /**
+     * sse。
+     */
     @Test
     fun `sse parser never throws on arbitrary payloads`() {
         val client = AiClient()
@@ -208,6 +264,9 @@ class ChatInvariantPropertyTest {
         }
     }
 
+    /**
+     * tool。
+     */
     @Test
     fun `tool pairing never throws and rejects an unmatched open call`() {
         for (seed in 1L..100L) {
@@ -226,6 +285,9 @@ class ChatInvariantPropertyTest {
         assertTrue(toolPairingBalancedAt(log.events, log.lastSeq))
     }
 
+    /**
+     * compaction。
+     */
     @Test
     fun `compaction either shrinks surface atomically or leaves it untouched`() {
         for (seed in 1L..40L) {
@@ -283,7 +345,16 @@ class ChatInvariantPropertyTest {
         }
     }
 
+    /**
+     * fakesummarizer。
+     */
     private fun fakeSummarizer() = object : AiClient() {
+        /**
+         * 标记任务完成并收尾。
+         *
+         * @param endpoint endpoint 参数
+         * @param messages messages 参数
+         */
         override fun complete(endpoint: AiConfig, messages: List<Message>): String = "短摘要"
     }
 }

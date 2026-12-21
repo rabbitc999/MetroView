@@ -38,6 +38,11 @@ object PromptTemplates {
             .replace(Regex("""\n{3,}"""), "\n\n")
             .trim()
 
+    /**
+     * 读取。
+     *
+     * @param name 名称
+     */
     private fun read(name: String): String = cache.computeIfAbsent(name) {
         val loader = PromptTemplates::class.java.classLoader
         val suffixes = listOf(".tmpl", ".txt")

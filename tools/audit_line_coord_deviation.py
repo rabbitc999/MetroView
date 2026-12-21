@@ -39,6 +39,7 @@ TRAIL_ST = re.compile(r"站$")
 
 
 def clean(s):
+    """规范化站名：去掉括号补充说明与首尾空白。"""
     if not s:
         return ""
     s = unicodedata.normalize("NFKC", s)
@@ -55,6 +56,7 @@ def key_of(s):
 
 
 def hav(lon1, lat1, lon2, lat2):
+    """两点球面大圆距离，单位 km。"""
     R = 6371.0088
     p1, p2 = math.radians(lat1), math.radians(lat2)
     dp, dl = p2 - p1, math.radians(lon2 - lon1)
@@ -62,6 +64,7 @@ def hav(lon1, lat1, lon2, lat2):
     return 2 * R * math.asin(min(1.0, math.sqrt(h)))
 
 
+# 网格索引按 0.05° 分块；全国数据逐站全表扫描会慢到不可用。
 def load_osm_stations(path):
     """name_key -> [(lon, lat, raw_name, tags)]"""
     d = json.load(open(path, encoding="utf-8"))
@@ -80,7 +83,11 @@ def load_osm_stations(path):
 
 
 def best_match(app_lon, app_lat, cands):
-    """在候选里取离 App 坐标最近的；带类型偏好。"""
+    """在同名候选里取离 App 坐标最近的站点，并考虑要素类型偏好。
+
+    同名站点可能分布在多个城市，必须同时用距离与类型约束，
+    否则会把车站匹配成同名公交站或道路节点。
+    """
     if not cands:
         return None
     scored = []
@@ -98,6 +105,7 @@ def best_match(app_lon, app_lat, cands):
 
 
 def main():
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     out = []
     for city, osm_file in OSM_FILE.items():
         if not os.path.exists(osm_file):

@@ -66,6 +66,9 @@ public final class SyncProtocol {
     /** 单帧上限，防止对端发个畸形长度把内存吃光。 */
     private static final int MAX_FRAME = 100 * 1024 * 1024;
 
+    /**
+     * 创建 SyncProtocol 实例，初始化内部状态。
+     */
     private SyncProtocol() {
     }
 
@@ -85,6 +88,14 @@ public final class SyncProtocol {
         return payload;
     }
 
+    /**
+     * 读取exact。
+     *
+     * @param in 在 参数
+     * @param buffer buffer 参数
+     * @param count 统计 参数
+     * @return 是否满足条件
+     */
     private static boolean readExact(InputStream in, byte[] buffer, int count) throws IOException {
         int offset = 0;
         while (offset < count) {
@@ -148,6 +159,13 @@ public final class SyncProtocol {
 
     // ======================== 读字段 ========================
 
+    /**
+     * 读取shortstring。
+     *
+     * @param body body 参数
+     * @param offset offset 参数
+     * @return 结果字符串
+     */
     public static String readShortString(byte[] body, int offset) {
         if (body == null || body.length < offset + 2) return "";
         int len = (body[offset] & 0xFF) | ((body[offset + 1] & 0xFF) << 8);
@@ -173,11 +191,25 @@ public final class SyncProtocol {
         return new String(body, start, len, StandardCharsets.UTF_8);
     }
 
+    /**
+     * 写入short。
+     *
+     * @param target 目标
+     * @param offset offset 参数
+     * @param value 值
+     */
     private static void putShort(byte[] target, int offset, int value) {
         target[offset] = (byte) (value & 0xFF);
         target[offset + 1] = (byte) ((value >> 8) & 0xFF);
     }
 
+    /**
+     * 写入int。
+     *
+     * @param target 目标
+     * @param offset offset 参数
+     * @param value 值
+     */
     private static void putInt(byte[] target, int offset, int value) {
         target[offset] = (byte) (value & 0xFF);
         target[offset + 1] = (byte) ((value >> 8) & 0xFF);

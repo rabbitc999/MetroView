@@ -23,6 +23,9 @@ import java.util.Locale;
  */
 public final class CheckInMarkdownExporter {
 
+    /**
+     * 创建 CheckInMarkdownExporter 实例，初始化内部状态。
+     */
     private CheckInMarkdownExporter() {
     }
 
@@ -81,6 +84,12 @@ public final class CheckInMarkdownExporter {
         }
 
         try (OutputStreamWriter writer = new OutputStreamWriter(
+                /**
+                 * 文件output流。
+                 *
+                 * @param outFile out文件 参数
+                 * @return 处理结果
+                 */
                 new FileOutputStream(outFile), StandardCharsets.UTF_8)) {
             writer.write(md.toString());
             return outFile;

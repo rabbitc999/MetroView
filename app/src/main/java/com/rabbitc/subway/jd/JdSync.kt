@@ -42,15 +42,40 @@ object JdSync {
     /** 一次合并的结果，Java 侧直接用 [ok] / [message]。 */
     class Outcome(@JvmField val ok: Boolean, @JvmField val message: String)
 
+    /**
+     * ok。
+     *
+     * @param message 消息
+     */
     private fun ok(message: String) = Outcome(true, message)
 
+    /**
+     * fail。
+     *
+     * @param message 消息
+     */
     private fun fail(message: String) = Outcome(false, message)
 
+    /**
+     * 返回方向标识。
+     *
+     * @param context 上下文
+     */
     private fun dir(context: Context): File = JdStores.dir(context).apply { mkdirs() }
 
+    /**
+     * 读取文本。
+     *
+     * @param file 文件
+     */
     private fun readText(file: File): String? =
         runCatching { file.readText() }.getOrNull()?.takeIf { it.isNotBlank() }
 
+    /**
+     * 解析object。
+     *
+     * @param raw raw 参数
+     */
     private fun parseObject(raw: String): JsonObject? =
         runCatching { json.parseToJsonElement(raw).jsonObject }.getOrNull()
 
@@ -64,6 +89,12 @@ object JdSync {
         return """{"count":${list.size},"records":$body}"""
     }
 
+    /**
+     * 合并记录。
+     *
+     * @param context 上下文
+     * @param raw raw 参数
+     */
     @JvmStatic
     fun mergeRecords(context: Context, raw: String): Outcome {
         if (raw.isBlank()) return ok("投递记录为空，跳过")
@@ -99,6 +130,12 @@ object JdSync {
         }.toString()
     }
 
+    /**
+     * 合并配置。
+     *
+     * @param context 上下文
+     * @param raw raw 参数
+     */
     @JvmStatic
     fun mergeConfig(context: Context, raw: String): Outcome {
         if (raw.isBlank()) return ok("求职配置为空，跳过")
@@ -183,6 +220,12 @@ object JdSync {
         }.toString()
     }
 
+    /**
+     * 合并resume。
+     *
+     * @param context 上下文
+     * @param raw raw 参数
+     */
     @JvmStatic
     fun mergeResume(context: Context, raw: String): Outcome {
         if (raw.isBlank()) return ok("简历主稿为空，跳过")

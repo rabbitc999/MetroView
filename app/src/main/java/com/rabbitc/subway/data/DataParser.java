@@ -16,6 +16,9 @@ public final class DataParser {
     private static final String TAG = "DataParser";
     private static final Gson GSON = new Gson(); // 加上 static final
 
+    /**
+     * 创建 DataParser 实例，初始化内部状态。
+     */
     private DataParser() {
         // 工具类禁止实例化
     }
@@ -250,6 +253,12 @@ public final class DataParser {
 
     // ======================== Gson 对象转 DataCache 核心转换 ========================
 
+    /**
+     * 构建方向id地图。
+     *
+     * @param lines 线路 参数
+     * @return 映射结果
+     */
     private static Map<String, String> buildDirectionIdMap(Map<String, Line> lines) {
         Map<String, String> result = new HashMap<>();
         if (lines == null) return result;

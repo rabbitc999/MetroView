@@ -66,6 +66,9 @@ object JdTemplateRender {
     fun prompt(text: String, jd: JdFields, profile: UserProfile, direction: String, location: String?): String =
         fill(text, variables(jd, profile, direction, location)).trim()
 
+    /**
+     * variables。
+     */
     fun variables(
         jd: JdFields,
         profile: UserProfile,

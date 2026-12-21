@@ -61,6 +61,11 @@ public class LegendListView extends ListView {
         init(context);
     }
 
+    /**
+     * 初始化组件内部状态。
+     *
+     * @param context 上下文
+     */
     private void init(Context context) {
         setDivider(null);
         setDividerHeight(0);

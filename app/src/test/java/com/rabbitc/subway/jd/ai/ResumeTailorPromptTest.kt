@@ -26,6 +26,12 @@ class ResumeTailorPromptTest {
     /** 记录请求体、返回假回复的客户端，用来截获真正发出去的内容。 */
     private class CaptureClient : AiClient() {
         var lastBody: String? = null
+        /**
+         * 标记任务完成并收尾。
+         *
+         * @param endpoint endpoint 参数
+         * @param messages messages 参数
+         */
         override fun complete(endpoint: AiConfig, messages: List<AiClient.Message>): String {
             lastBody = Json.encodeToString(
                 kotlinx.serialization.builtins.ListSerializer(AiClient.Message.serializer()),
@@ -35,8 +41,14 @@ class ResumeTailorPromptTest {
         }
     }
 
+    /**
+     * 返回当前接口配置。
+     */
     private fun endpoint() = AiConfig(apiKey = "test-key")
 
+    /**
+     * jd。
+     */
     private fun jd() = JdFields(
         title = "嵌入式软件工程师",
         salary = "15-30K·16薪",
@@ -62,6 +74,9 @@ class ResumeTailorPromptTest {
         - 做了甲
     """.trimIndent()
 
+    /**
+     * raw。
+     */
     @Test
     fun `raw jd text is sent whole with text caveat`() {
         val client = CaptureClient()
@@ -82,6 +97,9 @@ class ResumeTailorPromptTest {
         assertTrue(body.contains("项目甲"))
     }
 
+    /**
+     * raw。
+     */
     @Test
     fun `raw text wins over parsed jdText`() {
         val client = CaptureClient()
@@ -92,6 +110,9 @@ class ResumeTailorPromptTest {
         assertTrue(body.contains("有 Mesh 组网经验者优先"))
     }
 
+    /**
+     * falls。
+     */
     @Test
     fun `falls back to parsed jdText when raw is blank`() {
         val client = CaptureClient()
@@ -101,6 +122,9 @@ class ResumeTailorPromptTest {
         assertTrue("应回落到解析出的正文", body.contains("负责嵌入式软件方案设计与开发"))
     }
 
+    /**
+     * 默认。
+     */
     @Test
     fun `default prompt allows up to 4 projects and mentions text caveat`() {
         val sys = JdTemplates.DEFAULT.resumeAiSystem
@@ -111,6 +135,9 @@ class ResumeTailorPromptTest {
         assertFalse("OCR 功能已下线，不应再写死 OCR 来源", sys.contains("截图/PDF"))
     }
 
+    /**
+     * legacy。
+     */
     @Test
     fun `legacy saved default is migrated to new default`() {
         // 老用户 templates.json 里钉着的是旧默认值（用户没改过）
@@ -120,6 +147,9 @@ class ResumeTailorPromptTest {
         assertEquals(JdTemplates.DEFAULT.resumeAiSystem, loaded.resumeAiSystem)
     }
 
+    /**
+     * legacy。
+     */
     @Test
     fun `legacy v2 saved default is migrated to new default`() {
         // 1.1.4~1.3.0 的用户钉着的是含「截图/PDF 识别（OCR）」的旧默认
@@ -129,6 +159,9 @@ class ResumeTailorPromptTest {
         assertEquals(JdTemplates.DEFAULT.resumeAiSystem, loaded.resumeAiSystem)
     }
 
+    /**
+     * 用户。
+     */
     @Test
     fun `user edited prompt is never overwritten`() {
         val custom = "我自己的提示词：随便挑项目"
@@ -136,6 +169,9 @@ class ResumeTailorPromptTest {
         assertEquals(custom, loaded.resumeAiSystem)
     }
 
+    /**
+     * 提示词。
+     */
     @Test
     fun `prompt is user editable via templates json`() {
         val custom = JdTemplates(resumeAiSystem = "最多挑 2 个项目，其余忽略")

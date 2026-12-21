@@ -101,12 +101,18 @@ public class LineInfoActivity extends BaseActivity {
     }
 
     // ---------- 初始化 ----------
+    /**
+     * 按 XML 布局 ID 查找并缓存视图引用。
+     */
     private void initViews() {
         legendListView = findViewById(R.id.legendListView);
         startEndBar = findViewById(R.id.startEndBar);
         startEndBar.setOnStartEndClickListener(this::finish);
     }
 
+    /**
+     * 为视图绑定点击、长按、选择等事件监听。
+     */
     private void setupListeners() {
         legendListView.setItems(legendItems);
         legendListView.setOnItemSelectedListener(item -> openLineDetail(item.lineId));
@@ -114,17 +120,26 @@ public class LineInfoActivity extends BaseActivity {
     }
 
     // ---------- 数据加载 ----------
+    /**
+     * 加载地图数据并重建线路图。
+     */
     private void loadDataAndBuildGraph() {
         // 构建图例数据
         buildLegendData();
     }
 
+    /**
+     * 构建图例展示数据。
+     */
     private void buildLegendData() {
         legendItems.clear();
         legendItems.addAll(LegendBuilder.buildLegendItems(DataCache.getInstance(), true));
     }
 
     // ---------- 恢复 Intent 状态 ----------
+    /**
+     * 恢复状态从intent。
+     */
     @SuppressLint("SetTextI18n")
     private void restoreStateFromIntent() {
         startStation = getIntent().getStringExtra("start_station");
@@ -134,6 +149,11 @@ public class LineInfoActivity extends BaseActivity {
     }
 
     // ---------- 线路详情跳转 ----------
+    /**
+     * 打开线路详情页。
+     *
+     * @param lineId 线路id 参数
+     */
     private void openLineDetail(String lineId) {
         Intent detailIntent = new Intent(LineInfoActivity.this, DirectionInfoActivity.class);
         detailIntent.putExtra(DirectionInfoActivity.EXTRA_LINE_ID, lineId);
@@ -142,6 +162,12 @@ public class LineInfoActivity extends BaseActivity {
         startActivityForResult(detailIntent, REQUEST_LINE_DETAIL);
     }
 
+    /**
+     * 处理线路详情结果。
+     *
+     * @param resultCode 结果码
+     * @param data 数据
+     */
     @SuppressLint("SetTextI18n")
     private void handleLineDetailResult(int resultCode, Intent data) {
         if (resultCode == RESULT_OK && data != null) {

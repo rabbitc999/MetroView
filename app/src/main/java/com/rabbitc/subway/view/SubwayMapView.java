@@ -119,6 +119,9 @@ public class SubwayMapView extends WebView {
     }
 
     // ==================== 初始化 ====================
+    /**
+     * 初始化组件。
+     */
     @SuppressLint({"SetJavaScriptEnabled", "JavascriptInterface"})
     private void init() {
         // WebView 基本设置
@@ -161,6 +164,12 @@ public class SubwayMapView extends WebView {
 
         // 设置 WebViewClient
         setWebViewClient(new WebViewClient() {
+            /**
+             * WebView 页面加载完成回调。
+             *
+             * @param view 视图
+             * @param url 链接 参数
+             */
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
@@ -177,6 +186,12 @@ public class SubwayMapView extends WebView {
 
         // 设置 WebChromeClient 以查看 console 日志
         setWebChromeClient(new WebChromeClient() {
+            /**
+             * 响应console消息。
+             *
+             * @param consoleMessage console消息 参数
+             * @return 是否满足条件
+             */
             @Override
             public boolean onConsoleMessage(ConsoleMessage consoleMessage) {
                 Log.d("SubwayMapView", "JS Console: " + consoleMessage.message());
@@ -310,6 +325,11 @@ public class SubwayMapView extends WebView {
 
     // ==================== 历史模式 ====================
 
+    /**
+     * 设置历史回调。
+     *
+     * @param callback 回调
+     */
     public void setHistoryCallback(HistoryCallback callback) {
         this.historyCallback = callback;
     }
@@ -468,6 +488,12 @@ public class SubwayMapView extends WebView {
     }
 
     // ==================== 辅助方法 ====================
+    /**
+     * 构建JSON数组。
+     *
+     * @param items items 参数
+     * @return 结果字符串
+     */
     private String buildJsonArray(Set<String> items) {
         StringBuilder sb = new StringBuilder("[");
         int count = 0;
@@ -480,6 +506,12 @@ public class SubwayMapView extends WebView {
         return sb.toString();
     }
 
+    /**
+     * 构建quoted数组。
+     *
+     * @param items items 参数
+     * @return 结果字符串
+     */
     private String buildQuotedArray(Set<String> items) {
         StringBuilder sb = new StringBuilder("[");
         int count = 0;

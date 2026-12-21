@@ -93,6 +93,11 @@ object ExperienceRules {
         return "${label ?: "未提供"} ≈ ${fmt(required)} 年 · 我 ${fmt(current)} 年 · $rel → ×$factor"
     }
 
+    /**
+     * 格式化文本内容。
+     *
+     * @param v v 参数
+     */
     private fun fmt(v: Double): String =
         if (v == v.toLong().toDouble()) v.toLong().toString() else (round(v * 10) / 10).toString()
 }

@@ -27,6 +27,9 @@ class JdRulesAndTemplatesTest {
 
     // ==================== 规则：可改 ====================
 
+    /**
+     * custom。
+     */
     @Test
     fun `custom noise list filters extra lines`() {
         val rules = JdRules.DEFAULT.copy(noiseContain = JdRules.DEFAULT.noiseContain + "广告位")
@@ -35,6 +38,9 @@ class JdRulesAndTemplatesTest {
         assertFalse(JdParser.isNoise(JdLine("这里有广告位"), JdRules.DEFAULT))
     }
 
+    /**
+     * custom。
+     */
     @Test
     fun `custom section heads change section split`() {
         val body = JdParser.fromText("【我的职责】\n1. 做事\n【我要的条件】\n1. 会做事")
@@ -44,6 +50,9 @@ class JdRulesAndTemplatesTest {
         assertTrue(sections.containsKey("我要的条件"))
     }
 
+    /**
+     * custom。
+     */
     @Test
     fun `custom responsibility keys change mapping`() {
         val custom = JdRules.DEFAULT.copy(responsibilityKeys = listOf("我要的条件"))
@@ -56,6 +65,9 @@ class JdRulesAndTemplatesTest {
         assertEquals(listOf("新条件"), f.requirements)
     }
 
+    /**
+     * custom。
+     */
     @Test
     fun `custom welfare words are recognized`() {
         val rules = JdRules.DEFAULT.copy(welfareWords = listOf("补充医疗"))
@@ -65,6 +77,9 @@ class JdRulesAndTemplatesTest {
 
     // ==================== 规则：坏配置兜底 ====================
 
+    /**
+     * broken。
+     */
     @Test
     fun `broken regex falls back and reports warning`() {
         val bad = JdRules.DEFAULT.copy(rxSalary = "([unclosed")
@@ -75,6 +90,9 @@ class JdRulesAndTemplatesTest {
         assertNotNull(f)
     }
 
+    /**
+     * broken。
+     */
     @Test
     fun `broken json falls back to default`() {
         assertEquals(JdRules.DEFAULT, JdRules.fromJson("{not json"))
@@ -82,6 +100,9 @@ class JdRulesAndTemplatesTest {
         assertEquals(JdRules.DEFAULT, JdRules.fromJson(""))
     }
 
+    /**
+     * 规则。
+     */
     @Test
     fun `rules survive json round trip`() {
         val custom = JdRules.DEFAULT.copy(
@@ -95,6 +116,9 @@ class JdRulesAndTemplatesTest {
 
     // ==================== 模板 ====================
 
+    /**
+     * 问候语。
+     */
     @Test
     fun `greeting placeholders are filled`() {
         val jd = JdFields().apply {
@@ -119,6 +143,9 @@ class JdRulesAndTemplatesTest {
         assertFalse(out.contains("短："))
     }
 
+    /**
+     * 为空。
+     */
     @Test
     fun `empty placeholders do not leave blank holes`() {
         val tpl = JdTemplates.DEFAULT.copy(
@@ -132,6 +159,9 @@ class JdRulesAndTemplatesTest {
         assertEquals("开头\n结尾", out)
     }
 
+    /**
+     * 默认。
+     */
     @Test
     fun `default template keeps original shape`() {
         val jd = JdFields().apply { title = "测试岗"; company = "某公司" }
@@ -148,6 +178,9 @@ class JdRulesAndTemplatesTest {
         assertTrue(out, out.split("---")[0].contains("某公司的测试岗"))
     }
 
+    /**
+     * 提示词。
+     */
     @Test
     fun `prompt template supports placeholders and plain text`() {
         val jd = JdFields().apply { title = "测试岗" }
@@ -163,6 +196,9 @@ class JdRulesAndTemplatesTest {
         )
     }
 
+    /**
+     * unknown。
+     */
     @Test
     fun `unknown placeholder is kept as is`() {
         val jd = JdFields()
@@ -171,6 +207,9 @@ class JdRulesAndTemplatesTest {
         assertNotNull(jd)
     }
 
+    /**
+     * broken。
+     */
     @Test
     fun `broken templates json falls back to default`() {
         assertEquals(JdTemplates.DEFAULT, JdTemplates.fromJson("{bad"))

@@ -20,6 +20,9 @@ class LineGeometryTest {
 
     private val gson = Gson()
 
+    /**
+     * 字符串。
+     */
     @Test
     fun `字符串 polyline 仍能解析`() {
         val line = gson.fromJson("""{"name":"S2","geometry":"polyline"}""", Line::class.java)
@@ -28,6 +31,9 @@ class LineGeometryTest {
         assertNull(line.geometry.tracks)
     }
 
+    /**
+     * 对象形态解析出轨道与区间。
+     */
     @Test
     fun `对象形态解析出轨道与区间`() {
         val json = """
@@ -49,12 +55,18 @@ class LineGeometryTest {
         assertEquals(1.5, g.spans[0].toKm, 1e-9)
     }
 
+    /**
+     * 没有。
+     */
     @Test
     fun `没有 geometry 字段时为 null`() {
         val line = gson.fromJson("""{"name":"1号线"}""", Line::class.java)
         assertNull(line.geometry)
     }
 
+    /**
+     * 对象写回再解析内容不变。
+     */
     @Test
     fun `对象写回再解析内容不变`() {
         val src = """

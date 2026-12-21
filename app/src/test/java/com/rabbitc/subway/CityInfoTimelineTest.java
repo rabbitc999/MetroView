@@ -20,11 +20,17 @@ import static org.junit.Assert.assertTrue;
 public class CityInfoTimelineTest {
     private final DataCache cache = DataCache.getInstance();
 
+    /**
+     * 清空内存与磁盘缓存。
+     */
     @After
     public void clearCache() {
         cache.clear();
     }
 
+    /**
+     * beijing线路列表splits当前与planned线路。
+     */
     @Test
     public void beijingLineListSplitsCurrentAndPlannedLines() throws Exception {
         File file = new File("src/main/assets/map/北京地铁.json");
@@ -46,6 +52,9 @@ public class CityInfoTimelineTest {
         assertNull(LegendBuilder.futureChangeTag(cache, "B2"));
     }
 
+    /**
+     * guangzhouremoveddirectionsarereported作为未来shrink。
+     */
     @Test
     public void guangzhouRemovedDirectionsAreReportedAsFutureShrink() throws Exception {
         File file = new File("src/main/assets/map/广州地铁.json");

@@ -39,6 +39,12 @@ object JdVisionImport {
         return JdVisionImportParser.parse(answer, rules)
     }
 
+    /**
+     * 图片数据链接。
+     *
+     * @param context 上下文
+     * @param uri 地址
+     */
     private fun imageDataUrl(context: Context, uri: Uri): String? {
         val bitmap = context.contentResolver.openInputStream(uri)?.use {
             BitmapFactory.decodeStream(it)
@@ -53,6 +59,12 @@ object JdVisionImport {
         return "data:image/jpeg;base64,$b64"
     }
 
+    /**
+     * scale。
+     *
+     * @param src src 参数
+     * @param maxEdge max边 参数
+     */
     private fun scale(src: Bitmap, maxEdge: Int): Bitmap {
         val longest = max(src.width, src.height)
         if (longest <= maxEdge) return src

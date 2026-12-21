@@ -41,6 +41,7 @@ const overLimit = computed(() => count.value > 20000);
 const busy = ref(false);
 const result = ref<TilesResult | null>(null);
 
+/** 发起瓦片下载并显示结果。 */
 async function go() {
   if (overLimit.value || count.value === 0) return;
   busy.value = true;

@@ -38,6 +38,11 @@ public class EditProfileActivity extends AppCompatActivity {
                 }
             });
 
+    /**
+     * Activity/组件生命周期回调：创建时初始化视图、数据绑定与监听器。
+     *
+     * @param savedInstanceState 保存的实例状态
+     */
     @SuppressLint("SetTextI18n")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,12 +65,18 @@ public class EditProfileActivity extends AppCompatActivity {
         btnSave.setOnClickListener(v -> saveProfile());
     }
 
+    /**
+     * 加载并应用头像。
+     */
     private void applyAvatar() {
         if (selectedAvatar != null) {
             imgAvatar.setImageURI(selectedAvatar);
         }
     }
 
+    /**
+     * 保存个人档案。
+     */
     private void saveProfile() {
         String name = etName.getText() == null ? "" : etName.getText().toString();
         if (name.isEmpty()) {

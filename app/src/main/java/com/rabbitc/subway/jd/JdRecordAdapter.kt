@@ -17,18 +17,43 @@ class JdRecordAdapter(private val context: Context) : BaseAdapter() {
 
     private val rows = ArrayList<JdRecord>()
 
+    /**
+     * submit。
+     *
+     * @param list 列表
+     */
     fun submit(list: List<JdRecord>) {
         rows.clear()
         rows.addAll(list)
         notifyDataSetChanged()
     }
 
+    /**
+     * 返回列表项总数。
+     */
     override fun getCount(): Int = rows.size
 
+    /**
+     * 获取条目。
+     *
+     * @param position 列表位置
+     */
     override fun getItem(position: Int): JdRecord = rows[position]
 
+    /**
+     * 返回列表项的稳定 ID。
+     *
+     * @param position 列表位置
+     */
     override fun getItemId(position: Int): Long = position.toLong()
 
+    /**
+     * Adapter 回调：按位置复用/创建列表项视图。
+     *
+     * @param position 列表位置
+     * @param convertView 可复用的旧视图
+     * @param parent 父容器
+     */
     override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
         val view = convertView
             ?: LayoutInflater.from(context).inflate(R.layout.item_jd_record, parent, false)
@@ -69,6 +94,11 @@ class JdRecordAdapter(private val context: Context) : BaseAdapter() {
         return view
     }
 
+    /**
+     * 格式化文本内容。
+     *
+     * @param v v 参数
+     */
     private fun fmt(v: Double): String =
         if (v == v.toLong().toDouble()) v.toLong().toString() else String.format("%.1f", v)
 }

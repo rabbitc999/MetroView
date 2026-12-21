@@ -53,7 +53,9 @@ TYPE_NAMES = {
 }
 
 
+# TCP 读可能短于请求长度，必须循环读满，否则帧解析会错位。
 def recv_exact(sock, n):
+    """从 socket 读取指定长度的数据，短读时继续等待。"""
     buf = b""
     while len(buf) < n:
         chunk = sock.recv(n - len(buf))
@@ -63,11 +65,14 @@ def recv_exact(sock, n):
     return buf
 
 
+# 帧格式：4 字节小端长度 + UTF-8 JSON 负载。
 def send_frame(sock, payload):
+    """向 socket 发送一帧带长度前缀的数据。"""
     sock.sendall(struct.pack("<i", len(payload)) + payload)
 
 
 def read_frame(sock):
+    """从 socket 读取一帧带长度前缀的数据。"""
     head = recv_exact(sock, 4)
     if not head:
         return None
@@ -78,45 +83,54 @@ def read_frame(sock):
 
 
 def read_short_string(body, offset):
+    """从字节流读取以 16 位长度开头的字符串。"""
     (n,) = struct.unpack("<H", body[offset:offset + 2])
     return body[offset + 2:offset + 2 + n].decode("utf-8")
 
 
 def read_sized_string(body, offset):
+    """从字节流读取以 32 位长度开头的字符串。"""
     (n,) = struct.unpack("<i", body[offset:offset + 4])
     return body[offset + 4:offset + 4 + n].decode("utf-8")
 
 
 def hello(name):
+    """构造同步协议的握手消息。"""
     raw = name.encode("utf-8")
     return bytes([MSG_HELLO]) + struct.pack("<H", len(raw)) + raw
 
 
 def welcome(name):
+    """构造同步协议的握手响应消息。"""
     raw = name.encode("utf-8")
     return bytes([MSG_WELCOME]) + struct.pack("<H", len(raw)) + raw
 
 
 def request_records(record_type):
+    """构造请求指定类型记录的消息。"""
     return bytes([MSG_REQUEST_RECORDS, record_type])
 
 
 def push_records(record_type, obj):
+    """构造推送记录消息。"""
     raw = json.dumps(obj, ensure_ascii=False).encode("utf-8")
     return bytes([MSG_PUSH_RECORDS, record_type]) + struct.pack("<i", len(raw)) + raw
 
 
 def records_data(record_type, obj):
+    """构造记录数据消息。"""
     raw = json.dumps(obj, ensure_ascii=False).encode("utf-8")
     return bytes([MSG_RECORDS_DATA, record_type]) + struct.pack("<i", len(raw)) + raw
 
 
 def records_result(record_type, ok, msg):
+    """构造记录处理结果消息。"""
     raw = msg.encode("utf-8")
     return bytes([MSG_RECORDS_RESULT, record_type, 1 if ok else 0]) + struct.pack("<H", len(raw)) + raw
 
 
 def describe(payload):
+    """把同步协议消息翻译成可读文本，便于日志排查。"""
     t = payload[0]
     name = NAMES.get(t, "0x%02x" % t)
     extra = ""
@@ -142,6 +156,7 @@ def describe(payload):
 # 用 startStation 这种想当然的键会让手机端走 getString 抛异常 → 「行程记录JSON解析失败」。
 
 def fake_checkins():
+    """生成用于多端同步联调的模拟打卡数据。"""
     now = int(time.time() * 1000)
     return {
         "count": 2,
@@ -157,6 +172,7 @@ def fake_checkins():
 
 
 def fake_trips():
+    """生成用于多端同步联调的模拟行程数据。"""
     now = int(time.time() * 1000)
     return {
         "count": 1,
@@ -190,6 +206,7 @@ def fake_jd_records():
 
 def fake_jd_config():
     # 五份配置以文本形式装在同一个 JSON 里，键名与 JdSync 的 CONFIG_FILES 对应
+    """生成模拟的配置记录。"""
     return {
         "profile": json.dumps({"name": "Python模拟用户", "city": "深圳"}, ensure_ascii=False),
         "ai": json.dumps({"baseUrl": "https://api.deepseek.com", "model": "deepseek-flash",
@@ -201,10 +218,12 @@ def fake_jd_config():
 
 
 def fake_jd_resume():
+    """生成模拟的简历记录。"""
     return {"custom": True, "md": "# Python 模拟简历\n\n这条来自 Python 模拟端，用来验证简历主稿同步。"}
 
 
 def fake_for(record_type):
+    """按记录类型选择对应的模拟数据构造函数。"""
     return {
         RECORD_CHECKIN: fake_checkins,
         RECORD_TRIP: fake_trips,

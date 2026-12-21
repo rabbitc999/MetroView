@@ -46,11 +46,13 @@ VALUE_TAG_TYPES = {
 
 
 def tail(text: str, lines: int = 40) -> str:
+    """只保留文本最后若干非空行，便于报告错误。"""
     parts = [p for p in text.splitlines() if p.strip()]
     return "\n".join(parts[-lines:])
 
 
 def run(cmd: list[str], *, env: dict[str, str] | None = None) -> str:
+    """执行命令并返回输出，失败时按需抛出异常。"""
     print("  $ " + " ".join(cmd), flush=True)
     proc = subprocess.run(
         cmd, cwd=ROOT, env=env, text=True,
@@ -72,6 +74,7 @@ def gradle_env() -> dict[str, str]:
 
 
 def gradle(*tasks: str) -> str:
+    """执行 Gradle 构建任务并返回输出。"""
     exe = "gradlew.bat" if os.name == "nt" else "./gradlew"
     cmd = [str(ROOT / exe), *tasks, "--console=plain"]
     if os.environ.get("REGRESSION_ONLINE") != "1":
@@ -80,6 +83,7 @@ def gradle(*tasks: str) -> str:
 
 
 def read(rel: str) -> str:
+    """读取项目内的文本文件。"""
     return (ROOT / rel).read_text(encoding="utf-8", errors="replace")
 
 
@@ -87,13 +91,16 @@ def read(rel: str) -> str:
 # 1. 数据与路线基线
 # ---------------------------------------------------------------------------
 
+# 回归检查按数据→路由→脚本→资源→构建的顺序执行，先失败先定位。
 def check_maps() -> None:
+    """校验内置地图数据结构与一致性。"""
     out = run([sys.executable, "tools/unify_maps.py", "--check"])
     if "Traceback" in out:
         raise AssertionError(tail(out))
 
 
 def check_route_baseline() -> None:
+    """运行基准路线用例，检查换乘与票价结果是否漂移。"""
     out = run([sys.executable, "tools/route_planner.py", "深圳", "福田口岸", "双拥街"])
     expectations = [
         (r"总时间\s+58\.9\s*分钟", "总时间 58.9 分钟"),
@@ -107,6 +114,7 @@ def check_route_baseline() -> None:
 
 
 def check_js_syntax() -> None:
+    """用 node 检查项目内手写脚本的语法。"""
     node = shutil.which("node")
     if not node:
         raise AssertionError("未找到 node，无法做 map.js 语法校验")
@@ -118,6 +126,7 @@ def check_js_syntax() -> None:
 # ---------------------------------------------------------------------------
 
 def check_no_resurrections() -> None:
+    """检查已移除文件是否被重新引入。"""
     removed = [
         "app/src/main/assets/history.js",
         "app/src/main/java/com/rabbitc/subway/activity/HistoryActivity.java",
@@ -153,6 +162,7 @@ def check_no_resurrections() -> None:
 
 
 def collect_resource_defs() -> dict[str, set[str]]:
+    """扫描资源目录，收集已定义的资源名。"""
     defs: dict[str, set[str]] = defaultdict(set)
     for p in RES.rglob("*"):
         if not p.is_file():
@@ -173,6 +183,7 @@ def collect_resource_defs() -> dict[str, set[str]]:
 
 
 def collect_resource_refs() -> dict[str, set[str]]:
+    """扫描 Kotlin/Java 源码，收集资源引用。"""
     refs: dict[str, set[str]] = defaultdict(set)
     files = list(JAVA.rglob("*.kt")) + list(JAVA.rglob("*.java"))
     for p in files:
@@ -194,6 +205,7 @@ def collect_resource_refs() -> dict[str, set[str]]:
 
 
 def check_resource_refs() -> None:
+    """比对 Android 资源定义与代码引用，发现失效引用。"""
     defs = collect_resource_defs()
     refs = collect_resource_refs()
     problems = []
@@ -215,6 +227,7 @@ REQUIRED_REGRESSIONS = {f"JD-CHAT-{i:03d}" for i in range(1, 8)}
 
 
 def check_scenario_corpus() -> None:
+    """校验场景语料与预期结果是否一致。"""
     fixtures = {p.stem for p in SCENARIO_DIR.glob("*.jsonl")}
     expected = set(json.loads((SCENARIO_DIR / "expected.json").read_text(encoding="utf-8")))
     if fixtures != expected:
@@ -233,6 +246,7 @@ def check_scenario_corpus() -> None:
 
 
 def check_regression_matrix() -> None:
+    """汇总回归测试矩阵的执行结果。"""
     results = APP / "build/test-results/testFullDebugUnitTest"
     ids = []
     for xml in results.glob("TEST-*.xml"):
@@ -252,6 +266,7 @@ def check_regression_matrix() -> None:
 
 
 def check_unit_tests() -> None:
+    """运行单元测试并解析失败用例。"""
     gradle(":app:testFullDebugUnitTest")
     results = APP / "build/test-results/testFullDebugUnitTest"
     tests = failures = skipped = 0
@@ -270,10 +285,12 @@ def check_unit_tests() -> None:
 def check_build() -> None:
     # 不要手动删 APK：删掉产物后 Gradle 偶尔仍把 package 任务判成 up-to-date，
     # 导致下一次校验读到不存在的文件。交给 assemble 自己判断是否重打包。
+    """执行 Gradle 构建任务并校验结果。"""
     gradle(":app:assembleFullDebug", ":app:assembleFullRelease")
 
 
 def decode_apk_name(name: str) -> str:
+    """从 APK 文件名还原中文变体名。"""
     try:
         return name.encode("cp437").decode("utf-8")
     except (UnicodeEncodeError, UnicodeDecodeError):
@@ -281,6 +298,7 @@ def decode_apk_name(name: str) -> str:
 
 
 def check_apks() -> None:
+    """校验构建产物 APK 是否齐全、命名是否正确。"""
     expected_maps = sorted(p.name for p in (ASSETS / "map").glob("*.json"))
     if len(expected_maps) != 16:
         raise AssertionError(f"assets 地图数量应为 16，实际 {len(expected_maps)}")
@@ -309,6 +327,7 @@ def check_apks() -> None:
 
 
 def main() -> int:
+    """命令行入口：解析参数、执行主流程并输出结果。"""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--no-build", action="store_true", help="跳过构建与 APK 校验")
     args = parser.parse_args()

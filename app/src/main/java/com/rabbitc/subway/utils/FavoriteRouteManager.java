@@ -29,6 +29,11 @@ public class FavoriteRouteManager {
     private final SharedPreferences prefs;
 
     // ---------- 构造方法 ----------
+    /**
+     * 创建 FavoriteRouteManager 实例，初始化内部状态。
+     *
+     * @param context 上下文
+     */
     public FavoriteRouteManager(Context context) {
         prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
     }

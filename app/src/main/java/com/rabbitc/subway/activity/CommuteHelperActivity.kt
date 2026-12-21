@@ -16,6 +16,11 @@ import com.rabbitc.subway.utils.AmapGeo
  */
 class CommuteHelperActivity : AppCompatActivity() {
 
+    /**
+     * Activity/组件生命周期回调：创建时初始化视图、数据绑定与监听器。
+     *
+     * @param savedInstanceState 保存的实例状态
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_commute_helper)
@@ -38,11 +43,17 @@ class CommuteHelperActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 生命周期回调：界面回到前台时恢复状态或刷新数据。
+     */
     override fun onResume() {
         super.onResume()
         bindHome()
     }
 
+    /**
+     * 绑定住处相关视图。
+     */
     private fun bindHome() {
         val p = getSharedPreferences("commute_settings", MODE_PRIVATE)
         val station = p.getString("home_station", "").orEmpty().trim()

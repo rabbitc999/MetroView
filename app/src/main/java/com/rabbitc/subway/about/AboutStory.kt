@@ -16,6 +16,9 @@ package com.rabbitc.subway.about
  */
 object AboutStory {
 
+    /**
+     * block。
+     */
     sealed class Block {
         /** `# 十四年，从一行字开始` */
         data class Title(val text: String) : Block()
@@ -23,10 +26,19 @@ object AboutStory {
         /** `## 一` —— 这篇的小节只有编号。 */
         data class Heading(val num: String) : Block()
 
+        /**
+         * para。
+         */
         data class Para(val text: String) : Block()
 
+        /**
+         * bullet。
+         */
         data class Bullet(val text: String) : Block()
 
+        /**
+         * code。
+         */
         data class Code(val lines: List<String>) : Block()
 
         /** `---` */
@@ -38,6 +50,11 @@ object AboutStory {
 
     private const val FENCE = "```"
 
+    /**
+     * 把原始数据解析为内部模型。
+     *
+     * @param md md 参数
+     */
     fun parse(md: String): List<Block> {
         val lines = md.lines()
         val out = ArrayList<Block>()
@@ -97,5 +114,10 @@ object AboutStory {
         return if (text.length <= maxChars) text else text.take(maxChars).trimEnd() + "……"
     }
 
+    /**
+     * 统计。
+     *
+     * @param s s 参数
+     */
     private fun count(s: String): Int = s.count { it in '\u4e00'..'\u9fff' }
 }

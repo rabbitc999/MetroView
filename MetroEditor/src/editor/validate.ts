@@ -5,12 +5,18 @@ export interface ValidateIssue {
   msg: string;
 }
 
+/**
+ * 保存前做数据一致性软校验，返回问题列表。
+ *
+ * @param data - 待校验的地图文档对象。
+ */
 export function validateData(data: any): ValidateIssue[] {
   const out: ValidateIssue[] = [];
   if (!data?.lines || !data?.stations) {
     out.push({ level: "error", msg: "缺少 lines 或 stations 字段" });
     return out;
   }
+  // 先建站名集合，避免逐站遍历数组做 O(n²) 查找。
   const stationNames = new Set<string>((data.stations || []).map((s: any) => s.name));
 
   for (const [lineId, line] of Object.entries<any>(data.lines)) {

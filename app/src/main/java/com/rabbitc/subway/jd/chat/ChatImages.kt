@@ -32,12 +32,27 @@ object ChatImages {
     private const val CACHE_BYTES = 16 * 1024 * 1024
 
     private val cache = object : LruCache<String, Bitmap>(CACHE_BYTES) {
+        /**
+         * 大小的。
+         *
+         * @param key 键
+         * @param value 值
+         */
         override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount
     }
 
+    /**
+     * 把 dp 密度无关尺寸换算为屏幕像素。
+     *
+     * @param context 上下文
+     * @param value 值
+     */
     fun dp(context: Context, value: Int): Int =
         (value * context.resources.displayMetrics.density).roundToInt()
 
+    /**
+     * 刷新页面展示。
+     */
     fun render(
         container: LinearLayout,
         files: List<File>,
@@ -83,6 +98,9 @@ object ChatImages {
         }
     }
 
+    /**
+     * 图片视图。
+     */
     private fun imageView(
         context: Context,
         file: File,
@@ -128,6 +146,12 @@ object ChatImages {
         return width to height
     }
 
+    /**
+     * 从本地存储读取数据。
+     *
+     * @param file 文件
+     * @param targetPx 目标px 参数
+     */
     fun load(file: File, targetPx: Int): Bitmap? {
         if (!file.isFile) return null
         val key = "${file.absolutePath}|$targetPx|${file.lastModified()}"
@@ -145,6 +169,13 @@ object ChatImages {
         return bitmap
     }
 
+    /**
+     * 返回采样数量。
+     *
+     * @param width width 参数
+     * @param height height 参数
+     * @param target 目标
+     */
     private fun sampleSize(width: Int, height: Int, target: Int): Int {
         var sample = 1
         var w = width
@@ -160,6 +191,12 @@ object ChatImages {
 
 /** 全屏看原图：黑底、等比完整显示，点任意位置关闭；不打断聊天页状态。 */
 object ImagePreviewDialog {
+    /**
+     * 显示。
+     *
+     * @param context 上下文
+     * @param file 文件
+     */
     fun show(context: Context, file: File) {
         val dialog = Dialog(context, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
         val image = ImageView(context).apply {
