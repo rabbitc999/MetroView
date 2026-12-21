@@ -1,5 +1,0 @@
-node_modules/
-dist/
-backend/target/
-*.log
-diag*.png
