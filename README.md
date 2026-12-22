@@ -145,4 +145,4 @@ tools/                     数据脚本、回归、调试工具
 
 ## 许可证
 
-Apache License 2.0，详见 [LICENSE](LICENSE)。
+MIT License，详见 [LICENSE](LICENSE)。
