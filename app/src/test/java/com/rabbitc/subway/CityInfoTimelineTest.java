@@ -12,7 +12,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
@@ -38,11 +37,11 @@ public class CityInfoTimelineTest {
         cache.setJsonData(json);
         DataParser.parse();
 
-        // 当前已开通的 1 号线、13 号线有现在里程；22 号线只有未来里程。
+        // 1 号线、13 号线有现在里程；22 号线、京雄快线在 1.3.6 取消 future 标记后也计入现有里程。
         assertTrue(LegendBuilder.hasCurrentLength(cache, "B1"));
         assertTrue(LegendBuilder.hasCurrentLength(cache, "B13"));
-        assertFalse(LegendBuilder.hasCurrentLength(cache, "B22"));
-        assertFalse(LegendBuilder.hasCurrentLength(cache, "R1"));
+        assertTrue(LegendBuilder.hasCurrentLength(cache, "B22"));
+        assertTrue(LegendBuilder.hasCurrentLength(cache, "R1"));
         assertTrue(LegendBuilder.hasFutureLength(cache, "B22"));
         assertTrue(LegendBuilder.hasFutureLength(cache, "R1"));
 
