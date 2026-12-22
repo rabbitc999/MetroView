@@ -137,8 +137,8 @@
 /* ------------------------------------------------------------------
  * 1. 资源路径
  *
- * assets/map/map.js 这个文件在 app/src/main/assets/map/ 下，
- * 底图瓦片在 app/src/tiles/netmap/ 下（Android 打包时才合并进 assets/）。
+ * assets/html/map.js 这个文件在 app/src/main/assets/html/ 下，
+ * 线网 JSON 在 assets/map/ 下，底图瓦片在 app/src/tiles/netmap/ 下（Android 打包时才合并进 assets/）。
  * 本文件在 tools/preview/index.html，所以：
  *   assets/ = ../../app/src/main/assets/
  *   tiles/  = ../../app/src/tiles/
@@ -149,6 +149,7 @@
 const ASSETS = new URL('../../app/src/main/assets/', document.baseURI).href;
 const TILES  = new URL('../../app/src/tiles/', document.baseURI).href;
 const MAP_DIR = new URL('map/', ASSETS).href;
+const HTML_DIR = new URL('html/', ASSETS).href;
 
 const CITY_FILES = [
   { key: '上海', file: '上海地铁.json' },
@@ -245,9 +246,9 @@ let ready = false;
 let currentZoomK = 1;
 
 async function boot() {
-  loadCss(new URL('map.css', ASSETS).href);
-  await loadScript(new URL('d3.min.js', ASSETS).href);
-  await loadScript(new URL('map.js', ASSETS).href);
+  loadCss(new URL('map.css', HTML_DIR).href);
+  await loadScript(new URL('d3.min.js', HTML_DIR).href);
+  await loadScript(new URL('map.js', HTML_DIR).href);
   ready = true;
   buildCityOptions();
   // URL 参数（给自动截图用，见 README）：

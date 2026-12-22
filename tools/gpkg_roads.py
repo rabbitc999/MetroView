@@ -5,7 +5,7 @@
     * highway  高速公路 / 快速路（motorway / trunk 及各自 _link）
 
 几何为 WGS-84 折线 [[lon, lat], ...]，与 background.river 同构，
-直接交给 assets/map.js 的 backgroundInit() 渲染。
+直接交给 map/src/background.ts 的 backgroundInit() 渲染。
 
 支持两种数据源：
     1. Geofabrik 分省 GPKG（<省>-latest-free.gpkg.zip，或解压后的 .gpkg）

@@ -94,7 +94,7 @@ filesDir/jd/
 
 ## 从源码构建
 
-前置：Android Studio / JDK 11+ / Android SDK 35。
+前置：Android Studio / JDK 11+ / Android SDK 35 / Node.js 22.13+（构建地图前端 TS）。
 
 ```bash
 export JAVA_HOME="/c/Program Files/Java/jdk-22"   # 按本机实际路径改
@@ -126,6 +126,8 @@ app/src/main/java/com/rabbitc/subway/
 ├── view/       地图/线路示意图
 └── widget/     通用控件
 app/src/main/assets/map/   16 城线网 JSON
+app/src/main/assets/html/  地图前端生成产物（不入库）+ d3.min.js 离线依赖
+map/                       地图前端源码（TS 模块 + html/css，构建时编译进 assets/html）
 doc/                       使用与开发文档
 tools/                     数据脚本、回归、调试工具
 ```

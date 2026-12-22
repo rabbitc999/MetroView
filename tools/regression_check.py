@@ -114,11 +114,12 @@ def check_route_baseline() -> None:
 
 
 def check_js_syntax() -> None:
-    """用 node 检查项目内手写脚本的语法。"""
+    """校验 map/ 源码可编译、assets 与源码一致，并用 node 检查语法。"""
     node = shutil.which("node")
     if not node:
-        raise AssertionError("未找到 node，无法做 map.js 语法校验")
-    run([node, "--check", str(ASSETS / "map.js")])
+        raise AssertionError("未找到 node，无法编译校验地图脚本")
+    run([node, "map/build.mjs", "--check"])
+    run([node, "--check", str(ASSETS / "html" / "map.js")])
 
 
 # ---------------------------------------------------------------------------
@@ -134,15 +135,20 @@ def check_no_resurrections() -> None:
         "app/src/main/java/com/rabbitc/subway/data/MapBundle.java",
         "app/src/tiles",
         "app/src/main/assets/tiles",
+        # 地图前端资源已迁到 assets/html/，旧的 assets 根目录副本不再允许出现
+        "app/src/main/assets/map.js",
+        "app/src/main/assets/map.html",
+        "app/src/main/assets/map.css",
+        "app/src/main/assets/d3.min.js",
     ]
     for rel in removed:
         if (ROOT / rel).exists():
             raise AssertionError(f"已删除的文件/目录又出现了：{rel}")
 
-    html = read("app/src/main/assets/map.html")
+    html = read("app/src/main/assets/html/map.html")
     if "history.js" in html:
         raise AssertionError("map.html 仍引用 history.js")
-    mapjs = read("app/src/main/assets/map.js").lower()
+    mapjs = read("app/src/main/assets/html/map.js").lower()
     for token in ("loadbasemap", "basemaplayer", "tilelayer"):
         if token in mapjs:
             raise AssertionError(f"map.js 仍保留瓦片底图逻辑：{token}")
@@ -303,6 +309,13 @@ def check_apks() -> None:
     if len(expected_maps) != 16:
         raise AssertionError(f"assets 地图数量应为 16，实际 {len(expected_maps)}")
     expected = {f"assets/map/{name}" for name in expected_maps}
+    # WebView 离线前端资源：页面/样式/编译后的脚本 + 必须随时在包里的 d3。
+    expected_front = {
+        "assets/html/map.html",
+        "assets/html/map.css",
+        "assets/html/map.js",
+        "assets/html/d3.min.js",
+    }
 
     for rel in (
         "app/build/outputs/apk/full/debug/app-full-debug.apk",
@@ -317,9 +330,13 @@ def check_apks() -> None:
             missing = sorted(expected - names)
             if missing:
                 raise AssertionError(f"{rel} 缺少地图：{missing}")
+            missing_front = sorted(expected_front - names)
+            if missing_front:
+                raise AssertionError(f"{rel} 缺少地图前端资源：{missing_front}")
             banned = sorted(
                 n for n in names
-                if "tiles/" in n or "basemap" in n.lower() or "mlkit" in n.lower()
+                if ("tiles/" in n or "basemap" in n.lower() or "mlkit" in n.lower()
+                    or n in {"assets/map.js", "assets/map.html", "assets/map.css", "assets/d3.min.js"})
             )
             if banned:
                 raise AssertionError(f"{rel} 含已删除内容：{banned[:10]}")
@@ -335,7 +352,7 @@ def main() -> int:
     checks = [
         ("线网数据一致性", check_maps),
         ("深圳路线基线", check_route_baseline),
-        ("map.js 语法", check_js_syntax),
+        ("地图前端编译与语法", check_js_syntax),
         ("已删功能残留", check_no_resurrections),
         ("资源引用一致性", check_resource_refs),
         ("录制场景语料", check_scenario_corpus),

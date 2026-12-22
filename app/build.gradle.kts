@@ -1,7 +1,56 @@
+import java.io.File
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.serialization)
+}
+
+// 地图前端源码在仓库根目录 map/ 下（TS 模块 + 页面资源），
+// 构建时先编译/拼装并同步到 app/src/main/assets，再参与 APK 打包。
+fun resolveNodeExecutable(): String {
+    val isWindows = System.getProperty("os.name").lowercase().contains("win")
+    val exe = if (isWindows) "node.exe" else "node"
+    val nodeHome = System.getenv("NODE_HOME")
+    if (!nodeHome.isNullOrBlank()) {
+        for (candidate in listOf(File(nodeHome, exe), File(nodeHome, "bin/$exe"))) {
+            if (candidate.isFile) return candidate.absolutePath
+        }
+    }
+    val path = System.getenv("PATH") ?: ""
+    for (dir in path.split(File.pathSeparator)) {
+        if (dir.isBlank()) continue
+        val candidate = File(dir, exe)
+        if (candidate.isFile) return candidate.absolutePath
+    }
+    return exe
+}
+
+val mapFrontendDir = rootProject.file("map")
+
+val buildMapAssets = tasks.register<Exec>("buildMapAssets") {
+    group = "build"
+    description = "编译 map/src 下的 TypeScript 并同步地图页面资源到 assets/html"
+    workingDir = rootProject.projectDir
+    executable = resolveNodeExecutable()
+    args("map/build.mjs")
+    inputs.dir(mapFrontendDir.resolve("src"))
+    inputs.files(
+        mapFrontendDir.resolve("build.mjs"),
+        mapFrontendDir.resolve("map.html"),
+        mapFrontendDir.resolve("map.css")
+    )
+    outputs.files(
+        file("src/main/assets/html/map.js"),
+        file("src/main/assets/html/map.html"),
+        file("src/main/assets/html/map.css")
+    )
+}
+
+tasks.matching {
+    it.name == "preBuild" || (it.name.startsWith("merge") && it.name.endsWith("Assets"))
+}.configureEach {
+    dependsOn(buildMapAssets)
 }
 
 android {

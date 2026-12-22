@@ -1,7 +1,10 @@
 电脑版地铁线路图预览（tools/preview）
 
-改完 map.js / 城市 JSON 后，想在电脑上直接看效果，不用装 APK：
+改完 map/src/*.ts / 城市 JSON 后，想在电脑上直接看效果，不用装 APK：
 滚轮缩放、拖拽平移、随时切城市和未来模式。
+
+地图前端源码在仓库根 map/（TS 模块）；改了 map/src/*.ts 先执行 node map/build.mjs
+生成 app/src/main/assets/html/map.js，预览页加载的是生成产物（Gradle 构建也会自动编译）。
 
 用法
 ----
@@ -21,14 +24,14 @@
   重置 / Home   回到初始视图（双击空白处也行）
   顶栏          切城市、未来模式、打开任意 JSON（也可以直接把 JSON 拖进窗口）
 
-为什么不直接打开 assets/map/map.html
+为什么不直接打开 assets/html/map.html
 ------------------------------------
 1. map.html 用 file:///android_asset/ 引脚本，浏览器里不存在这个路径；
 2. 城市 JSON 里 stations 是数组，map.js 要的是按站名索引的对象
-   （Android 侧由 MetroV2.applyTransforms 转换，这里写了等价转换）；
+   （Android 侧由 MetroV2.applyTransforms 转换，此处写了等价转换）；
 3. 离线底图已移除，预览只画线网，不再需要 netmap 瓦片。
 
-map.js / map.css / d3.min.js 全部按原样加载，一行没改。
+加载的是 assets/html 下的构建产物：map.js 由 map/src/*.ts 编译，map.css 与 d3.min.js 原样使用。
 （历史线网功能已移除，原先的 history.js 不再加载。）
 所以这里看到的效果 = 手机上看到的效果。
 

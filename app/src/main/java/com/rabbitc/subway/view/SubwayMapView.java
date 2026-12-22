@@ -37,7 +37,7 @@ import java.util.Set;
 public class SubwayMapView extends WebView {
 
     // ==================== 常量 ====================
-    private static final String MAP_HTML_PATH = "file:///android_asset/map.html";
+    private static final String MAP_HTML_PATH = "file:///android_asset/html/map.html";
     private static final String JS_INJECT_DATA = "javascript:loadDataFromAndroid(JSON.parse(\"%s\"), '%s');";
     private static final String JS_HIGHLIGHT_LINES = "javascript:highlightLinesFromAndroid(%s);";
     private static final String JS_CLEAR_PATH = "javascript:clearRouteFromAndroid();";

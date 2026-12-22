@@ -78,7 +78,15 @@ adb shell am start -n com.rabbitc.subway/.activity.MainActivity
 - 虚拟换乘：`virtual_transfers[]` 建站外步行边。
 - 内置地图只从 assets 直读，不再落 `files/maps/` 副本；`files/maps/` 里只有用户导入/实测文件。
 - 地图 JSON 由外部生成，改前确认不会被下一次导出覆盖。
-- `background` 底图由工具生成：`gpkg_background.py` 出水/绿地/建筑，`gpkg_roads.py` 出 `road` 普通公路与 `highway` 高速（OSM 分省 GPKG 在 `D:/Desktop/Workspace/OSM/`）。道路压在水/绿地之上、线网之下；新增底图要素要同步 `map.js` 的 `backgroundInit()`。
+- `background` 底图由工具生成：`gpkg_background.py` 出水/绿地/建筑，`gpkg_roads.py` 出 `road` 普通公路与 `highway` 高速（OSM 分省 GPKG 在 `D:/Desktop/Workspace/OSM/`）。道路压在水/绿地之上、线网之下；新增底图要素要同步 `map/src/background.ts` 的 `backgroundInit()`。
+
+### 4.4 地图前端源码（map/）
+
+- 地图页面源码在仓库根目录 `map/`：`src/*.ts` 按模块拆分（types / state / history / geometry / sizing / background / network / route / styles / render / bridge / ui / main），另有 `map.html`、`map.css`。
+- `node map/build.mjs` 去掉 TS 类型后按顺序拼成普通全局脚本，写入 `app/src/main/assets/html/map.js`，并把 html/css 同步进 `assets/html/`（零依赖，需 Node.js 22.13+）。
+- Gradle 任务 `buildMapAssets` 挂在 `preBuild` 与各 `merge*Assets` 之前：构建 APK 会自动重编译并放入 `assets/html/`。
+- `assets/html/` 下的 `map.js` / `map.html` / `map.css` 是生成产物，已被 `.gitignore` 排除，不要手改；`assets/html/d3.min.js` 是离线依赖（Android 内部 WebView 不联网），保留入库，构建不重写它。
+- 改地图前端只改 `map/src/*.ts`（或 `map/map.html` / `map.css`）；`assets/map/` 只放 16 城线网 JSON 数据。
 
 ## 5. 求职助手
 
@@ -139,7 +147,7 @@ adb shell am start -n com.rabbitc.subway/.activity.MainActivity
 python tools/regression_check.py
 ```
 
-回归 10 步：线网一致性 → 深圳基线 → map.js 语法 → 已删功能残留 → 资源引用 → 录制语料 → JVM 单测 → 具名回归 → full debug/release → APK 内容核对。
+回归 10 步：线网一致性 → 深圳基线 → map 源码编译与 map.js 语法/一致性 → 已删功能残留 → 资源引用 → 录制语料 → JVM 单测 → 具名回归 → full debug/release → APK 内容核对。
 
 - 单测基线 203 项，0 失败 / 2 跳过（需真实 API Key）。
 - 具名回归 `JD-CHAT-001…007`。
@@ -149,6 +157,8 @@ python tools/regression_check.py
 ## 7. 已知坑
 
 - 改了 assets 地图但界面没变：确认重新构建并重装 APK（内置地图不再有磁盘副本）。
+- 改了 `map/src/*.ts` 没生效：构建会由 `buildMapAssets` 自动重编译；本地预览前先跑 `node map/build.mjs`，别直接改 `assets/html/map.js`（生成产物，不入库）。
+- `assets/html/d3.min.js` 必须保留（WebView 不联网，不能换 CDN）；构建脚本缺它会直接报错。
 - 聊天图片/HTML 不是纯文本，别在 `bindBubble` 里只设 `text`。
 - `JdImportActivity` 识别成功会自动建档案并进会话；字段不完整时不能强建。
 - 图片识别必须 vision 模型；纯文本模型返回 400。
