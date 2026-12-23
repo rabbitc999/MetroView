@@ -90,11 +90,11 @@ filesDir/jd/
 └── exports/         PDF 与配置备份
 ```
 
-联网只发生在：调用你配置的 AI 接口、高德地理编码（填了 Key 时）、GitHub 版本检查（可关闭）。没有自建服务器。
+联网只发生在调用你配置的 AI 接口、高德地理编码（填了 Key 时）、GitHub 版本检查（可关闭）的时候。没有自建服务器。
 
 ## 从源码构建
 
-前置：Android Studio / JDK 11+ / Android SDK 35 / Node.js 22.13+（构建地图前端 TS）。
+前置需要 Android Studio / JDK 11+ / Android SDK 35 / Node.js 22.13+（构建地图前端 TS）。
 
 ```bash
 export JAVA_HOME="/c/Program Files/Java/jdk-22"   # 按本机实际路径改
@@ -125,9 +125,9 @@ app/src/main/java/com/rabbitc/subway/
 ├── utils/      工具与口径
 ├── view/       地图/线路示意图
 └── widget/     通用控件
-app/src/main/assets/map/   16 城线网 JSON
 app/src/main/assets/html/  地图前端生成产物（不入库）+ d3.min.js 离线依赖
-map/                       地图前端源码（TS 模块 + html/css，构建时编译进 assets/html）
+app/src/main/assets/map/   线网 JSON 构建副本（不入库）
+map/                       地图源码：src/*.ts 前端模块、map.html/css、json/ 16 城线网数据
 doc/                       使用与开发文档
 tools/                     数据脚本、回归、调试工具
 ```

@@ -76,17 +76,20 @@ adb shell am start -n com.rabbitc.subway/.activity.MainActivity
 - JSON 坐标全是 WGS-84。
 - 站名在单个 JSON 内是全局唯一键；跨城重名必须消歧。
 - 虚拟换乘：`virtual_transfers[]` 建站外步行边。
-- 内置地图只从 assets 直读，不再落 `files/maps/` 副本；`files/maps/` 里只有用户导入/实测文件。
+- 内置地图只从 APK assets 直读，不再落 `files/maps/` 副本；`files/maps/` 里只有用户导入/实测文件。源码在 `map/json/`，构建时复制到 `assets/map/`。
 - 地图 JSON 由外部生成，改前确认不会被下一次导出覆盖。
 - `background` 底图由工具生成：`gpkg_background.py` 出水/绿地/建筑，`gpkg_roads.py` 出 `road` 普通公路与 `highway` 高速（OSM 分省 GPKG 在 `D:/Desktop/Workspace/OSM/`）。道路压在水/绿地之上、线网之下；新增底图要素要同步 `map/src/background.ts` 的 `backgroundInit()`。
 
-### 4.4 地图前端源码（map/）
+### 4.4 地图源码（map/）
 
-- 地图页面源码在仓库根目录 `map/`：`src/*.ts` 按模块拆分（types / state / history / geometry / sizing / background / network / route / styles / render / bridge / ui / main），另有 `map.html`、`map.css`。
-- `node map/build.mjs` 去掉 TS 类型后按顺序拼成普通全局脚本，写入 `app/src/main/assets/html/map.js`，并把 html/css 同步进 `assets/html/`（零依赖，需 Node.js 22.13+）。
-- Gradle 任务 `buildMapAssets` 挂在 `preBuild` 与各 `merge*Assets` 之前：构建 APK 会自动重编译并放入 `assets/html/`。
-- `assets/html/` 下的 `map.js` / `map.html` / `map.css` 是生成产物，已被 `.gitignore` 排除，不要手改；`assets/html/d3.min.js` 是离线依赖（Android 内部 WebView 不联网），保留入库，构建不重写它。
-- 改地图前端只改 `map/src/*.ts`（或 `map/map.html` / `map.css`）；`assets/map/` 只放 16 城线网 JSON 数据。
+- 地图源码都在仓库根目录 `map/`：
+  - `src/*.ts`：前端脚本，按模块拆分（types / state / history / geometry / sizing / background / network / route / styles / render / bridge / ui / main）；
+  - `map.html`、`map.css`：页面与样式源码；
+  - `json/*.json`：16 城线网数据源码。
+- `node map/build.mjs`（零依赖，需 Node.js 22.13+）做两件事：去 TS 类型后拼成 `app/src/main/assets/html/map.js` 并同步 html/css；把 `map/json/` 原样复制到 `app/src/main/assets/map/` 并清理已删城市旧副本。
+- Gradle 任务 `buildMapAssets` 挂在 `preBuild`、各 `merge*Assets` 与 `test*` 之前：构建 APK、跑单测都会先编译前端并复制线网 JSON。
+- `assets/html/` 下的 `map.js` / `map.html` / `map.css` 和整个 `assets/map/` 都是生成产物，已被 `.gitignore` 排除，不要手改；`assets/html/d3.min.js` 是离线依赖（Android 内部 WebView 不联网），保留入库，构建不重写它。
+- 改前端只改 `map/src/*.ts`（或 `map/map.html` / `map.css`），改线网数据只改 `map/json/*.json`。
 
 ## 5. 求职助手
 
@@ -147,7 +150,7 @@ adb shell am start -n com.rabbitc.subway/.activity.MainActivity
 python tools/regression_check.py
 ```
 
-回归 10 步：线网一致性 → 深圳基线 → map 源码编译与 map.js 语法/一致性 → 已删功能残留 → 资源引用 → 录制语料 → JVM 单测 → 具名回归 → full debug/release → APK 内容核对。
+回归 10 步：线网一致性 → 深圳基线 → 地图构建与语法/一致性 → 已删功能残留 → 资源引用 → 录制语料 → JVM 单测 → 具名回归 → full debug/release → APK 内容核对（开始前先运行 `node map/build.mjs` 备好生成资源）。
 
 - 单测基线 203 项，0 失败 / 2 跳过（需真实 API Key）。
 - 具名回归 `JD-CHAT-001…007`。
@@ -164,3 +167,8 @@ python tools/regression_check.py
 - 图片识别必须 vision 模型；纯文本模型返回 400。
 - 不要在新代码里引用已删除的 `basemap` / `ocr` / lite 资源。
 - 文档不要写变更日志；历史看 `git log`。当前文档只有 `README`、`doc/01`、`doc/02`，旧深度笔记在 `doc/archive/`。
+
+## 文档与提交规范
+
+- **文档描述**：README 与文档的段落、介绍类文字不要用「标签：说明」式写法（`LABEL：XXX`），直接写成自然完整的句子；项目符号条目（`- **功能**：说明`）不在此限。
+- **提交信息**：用简短的中文直接说清改了什么，例如 `更新README.md`、`补充 AGENTS.md 文档规范`；不加 emoji，不写无意义的前缀（如 `feat:` / `chore:`）。
