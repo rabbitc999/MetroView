@@ -13,7 +13,7 @@ adb shell am start -n com.rabbitc.subway/.activity.MainActivity
 ```
 
 - 只发一个 `full` 包；APK 路径保留 `-full` 后缀。
-- 当前版本 1.3.7；下一版 1.3.8。
+- 当前版本 1.3.8；下一版 1.3.9。
 - 改完跑 `python tools/regression_check.py`，当前基线 10/10、203 项单测 0 失败 / 2 跳过。
 - 看界面用真机/模拟器截图，不要靠代码猜。
 
