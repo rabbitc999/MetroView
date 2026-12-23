@@ -33,10 +33,11 @@ __pycache__/
 .venv/
 venv/
 
-# ================= 地图前端构建产物 =================
-# 由根目录 map/ 源码编译进 assets/html；除离线依赖 d3.min.js 外不入库
+# ================= 地图构建产物 =================
+# 由根目录 map/ 源码编译/复制进 assets；除离线依赖 d3.min.js 外不入库
 app/src/main/assets/html/*
 !app/src/main/assets/html/d3.min.js
+app/src/main/assets/map/
 
 # ================= Node =================
 node_modules/

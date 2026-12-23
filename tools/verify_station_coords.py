@@ -182,7 +182,7 @@ def main():
     json_report = '--json' in sys.argv
     report = []
     for c in CITIES:
-        p = f'app/src/main/assets/map/{c}.json'
+        p = f'map/json/{c}.json'
         d = json.load(open(p, encoding='utf-8'))
         city = CITY_SHORT[c]
         owners = line_owners(d)

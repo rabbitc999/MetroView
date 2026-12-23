@@ -1510,11 +1510,10 @@ def main():
     ap.add_argument('--random', action='store_true', help='随机游走：随机绕路，而不是最短路径')
     ap.add_argument('--longest', action='store_true', help='最长路线：4 小时内尽量绕远')
     ap.add_argument('--unlimited', action='store_true', help='关闭防沉迷的 4 小时上限')
-    ap.add_argument('--map-dir', default=None, help='地图 JSON 目录（默认 app/src/main/assets/map）')
+    ap.add_argument('--map-dir', default=None, help='地图 JSON 目录（默认 map/json）')
     args = ap.parse_args()
 
-    map_dir = args.map_dir or os.path.join(os.path.dirname(__file__), '..',
-                                           'app', 'src', 'main', 'assets', 'map')
+    map_dir = args.map_dir or os.path.join(os.path.dirname(__file__), '..', 'map', 'json')
     path = None
     for fn in os.listdir(map_dir):
         if fn.endswith('.json') and args.city in fn:

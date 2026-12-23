@@ -32,7 +32,7 @@ public class CityInfoTimelineTest {
      */
     @Test
     public void beijingLineListSplitsCurrentAndPlannedLines() throws Exception {
-        File file = new File("src/main/assets/map/北京地铁.json");
+        File file = new File("../map/json/北京地铁.json");
         String json = new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
         cache.setJsonData(json);
         DataParser.parse();
@@ -56,7 +56,7 @@ public class CityInfoTimelineTest {
      */
     @Test
     public void guangzhouRemovedDirectionsAreReportedAsFutureShrink() throws Exception {
-        File file = new File("src/main/assets/map/广州地铁.json");
+        File file = new File("../map/json/广州地铁.json");
         String json = new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
         cache.setJsonData(json);
         DataParser.parse();

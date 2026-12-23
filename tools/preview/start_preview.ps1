@@ -18,8 +18,8 @@ $ErrorActionPreference = 'Stop'
 $repoRoot = Resolve-Path (Join-Path $PSScriptRoot '..\..')
 $url = "http://127.0.0.1:$Port/tools/preview/index.html"
 
-if (-not (Test-Path (Join-Path $repoRoot 'app/src/main/assets/map.js'))) {
-    throw "在 $repoRoot 下没找到 app/src/main/assets/map.js，目录结构不对。"
+if (-not (Test-Path (Join-Path $repoRoot 'app/src/main/assets/html/map.js'))) {
+    throw "在 $repoRoot 下没找到 app/src/main/assets/html/map.js，先在仓库根执行 node map/build.mjs。"
 }
 
 Write-Host ""

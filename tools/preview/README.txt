@@ -1,10 +1,11 @@
 电脑版地铁线路图预览（tools/preview）
 
-改完 map/src/*.ts / 城市 JSON 后，想在电脑上直接看效果，不用装 APK：
+改完 map/src/*.ts / map/json/*.json 后，想在电脑上直接看效果，不用装 APK：
 滚轮缩放、拖拽平移、随时切城市和未来模式。
 
-地图前端源码在仓库根 map/（TS 模块）；改了 map/src/*.ts 先执行 node map/build.mjs
-生成 app/src/main/assets/html/map.js，预览页加载的是生成产物（Gradle 构建也会自动编译）。
+地图源码在仓库根 map/（TS 模块 + json/ 线网数据）；改完先执行 node map/build.mjs，
+生成 app/src/main/assets/html/map.js 并把 map/json 复制进 assets/map/，
+预览页加载的是生成产物（Gradle 构建也会自动编译/复制）。
 
 用法
 ----

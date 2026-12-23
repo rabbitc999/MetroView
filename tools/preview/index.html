@@ -138,7 +138,7 @@
  * 1. 资源路径
  *
  * assets/html/map.js 这个文件在 app/src/main/assets/html/ 下，
- * 线网 JSON 在 assets/map/ 下，底图瓦片在 app/src/tiles/netmap/ 下（Android 打包时才合并进 assets/）。
+ * 线网 JSON 由 map/json/ 构建复制到 assets/map/，底图瓦片在 app/src/tiles/netmap/ 下（Android 打包时才合并进 assets/）。
  * 本文件在 tools/preview/index.html，所以：
  *   assets/ = ../../app/src/main/assets/
  *   tiles/  = ../../app/src/tiles/

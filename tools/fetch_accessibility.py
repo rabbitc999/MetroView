@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""抓取各城官方「车站无障碍设施」并写进 assets/map/<城市>.json 的 stations[].accessibility。
+"""抓取各城官方「车站无障碍设施」并写进 map/json/<城市>.json 的 stations[].accessibility。
 
 为什么不用一锅端
 ----------------

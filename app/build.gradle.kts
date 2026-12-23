@@ -6,8 +6,8 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-// 地图前端源码在仓库根目录 map/ 下（TS 模块 + 页面资源），
-// 构建时先编译/拼装并同步到 app/src/main/assets，再参与 APK 打包。
+// 地图前端与线网数据源码在仓库根目录 map/ 下（TS 模块 + 页面资源 + json/），
+// 构建时先编译/拼装并同步到 app/src/main/assets，再参与 APK 打包与测试。
 fun resolveNodeExecutable(): String {
     val isWindows = System.getProperty("os.name").lowercase().contains("win")
     val exe = if (isWindows) "node.exe" else "node"
@@ -30,11 +30,12 @@ val mapFrontendDir = rootProject.file("map")
 
 val buildMapAssets = tasks.register<Exec>("buildMapAssets") {
     group = "build"
-    description = "编译 map/src 下的 TypeScript 并同步地图页面资源到 assets/html"
+    description = "编译 map/src 下的 TypeScript，并把页面资源与 map/json 线网数据同步到 assets"
     workingDir = rootProject.projectDir
     executable = resolveNodeExecutable()
     args("map/build.mjs")
     inputs.dir(mapFrontendDir.resolve("src"))
+    inputs.dir(mapFrontendDir.resolve("json"))
     inputs.files(
         mapFrontendDir.resolve("build.mjs"),
         mapFrontendDir.resolve("map.html"),
@@ -45,10 +46,13 @@ val buildMapAssets = tasks.register<Exec>("buildMapAssets") {
         file("src/main/assets/html/map.html"),
         file("src/main/assets/html/map.css")
     )
+    outputs.dir(file("src/main/assets/map"))
 }
 
 tasks.matching {
-    it.name == "preBuild" || (it.name.startsWith("merge") && it.name.endsWith("Assets"))
+    it.name == "preBuild"
+        || (it.name.startsWith("merge") && it.name.endsWith("Assets"))
+        || it.name.startsWith("test")
 }.configureEach {
     dependsOn(buildMapAssets)
 }

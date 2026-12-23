@@ -32,6 +32,7 @@ APP = ROOT / "app"
 RES = APP / "src/main/res"
 JAVA = APP / "src/main/java"
 ASSETS = APP / "src/main/assets"
+MAP_JSON_DIR = ROOT / "map" / "json"
 
 CHECK_TYPES = {
     "id", "layout", "drawable", "string", "color", "dimen",
@@ -305,9 +306,9 @@ def decode_apk_name(name: str) -> str:
 
 def check_apks() -> None:
     """校验构建产物 APK 是否齐全、命名是否正确。"""
-    expected_maps = sorted(p.name for p in (ASSETS / "map").glob("*.json"))
+    expected_maps = sorted(p.name for p in MAP_JSON_DIR.glob("*.json"))
     if len(expected_maps) != 16:
-        raise AssertionError(f"assets 地图数量应为 16，实际 {len(expected_maps)}")
+        raise AssertionError(f"map/json 地图数量应为 16，实际 {len(expected_maps)}")
     expected = {f"assets/map/{name}" for name in expected_maps}
     # WebView 离线前端资源：页面/样式/编译后的脚本 + 必须随时在包里的 d3。
     expected_front = {
@@ -343,16 +344,30 @@ def check_apks() -> None:
         print(f"  {rel}: {len(expected_maps)} 城地图齐全，0 瓦片/ML Kit 条目")
 
 
+def prepare_map_assets() -> None:
+    """先跑 map/build.mjs，把 TS 与 map/json 源码生成到 assets（干净检出也可直接回归）。"""
+    node = shutil.which("node")
+    if not node:
+        raise AssertionError("未找到 node，无法构建地图前端与线网副本")
+    run([node, "map/build.mjs"])
+
+
 def main() -> int:
     """命令行入口：解析参数、执行主流程并输出结果。"""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--no-build", action="store_true", help="跳过构建与 APK 校验")
     args = parser.parse_args()
 
+    try:
+        prepare_map_assets()
+    except Exception as exc:  # noqa: BLE001
+        print(f"地图资源准备失败：{exc}")
+        return 1
+
     checks = [
         ("线网数据一致性", check_maps),
         ("深圳路线基线", check_route_baseline),
-        ("地图前端编译与语法", check_js_syntax),
+        ("地图构建与语法", check_js_syntax),
         ("已删功能残留", check_no_resurrections),
         ("资源引用一致性", check_resource_refs),
         ("录制场景语料", check_scenario_corpus),

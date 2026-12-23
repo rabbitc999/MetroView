@@ -28,13 +28,13 @@
 用法
 ----
     # 只看报告，不写文件（默认）
-    python tools/calibrate_city.py app/src/main/assets/map/深圳地铁.json
+    python tools/calibrate_city.py map/json/深圳地铁.json
 
     # 写入基准字段并重算最终值
-    python tools/calibrate_city.py app/src/main/assets/map/深圳地铁.json --write
+    python tools/calibrate_city.py map/json/深圳地铁.json --write
 
     # 自检：幂等性 + 一致性 + 覆盖度，全部通过返回 0
-    python tools/calibrate_city.py app/src/main/assets/map/深圳地铁.json --check
+    python tools/calibrate_city.py map/json/深圳地铁.json --check
 
     # 批量改系数（只动 factor，不动 base）
     python tools/calibrate_city.py xxx.json --set-run-factor 1.19 --set-transfer-factor 1.15 --write

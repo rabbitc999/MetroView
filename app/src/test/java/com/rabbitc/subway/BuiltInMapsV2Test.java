@@ -32,7 +32,7 @@ public class BuiltInMapsV2Test {
      */
     @Test
     public void everyBuiltInMapParsesAsV2() throws Exception {
-        File dir = new File("src/main/assets/map");
+        File dir = new File("../map/json");
         File[] files = dir.listFiles((d, name) -> name.endsWith(".json"));
         assertNotNull(files);
         assertFalse(files.length == 0);

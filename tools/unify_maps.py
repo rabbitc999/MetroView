@@ -39,7 +39,7 @@ import os
 import sys
 
 MAP_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
-                       "app", "src", "main", "assets", "map")
+                       "map", "json")
 
 AUTHOR = "小兔糖糖_OvO"
 VERSION = "V1.0"
@@ -152,9 +152,9 @@ OPERATORS = {
             "Founded": 2017,
             "Website": "https://www.12306.cn",
             "Hotline": "12306",
-            "Description": "负责北京市郊铁路城市副中心线以及京雄城际 R1 的运营。",
+            "Description": "负责北京市郊铁路 S2 线、城市副中心线、怀柔—密云线、通密线，以及京雄城际 R1 的运营。",
             "LogoBase64": None,
-            "Lines": ["FZX", "R1"],
+            "Lines": ["S2", "FZX", "HMX", "TMX", "R1"],
         },
     ],
     "上海": [
